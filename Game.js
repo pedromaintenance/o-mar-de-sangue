@@ -967,17 +967,19 @@ class Game extends Phaser.Scene {
         const rebirth = this.mode==='sandbox' && type==='tentaculo' && options.rebirthFrom;
         const spawnRandom=typeof options.random==='function'?options.random:Math.random;
         let pos = rebirth ? this.findSandboxTentacleRebirthPosition(options.rebirthFrom,f.radius) : null;
+        const origin=options.origin||{x:px,y:py};
         for (let tries = 0; !rebirth && tries < 34; tries++) {
             const angle = spawnRandom() * 2 * Math.PI;
             const d = spacing + spawnRandom() * 260;
-            const x = SEA_MATH.clamp(px + Math.cos(angle) * d, 115, this.W - 115);
-            const y = SEA_MATH.clamp(py + Math.sin(angle) * d, 115, this.H - 115);
+            const x = SEA_MATH.clamp(origin.x + Math.cos(angle) * d, 115, this.W - 115);
+            const y = SEA_MATH.clamp(origin.y + Math.sin(angle) * d, 115, this.H - 115);
             if (Math.hypot(x - px, y - py) < 190) continue;
             if (this.islands.some(isl => Math.hypot(isl.x - x, isl.y - y) < isl.radius + f.radius + 44)) continue;
-            if (this.enemies.some(e => !e.dead && Math.hypot(e.x - x, e.y - y) < 110)) continue;
+            if (this.enemies.some(e => !e.dead && Math.hypot(e.x - x, e.y - y) < (options.strictSpawn?e.radius+f.radius+24:110))) continue;
+            if(options.strictSpawn&&Math.hypot(x-origin.x,y-origin.y)<spacing-1)continue;
             pos = { x, y }; break;
         }
-        if (!pos && rebirth) return null; // Nova tentativa segura na próxima atualização.
+        if (!pos && (rebirth||options.strictSpawn)) return null; // Nova tentativa segura na próxima atualização.
         if (!pos) pos = this.findWaterSpot(this.W / 2, this.H / 2, f.radius + 40);
         const scaleDifficulty = 1 + Math.max(0, this.currentDifficulty - 1) * (this.mode === 'sandbox' ? .24 : .12);
         const elite = ['almirante','nauabissal','kraken','dagon','dagon_senhor','cultista'].includes(type);
@@ -1671,7 +1673,7 @@ class Game extends Phaser.Scene {
                 } else {
                     body.hp -= dmg;
                     this.impactFX(body.x, body.y, impact, `ROCHEDO -${dmg}`, true);
-                    if (body.hp <= 0) this.sinkEnemy(body, false);
+                    if(!(body.capturable&&SEA_BOARDING.onDamage(this,body))&&body.hp<=0)this.sinkEnemy(body,false);
                 }
             }
         }
@@ -1971,7 +1973,7 @@ class Game extends Phaser.Scene {
         for (const e of this.enemies) {
             if (e.dead) continue;
             if(SEA_BOARDING.updateDisabled(this,e,dt))continue;
-            if((e.huntTarget||e.ct001Transport)&&SEA_CONTRACTS.evade(this,e,dt))continue;
+            if((e.huntTarget||e.ct001Transport||e.ct001Escort||e.ct001Pursuer||e.ct001Ambush)&&SEA_CONTRACTS.evade(this,e,dt))continue;
             // An allied Court patrol wanders peacefully unless provoked.
             if(SEA_FACTION_POLITICS.neutralSail(this,e,dt))continue;
             const distance = Math.max(.01, Phaser.Math.Distance.Between(e.x, e.y, this.player.x, this.player.y));

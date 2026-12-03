@@ -201,7 +201,7 @@ const SEA_PORT_UI = {
     return {
       format:'mar-de-sangue-ct001-playtest',schema:2,
       generatedAt:new Date().toISOString(),
-      contractId:'CT-001',version:'0.7',
+      contractId:'CT-001',version:'0.8',
       stage:n(d.stage),actualSaveMission:n(d.actualSaveMission),
       benchmark:!!d.benchmark,seed:n(d.seed),
       routeLength:n(d.routeLength),

@@ -89,16 +89,25 @@ A proposta não altera o runtime. Estágio visual 20 poderá significar especial
 
 [Relatório do ciclo 7](docs/contratos/CT-001-CICLO-7.md). Encerramento terminal das instâncias aceitas, validação da missão/modo/rota e comparador de telemetria v124+ para créditos reais versus simulação CT-001. Nenhum pagamento ou quadro autorizado. Dados empíricos e regressão completa pendentes.
 
-### Ciclo 04-B — Contratação de ponta a ponta (candidato v127)
+### Ciclo 04-B — Contratação de ponta a ponta (v127 integrada)
 
 [103/103 testes e 33 workflows aprovados na v126](https://github.com/pedromaintenance/o-mar-de-sangue/actions/runs/47188074474), integrada pelo [PR #104](https://github.com/pedromaintenance/o-mar-de-sangue/pull/104).
 
 [Relatório do ciclo 8](docs/contratos/CT-001-CICLO-8.md). Uma única oferta em perfil RAM, aceite, preparo, partida, liquidação, abandono, consequência e expiração. Entrada via seletor econômico, com cenários M2/M10/M25. Recuperação da decisão após fechar o modal de captura.
 
 - [x] Implementação experimental e 1.004 asserções direcionadas de lógica simulada.
-- [ ] CI integrado v127 (105 arquivos previstos: 79 lógicos e 26 Chromium).
+- [x] [105/105 regressões e 33 workflows aprovados](https://github.com/pedromaintenance/o-mar-de-sangue/actions/runs/47208968001); [PR #105 integrado](https://github.com/pedromaintenance/o-mar-de-sangue/pull/105), commit `351fff1d`.
 - [ ] Playtests de combate e validação dos três desfechos e efeitos em aparelho físico.
 - [ ] Calibração com amostras reais e aprovação editorial/técnica; quadro e pagamento de campanha permanecem bloqueados.
+
+### Ciclo 04-C — A Batalha pelo Dízimo (candidato v128)
+
+[Relatório tático](docs/contratos/CT-001-CICLO-9.md). Escoltas geradas ao redor do transporte; retomada de formação e perseguição a longa distância; grupos completos ou tentativa revertida; prazo exibido governa a interceptação e rochedos podem avariar o casco capturável.
+
+- [x] 795 verificações direcionadas em execução JS simulada (343 novas).
+- [ ] CI integrado v128 (107 arquivos previstos: 80 lógicos e 27 Chromium).
+- [ ] Playtests físicos M2/M10/M25 das três rotas; avaliar manobras, desempenho, cronômetro e retorno econômico.
+- [ ] Aprovação editorial/técnica do CT-001 antes de começar CT-002.
 
 ### Portão de integração
 

@@ -1,4 +1,4 @@
-/* O Mar de Sangue — CT-001 v0.7, vertical slice de laboratório.
+/* O Mar de Sangue — CT-001 v0.8, vertical slice de laboratório.
  * Isolado: só roda quando Game recebe contractId 'ct001' pelo parâmetro
  * explícito ?contractLab=ct001 no modo sandbox. Não gera ofertas nem
  * altera os contratos legados. Rotas e prazo auditáveis; QA visual pendente.
@@ -129,23 +129,38 @@ const SEA_CT001 = Object.freeze({
     ];
     return null;
   },
+  discard(e){
+    if(!e)return;
+    e.dead=true;e.reward=0;
+    for(const key of ['ship','wake','bar','label'])e[key]?.destroy?.();
+  },
   launch(s){
     const c=s.contract;
     if(!this.active(s)||c.phase!=='clue')return false;
     const band=this.band(c.activeMainMission);
     const target=s.spawnEnemy?.(band.ship,620,{capturable:true,forcedHostile:true,
-      random:s.ct001SpawnRandom});
-    if(!target||!target.capturable)return false;
+      random:s.ct001SpawnRandom,strictSpawn:true});
+    if(!target||!target.capturable){this.discard(target);return false;}
     target.ct001Transport=true;target.reward=0;
     target.label?.setText?.('⚑ TRANSPORTE DE TRIBUTOS · CAPTURE');
     const plan=SEA_CONVOY_NAV.plan(s,target,target.x<s.W/2,target.radius);
     if(!plan){
       // Não deixar um transporte órfão quando o mapa não tem rota segura.
-      target.dead=true;
-      for(const key of ['ship','wake','bar','label'])target[key]?.destroy?.();
+      this.discard(target);
       s.announce?.('SEM CORREDOR NAVEGÁVEL PARA O COMBOIO · TENTE NOVAMENTE');
       return false;
     }
+    const guards=[];
+    for(const type of band.escorts){
+      const guard=s.spawnEnemy?.(type,215,{forcedHostile:true,random:s.ct001SpawnRandom,origin:target,strictSpawn:true});
+      if(!guard){
+        for(const vessel of [target,...guards])this.discard(vessel);
+        s.announce?.('ESCOLTA INCOMPLETA · TENTE NOVAMENTE');return false;
+      }
+      guard.ct001Escort=true;guard.escortIndex=guards.length;guards.push(guard);
+      guard.label?.setText?.('⚔ ESCOLTA DA CORTE · '+SEA_FOES[type].name);
+    }
+    c.escortIds=guards.map(g=>g.id);
     c.targetEnemyId=target.id;
     c.routeWaypoints=plan.waypoints;
     c.routeIndex=0;
@@ -154,11 +169,6 @@ const SEA_CT001 = Object.freeze({
     c.initialWindow=SEA_CONVOY_NAV.captureWindow(s,target,plan,c.activeMainMission);
     c.launchedAt=s.elapsed||0;
     c.escapeAt=c.launchedAt+c.initialWindow;
-    for(const [index,type] of band.escorts.entries()){
-      const guard=s.spawnEnemy?.(type,480+index*100,{forcedHostile:true,
-        random:s.ct001SpawnRandom});
-      if(guard){guard.ct001Escort=true;guard.label?.setText?.('⚔ ESCOLTA DA CORTE · '+SEA_FOES[type].name);}
-    }
     c.phase='chase';
     s.chartWaypointId=null;
     s.announce?.('COMBOIO À VISTA · ROTA NAVEGÁVEL · AVARIE, NÃO AFUNDE · '+c.initialWindow+'s');
@@ -166,6 +176,8 @@ const SEA_CT001 = Object.freeze({
   },
   evade(s,e,dt){
     const c=s.contract;
+    if(this.active(s)&&e&&!e.dead&&!e.boardingDisabled&&(e.ct001Escort||e.ct001Pursuer||e.ct001Ambush))
+      return this.escort(s,e,dt);
     if(!this.active(s)||!e?.ct001Transport||e.dead||e.boardingDisabled||
        c.targetEnemyId!==e.id||c.phase!=='chase')return false;
     const delta=Math.max(.001,Math.min(.1,Number(dt)||0));
@@ -187,7 +199,16 @@ const SEA_CT001 = Object.freeze({
     const friction=Math.exp(-1.25*delta);
     e.vx*=friction;e.vy*=friction;
     const speed=Math.hypot(e.vx,e.vy),cap=Math.max(75,Math.min(130,e.speed*1.05));
-    const turnCap=Math.max(38,cap*(1-.7*Math.min(1,Math.abs(angle)/1.5)));
+    let turnCap=Math.max(38,cap*(1-.7*Math.min(1,Math.abs(angle)/1.5)));
+    // Pace the flight toward the advertised deadline, not an earlier hidden one.
+    if(Number.isFinite(c.escapeAt)&&c.escapeAt>0){
+      let remaining=Math.hypot(dx,dy);
+      for(let i=c.routeIndex+1;i<c.routeWaypoints.length;i++){
+        const a=c.routeWaypoints[i-1],b=c.routeWaypoints[i];remaining+=Math.hypot(b.x-a.x,b.y-a.y);
+      }
+      const time=Math.max(.25,c.escapeAt-(s.elapsed||0));
+      turnCap=Math.min(turnCap,Math.max(0,(remaining-65)/time));
+    }
     if(speed>turnCap){e.vx*=turnCap/speed;e.vy*=turnCap/speed;}
     e.x+=e.vx*delta;e.y+=e.vy*delta;
     s.collideWorldBounds?.(e);
@@ -195,6 +216,50 @@ const SEA_CT001 = Object.freeze({
       s.collideRock?.(e,island,false);
       if(e.dead)break;
     }
+    return true;
+  },
+  escort(s,e,dt){
+    const c=s.contract,p=s.player;if(!p||c.failed||c.completed)return false;
+    const target=(s.enemies||[]).find(x=>x.id===c.targetEnemyId&&!x.dead);
+    const guarding=e.ct001Escort&&target&&['chase','board'].includes(c.phase);
+    const playerDistance=Math.hypot(e.x-p.x,e.y-p.y);
+    let goal=p;
+    if(guarding){
+      const gap=Math.hypot(e.x-target.x,e.y-target.y);
+      // Break formation to engage nearby, but rejoin if the convoy pulls away.
+      if(gap<560&&playerDistance<Math.min(850,(e.maxRange||430)+100))return false;
+      const side=(e.escortIndex||0)%2===0?1:-1;
+      const row=1+Math.floor((e.escortIndex||0)/2);
+      const heading=target.heading||0;
+      goal={x:target.x+Math.cos(heading)*side*215-Math.sin(heading)*row*125,
+        y:target.y+Math.sin(heading)*side*215+Math.cos(heading)*row*125};
+    }else if(playerDistance<800)return false;
+    const delta=Math.max(.001,Math.min(.1,Number(dt)||0));
+    const distance=Math.hypot(goal.x-e.x,goal.y-e.y);
+    const desired=Math.atan2(goal.x-e.x,-(goal.y-e.y));
+    // Local obstacle avoidance; no per-frame A* or teleport.
+    let heading=desired,clear=false;
+    const look=Math.max(100,Math.min(200,distance));
+    for(const offset of [0,.45,-.45,.9,-.9,1.4,-1.4,2,-2]){
+      const a=desired+offset,q={x:e.x+Math.sin(a)*look,y:e.y-Math.cos(a)*look};
+      if(q.x<e.radius||q.y<e.radius||q.x>s.W-e.radius||q.y>s.H-e.radius)continue;
+      if(SEA_CONVOY_NAV.lineClear(e,q,s.islands,e.radius)){heading=a;clear=true;break;}
+    }
+    if(!clear)heading=desired+Math.PI*.5;
+    const angle=Math.atan2(Math.sin(heading-e.heading),Math.cos(heading-e.heading));
+    e.heading+=Math.max(-1.75*delta,Math.min(1.75*delta,angle));
+    const cap=Math.min(e.speed||100,Math.max(0,(distance-35)*.8));
+    const throttle=Math.max(0,1-Math.abs(angle)/1.5);
+    e.vx=(e.vx||0)+Math.sin(e.heading)*200*throttle*delta;
+    e.vy=(e.vy||0)-Math.cos(e.heading)*200*throttle*delta;
+    if(typeof SEA_WEATHER!=='undefined')SEA_WEATHER.enemyCurrent(s,e,delta);
+    const drag=Math.exp(-1.25*delta);e.vx*=drag;e.vy*=drag;
+    const speed=Math.hypot(e.vx,e.vy);
+    if(speed>cap){e.vx*=cap/speed;e.vy*=cap/speed;}
+    e.x+=e.vx*delta;e.y+=e.vy*delta;
+    e.chargeMs=0;e.chargeStage=0;
+    s.collideWorldBounds?.(e);
+    for(const island of s.islands||[]){s.collideRock?.(e,island,false);if(e.dead)break;}
     return true;
   },
   onCapture(s,e){
@@ -256,11 +321,10 @@ const SEA_CT001 = Object.freeze({
           s.announce?.('TRANSPORTE IMOBILIZADO · '+seconds+'s PARA ABORDAR');
         }
         if((s.elapsed||0)>=c.boardUntil)
-          this.fail(s,'A ESCOLTA RESGATOU O TRANSPORTE ANTES DA ABORDAGEM');
+          this.fail(s,'A JANELA DE ABORDAGEM SE ENCERROU · OPERAÇÃO FRACASSADA');
         return;
       }
-      if(Math.hypot(target.x-c.exitX,target.y-c.exitY)<120||
-          (s.elapsed||0)>=c.escapeAt)this.fail(s,'O COMBOIO PASSOU PELO LIMITE · SEM RECOMPENSA');
+      if((s.elapsed||0)>=c.escapeAt)this.fail(s,'PRAZO DE INTERCEPTAÇÃO ENCERRADO · SEM RECOMPENSA');
       return;
     }
     if(c.phase==='ambush'){
@@ -301,30 +365,30 @@ const SEA_CT001 = Object.freeze({
     }else if(c.phase==='choose'){
       if(action==='ct001-free'){
         const pursuer=s.spawnEnemy?.('corsario',570,{forcedHostile:true,
-          random:s.ct001SpawnRandom});
+          random:s.ct001SpawnRandom,strictSpawn:true});
         if(!pursuer){s.islandError='CORSÁRIO NÃO PÔDE SER MOBILIZADO · TENTE DE NOVO';return false;}
-        pursuer.label?.setText?.('☠ CAÇADOR DE PRISIONEIROS');
+        pursuer.ct001Pursuer=true;pursuer.label?.setText?.('☠ CAÇADOR DE PRISIONEIROS');
         c.phase='deliver';c.route='free';
         this.mark(s);
         s.islandOutcome='Os prisioneiros estão a bordo.\n'+
           'Um corsário persegue sua nau. Leve-os ao santuário de Deméter, marcado na Carta.';
       }else if(action==='ct001-loot'){
-        const ids=[];
+        const ids=[],reinforcements=[];
         for(const type of ['patrulha','corsario']){
           const e=s.spawnEnemy?.(type,510+ids.length*135,{forcedHostile:true,
-            random:s.ct001SpawnRandom});
-          if(e){e.ct001Ambush=true;ids.push(e.id);
-            e.label?.setText?.('⚔ COBRADOR DOS TRIBUTOS');}
+            random:s.ct001SpawnRandom,strictSpawn:true});
+          if(!e){for(const vessel of reinforcements)this.discard(vessel);s.islandError='NÃO FOI POSSÍVEL ENVIAR TODOS OS COBRADORES · TENTE DE NOVO';return false;}
+          e.ct001Ambush=true;ids.push(e.id);reinforcements.push(e);
+          e.label?.setText?.('⚔ COBRADOR DOS TRIBUTOS');
         }
-        if(!ids.length){s.islandError='NÃO FOI POSSÍVEL ENVIAR COBRADORES · TENTE DE NOVO';return false;}
         c.ambushIds=ids;c.phase='ambush';c.route='loot';s.chartWaypointId=null;
         s.islandOutcome='O cofre foi confiscado, mas a Corte não aceita a perda.\n'+
           'Derrote os cobradores que chegaram para recuperar a carga.';
       }else if(action==='ct001-sell'){
         const inspector=s.spawnEnemy?.('patrulha',640,{forcedHostile:true,
-          random:s.ct001SpawnRandom});
+          random:s.ct001SpawnRandom,strictSpawn:true});
         if(!inspector){s.islandError='NÃO FOI POSSÍVEL ABRIR A ROTA DE NEGOCIAÇÃO';return false;}
-        inspector.label?.setText?.('⚔ FISCAL DOS MANIFESTOS');
+        inspector.ct001Pursuer=true;inspector.label?.setText?.('⚔ FISCAL DOS MANIFESTOS');
         c.phase='manifest';c.route='sell';this.mark(s);
         s.islandOutcome='Você guarda as provas em vez de libertar as pessoas.\n'+
           'Um fiscal tenta interceptar sua nau. Os compradores aguardam nas ruínas marcadas.';

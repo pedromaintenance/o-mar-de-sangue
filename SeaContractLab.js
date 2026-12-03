@@ -1,10 +1,10 @@
-/* O Mar de Sangue — CT-001 v0.7: bancada de QA, SEM progresso.
+/* O Mar de Sangue — CT-001 v0.8: bancada de QA, SEM progresso.
  * Somente o Sandbox com ?contractLab=ct001 usa esses parâmetros.
  * Bandeira, equipamento e missão selecionados são cópias de cena;
  * nunca gravar configurações simuladas em SeaProfile.
  */
 const SEA_CT001_LAB=Object.freeze({
-  version:'0.7',
+  version:'0.8',
   seedDefault:20261110,
   scenarios:Object.freeze([2,10,25]),
   presets:Object.freeze({
