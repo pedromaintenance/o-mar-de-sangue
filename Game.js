@@ -175,9 +175,15 @@ const SEA_PLAYER_SHIP = {
             Math.max(0, Math.floor(Number(levels?.[u.id]) || 0))));
     },
     stage(levels) {
+        if(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active&&SEA_ECONOMY_LAB.config.visual==='disciplines')
+            return SEA_ECONOMY_LAB.visual(levels,SEA_UPGRADES).stage;
         return SEA_MATH.clamp(this.weakest(levels), 1, this.frameCount);
     },
     progress(levels) {
+        if(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active&&SEA_ECONOMY_LAB.config.visual==='disciplines'){
+            const v=SEA_ECONOMY_LAB.visual(levels,SEA_UPGRADES);
+            return {...v,next:v.stage<20?v.stage+1:null,experimental:true};
+        }
         const weakest = this.weakest(levels);
         const stage = SEA_MATH.clamp(weakest, 1, this.frameCount);
         const next = stage < this.frameCount ? stage + 1 : null;
@@ -194,6 +200,8 @@ const SeaProfile = {
             alignment:{sobreviventes:0,corte:0,culto:0}, faction:SEA_FACTIONS.initial(),
             contractProgress:SEA_CONTRACT_STATE.defaults() }; },
     load() {
+        if(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active)
+            return SEA_ECONOMY_LAB.load(()=>this.defaults(),SEA_UPGRADES);
         let raw = SEA_SESSION;
         try { raw = JSON.parse(localStorage.getItem(SEA_SAVE_V4)) || JSON.parse(localStorage.getItem(SEA_SAVE_V3)) || raw; } catch (e) {
             try { raw = JSON.parse(localStorage.getItem(SEA_SAVE_V3)) || raw; } catch (_) { /* editor sandbox */ }
@@ -212,8 +220,13 @@ const SeaProfile = {
         if (!['mission', 'sandbox'].includes(p.mode)) p.mode = 'mission';
         return p;
     },
-    store(p) { SEA_SESSION = JSON.parse(JSON.stringify(p)); try { localStorage.setItem(SEA_SAVE_V4, JSON.stringify(p)); } catch (_) { /* keep RAM copy */ } },
-    price(u, level) { return SEA_ECONOMY.upgradePrice(u.base, u.factor, level); },
+    store(p) { if(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active){SEA_ECONOMY_LAB.store(p);return;} SEA_SESSION = JSON.parse(JSON.stringify(p)); try { localStorage.setItem(SEA_SAVE_V4, JSON.stringify(p)); } catch (_) { /* keep RAM copy */ } },
+    price(u, level) {
+        const canonical=(item,n)=>SEA_ECONOMY.upgradePrice(item.base,item.factor,n);
+        return typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active?
+            SEA_ECONOMY_LAB.price(u,level,SEA_ECONOMY_LAB.config.curve,canonical,SEA_ECONOMY.upgradePriceMultiplier,n=>SEA_MATH.safe(n)):
+            canonical(u,level);
+    },
     stats(p) {
         const u = p.levels;
         return {
@@ -233,6 +246,8 @@ const SeaProfile = {
     buy(id) {
         const p = this.load(); const u = SEA_UPGRADES.find(x => x.id === id);
         if (!u) return { ok: false, error: 'Melhoria não encontrada' };
+        if(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active&&p.levels[id]>=20)
+            return {ok:false,error:'Limite experimental de 20 níveis.'};
         const cost = this.price(u, p.levels[id]);
         if (p.gold < cost) return { ok: false, error: 'Ouro insuficiente' };
         const previousStage = SEA_PLAYER_SHIP.stage(p.levels);
@@ -538,7 +553,7 @@ class Game extends Phaser.Scene {
         this.mode = data?.mode || p.mode || 'mission';
         this.stage = data?.stage || p.mission || 1;
         this.wave = 1;
-        const ct001Lab=this.mode==='sandbox'&&!data?.contract&&
+        const ct001Lab=!(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active)&&this.mode==='sandbox'&&!data?.contract&&
             typeof location!=='undefined'&&
             new URLSearchParams(location.search).get('contractLab')==='ct001';
         this.ct001LabConfig=ct001Lab?
@@ -2660,7 +2675,9 @@ class Game extends Phaser.Scene {
                 (this.contract.route==='hidden'?'ENTREGA CLANDESTINA':
                  this.contract.route==='inform'?'DENÚNCIA À CORTE':'ACORDO COM OS FISCAIS');
         }
-        if(typeof SEA_ECONOMY_TELEMETRY!=='undefined'){
+        if(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active){
+            report.economyLab=SEA_ECONOMY_LAB.capture(this,report,SEA_PLAYER_SHIP.stage(this.profile.levels));
+        }else if(typeof SEA_ECONOMY_TELEMETRY!=='undefined'){
             try{report.economyTelemetry=SEA_ECONOMY_TELEMETRY.capture(this,report,commission,contractBounty);}
             catch(_){/* Diagnostics must never interrupt settlement or the return to port. */}
         }
