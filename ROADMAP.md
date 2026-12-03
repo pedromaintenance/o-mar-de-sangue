@@ -553,3 +553,7 @@ O roadmap não é uma promessa de datas; a ordem pode mudar conforme testes, bug
 ### Marco de combate — Dagon, Senhor das Profundezas (2026-10-28)
 
 Implementação isolada em `Game.js`: chefe independente do Arauto, com aparição exclusiva na missão 40 (recorrência +100) e no sandbox na onda 20 (+60); fendas sinalizadas e reforços escalonados. Testes de contrato e spritesheets em `tests/dagon-lord-encounter.test.cjs` e `tests/dagon-four-frame.test.cjs`. Cache PWA v95. **Pendência de QA:** validação visual e ajuste de balanço em desktop e celular; não altera save v4 nem ciclos do Kraken/Arauto.
+
+## Recursos adicionais de desenvolvimento — avaliação transversal (03/12/2026)
+
+Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-resources.md) no planejamento de novos ciclos. Considerar as prioridades específicas deste projeto e registrar a decisão de adoção, adiamento ou rejeição com justificativa. Prototipar isoladamente, validar licença, compatibilidade, desempenho, acessibilidade, PWA offline e regressões antes de integração. Este registro não altera a ordem dos marcos vigentes, não autoriza migração de engine e não representa dependências instaladas.
