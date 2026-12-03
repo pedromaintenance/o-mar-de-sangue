@@ -114,5 +114,6 @@ assert(files['PortUI.js'].includes("this.button('contract:hunt'"));
 assert(files['PortUI.js'].includes("this.button('contract:rescue'"));
 assert(files['PortUI.js'].includes("this.button('contract:smuggle'"));
 assert(files['sw.js'].includes('PortContractsV115.css'));
-assert(files['sw.js'].includes('omar-mar-de-sangue-v115-'));
+assert(Number(files['sw.js'].match(/omar-mar-de-sangue-v(\d+)-/)?.[1])>=115,
+ 'V115 contracts must remain compatible with later PWA cache revisions');
 console.log('PASS V115: evacuation pursuer, witness risk, betrayal reputation, loyal commission and v4 isolation');

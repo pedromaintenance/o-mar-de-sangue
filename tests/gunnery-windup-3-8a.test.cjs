@@ -20,6 +20,7 @@ function method(name,next){
  return src.slice(start,end);
 }
 const c={SEA_GUNNERY:g};vm.createContext(c);
+vm.runInContext(fs.readFileSync('SeaBoarding.js','utf8'),c);
 vm.runInContext('this.methods={'+method('resetCannonCharge','fire').replace('    updateCannonCharge(dt,pad)', '    ,updateCannonCharge(dt,pad)')+'};',c);
 const m=c.methods;let attempts=[];
 const ship={cannonCharge:{port:0,starboard:0},

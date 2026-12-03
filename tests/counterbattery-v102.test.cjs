@@ -4,6 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const src=fs.readFileSync('Game.js','utf8');
 const gun=fs.readFileSync('SeaGunnery.js','utf8');
 const c={};vm.createContext(c);
+vm.runInContext(fs.readFileSync('SeaBoarding.js','utf8'),c);
 vm.runInContext(gun+';this.gunnery=SEA_GUNNERY;',c);
 const g=c.gunnery;
 const enemy=(overrides={})=>({

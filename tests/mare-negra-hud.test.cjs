@@ -24,7 +24,8 @@ assert(input.includes('port:{x:port.x,y:port.y,radius:48}'),
 assert(input.includes('starboard:{x:starboard.x,y:starboard.y,radius:48}'),
   'Starboard cannon touch radius changed unexpectedly');
 assert(!src.includes('getElementById("hud")'),'HUD should be Phaser-only');
-for(const desktop of [false,true]){
+for(const touch of [false,true]){
+ const desktop=true; // 1280x720 canvas unified in production.
  const rects=[],texts=[],draws=[];
  function elem(kind,args){
   const o={kind,args,width:args[2]?.length*7||0,height:17,value:'',
@@ -57,9 +58,9 @@ for(const desktop of [false,true]){
  const SEA_ATLAS={navigation:()=>null};
  const SEA_GUNNERY={chargeMs:()=>2000};
  const SEA_IMPULSE={cooldown:()=>10};
- const build=new Function('SEA_DESKTOP','SEA_VIEW','SEA_MISSION_TITLES','SEA_MATH',
+ const build=new Function('SEA_TOUCH','SEA_DESKTOP','SEA_VIEW','SEA_MISSION_TITLES','SEA_MATH',
    'SEA_WEATHER','SEA_ATLAS','SEA_GUNNERY','SEA_IMPULSE','return ({'+createHUD+','+updateHUD+'});');
- const ui=build(SEA_DESKTOP,SEA_VIEW,SEA_MISSION_TITLES,SEA_MATH,SEA_WEATHER,SEA_ATLAS,SEA_GUNNERY,SEA_IMPULSE);
+ const ui=build(touch,SEA_DESKTOP,SEA_VIEW,SEA_MISSION_TITLES,SEA_MATH,SEA_WEATHER,SEA_ATLAS,SEA_GUNNERY,SEA_IMPULSE);
  ui.createHUD.call(s);
  assert.deepEqual(s.pauseButtonHitbox,{x:desktop?454:412,y:78,w:120,h:40});
  assert.equal(rects.find(e=>e.args[2]===SEA_VIEW.width&&e.args[3]===SEA_VIEW.height)
@@ -70,8 +71,15 @@ for(const desktop of [false,true]){
  assert(texts.find(e=>String(e.args[2]).startsWith('CARTA')),
   'Radar label may include new Atlas hotkey but must remain present');
  ui.updateHUD.call(s);
- assert(s.hud.value.includes('CASCO 100/120')&&s.hud.value.includes('OURO 45'));
- assert(s.hud.value.includes('NÓS 21'));
+ assert(s.hud.value.includes(touch?'CASCO 100 / 120':'CASCO 100/120'));
+ assert.equal(s.hud.args[3].fontSize,touch?'24px':'12px');
+ if(touch){
+  assert(s.hudResources.value.includes('OURO 45')&&s.hudResources.value.includes('NÓS 21'));
+  assert(s.hud.scale>0&&s.hud.scale<=1,'Mobile hull number remains inside its panel');
+ }else{
+  assert(s.hud.value.includes('OURO 45')&&s.hud.value.includes('NÓS 21'));
+  assert.equal(s.hudResources,null);
+ }
  assert.equal(s.quest.value,s.objectiveText());
  assert(s.hudConditions.value.includes('MAR SERENO'));
  assert(s.hudConditions.value.includes('MALDIÇÃO 24%'));
@@ -96,5 +104,5 @@ for(const desktop of [false,true]){
   'Waypoint bearing and distance should appear in HUD without changing status');
  // No attr changes to save values, mission objectives, or reload mechanics.
  assert.equal(s.gold,45);assert.equal(s.shipStats.reload,1000);
- console.log('PASS 3.2 HUD shape/alert and touch geometry:',desktop?'desktop':'mobile');
+ console.log('PASS 3.2 HUD shape/alert and touch geometry:',touch?'mobile':'desktop');
 }

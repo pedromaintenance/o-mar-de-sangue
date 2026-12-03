@@ -37,7 +37,7 @@ const {chromium}=require('playwright-core');
     desktop={font:parseFloat(compact),hero:heroHeight};
     assert(heroHeight>=200,'Desktop hero must not be compact');
    } else {
-    assert(parseFloat(compact)<=13.5,config.name+': choices are too large: '+compact);
+    assert(parseFloat(compact)>=15&&parseFloat(compact)<=18,config.name+': choices outside readable range: '+compact);
     assert(heroHeight<=165,config.name+': hero still dominates screen: '+heroHeight);
     assert(choiceHeight>=44,config.name+': finger target too small');
     assert(choiceHeight<=90,config.name+': choice card still oversized: '+choiceHeight);
@@ -85,13 +85,13 @@ const {chromium}=require('playwright-core');
     await page.evaluate(()=>{SEA_PORT_UI.scene.page='menu';SEA_PORT_UI.render()});
     const readable=await page.locator('.port-choice__copy strong').first()
       .evaluate(x=>parseFloat(getComputedStyle(x).fontSize));
-    assert(readable>=12.5&&readable<=14,
-      'Expanded reading should remain usable without 19px+ menu text: '+readable);
+    assert(readable>=17&&readable<=19,
+      'Expanded reading must not shrink V121 menu text: '+readable);
    }
    assert.deepEqual(errors,[],config.name+': page runtime errors');
    await page.close();
   }
-  assert(desktop.font>13.5,'desktop typography should stay larger than mobile');
+  assert(desktop.font>13.5,'desktop typography remains readable');
   console.log('PASS mobile compact: portrait, landscape, desktop, all Porto pages, tap targets, readable mode');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -17,6 +17,7 @@ const env={
  SEA_FACTIONS:{initial:()=>({allegiance:null}),normalize:f=>f}
 };
 vm.createContext(env);
+vm.runInContext(fs.readFileSync('SeaContractState.js','utf8'),env);
 vm.runInContext("const SEA_SAVE_V4='carcaca.mar-de-sangue.v4';"+
  "const SEA_SAVE_V3='carcaca.mar-de-sangue.shipyard.v3';let SEA_SESSION=null;\n"+
  game.slice(mathStart,mathEnd)+'\n'+game.slice(shipStart,profileStart)+
