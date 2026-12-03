@@ -16,7 +16,7 @@ const {chromium}=require('playwright-core');
   for(const [name,width,height,isMobile] of [
    ['wide-1600',1600,900,false],['desktop-1280',1280,720,false],
    ['phone-390',390,844,true]]){
-   const page=await browser.newPage({viewport:{width,height},isMobile,deviceScaleFactor:1});
+   const page=await browser.newPage({viewport:{width,height},isMobile,hasTouch:isMobile,deviceScaleFactor:1});
    const errors=[];page.on('pageerror',e=>errors.push(String(e)));
    await page.goto('http://127.0.0.1:8765/?theme=classic',{waitUntil:'domcontentloaded'});
    await page.locator('#sea-port-ui .port-hero').waitFor({timeout:40000});
@@ -46,9 +46,10 @@ const {chromium}=require('playwright-core');
    const focused=()=>page.evaluate(()=>document.activeElement?.dataset?.action);
    assert.equal(await focused(),'mission');
    if(isMobile){
-    // V112: a grade mobile agora tem duas colunas, tal como no desktop.
-    await page.keyboard.press('ArrowRight');assert.equal(await focused(),'sandbox');
-    await page.keyboard.press('ArrowDown');assert.equal(await focused(),'help');
+    // V121: retrato estreito usa uma coluna. O tema não altera o foco.
+    await page.keyboard.press('ArrowDown');assert.equal(await focused(),'sandbox');
+    await page.keyboard.press('ArrowDown');assert.equal(await focused(),'yard:armas');
+    await page.keyboard.press('ArrowUp');assert.equal(await focused(),'sandbox');
    }else{
     await page.keyboard.press('ArrowRight');assert.equal(await focused(),'sandbox');
     await page.keyboard.press('ArrowDown');assert.equal(await focused(),'help');
