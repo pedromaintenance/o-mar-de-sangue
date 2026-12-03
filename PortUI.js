@@ -172,6 +172,15 @@ const SEA_PORT_UI = {
   },
   start(mode,contract=null) {
     const scene=this.scene;if(!scene)return;
+    if(typeof SEA_CONTRACT_FLOW!=='undefined'&&SEA_CONTRACT_FLOW.active){
+      const accepted=SEA_CONTRACT_FLOW.accepted(SeaProfile.load());
+      if(contract==='ct001-flow'){
+        if(!accepted){this.notify('Aceite a oferta antes de partir.');return;}
+        SeaProfile.selectMode('sandbox');
+        scene.scene.start('Game',{mode:'sandbox',stage:accepted.mission,contractFlow:accepted.id});return;
+      }
+      if(accepted){this.notify('Há um contrato aceito. Parta ou abandone-o no quadro de contratos.');return;}
+    }
     SeaProfile.selectMode(mode);
     const profile=SeaProfile.load();
     scene.scene.start('Game',mode==='mission'?
@@ -325,6 +334,16 @@ const SEA_PORT_UI = {
       }
       if(name==='economy-exit'){location.assign('./economy-lab.html');return;}
       if(name==='export-economy-lab'){this.exportEconomyLab();return;}
+    }
+    if(typeof SEA_CONTRACT_FLOW!=='undefined'&&SEA_CONTRACT_FLOW.active&&name.startsWith('flow-')){
+      if(scene.page!=='contracts')return;
+      if(name==='flow-depart'){this.start('sandbox','ct001-flow');return;}
+      const p=SeaProfile.load();
+      const ok=name==='flow-accept'?SEA_CONTRACT_FLOW.accept(p):
+        name==='flow-abandon'?SEA_CONTRACT_FLOW.abandon(p):false;
+      if(ok){SeaProfile.store(p);this.render();this.notify(name==='flow-accept'?'Contrato aceito. Prepare a nau antes de partir.':'Contrato abandonado. A instância foi encerrada.');}
+      else this.notify('Ação indisponível para esta oferta.');
+      return;
     }
     if(name==='settings'){this.goto('settings');return;}
     if(name==='settings-back'){this.goto('menu');return;}
@@ -830,7 +849,28 @@ const SEA_PORT_UI = {
   contracts(){
     const rescue=SEA_CONTRACTS.offers.rescue,smuggle=SEA_CONTRACTS.offers.smuggle,
       hunt=SEA_CONTRACTS.offers.hunt,profile=SeaProfile.load();
-    const progress=SEA_CONTRACT_STATE.normalize(profile.contractProgress);
+    const flow=typeof SEA_CONTRACT_FLOW!=='undefined'&&SEA_CONTRACT_FLOW.active;
+    const progress=(flow?SEA_CONTRACT_FLOW.model:SEA_CONTRACT_STATE).normalize(profile.contractProgress);
+    if(flow){
+      const offer=SEA_CONTRACT_FLOW.offer(profile);
+      const status={offered:'DISPONÍVEL',accepted:'ACEITO',done:'CONCLUÍDO',failed:'FRACASSADO'};
+      const effects=progress.pendingEffects.filter(e=>e.expiresOnSortie===profile.sorties+1);
+      return '<main class="port-page port-contracts" id="port-main">'+
+        '<section class="port-contracts__intro"><span class="port-eyebrow">LABORATÓRIO · PERFIL TEMPORÁRIO</span>'+
+        '<h1>CONTRATAÇÃO EXPERIMENTAL</h1><p>Uma oferta de teste. Ouro, reputação e efeitos valem apenas nesta sessão; recarregar descarta tudo.</p>'+
+        (effects.length?'<p class="port-contract-card__ledger"><strong>PRÓXIMA EXPEDIÇÃO:</strong> '+effects.map(e=>this.text(SEA_CONTRACT_EFFECTS.descriptions[e.id])).join(' · ')+'</p>':'')+
+        '</section><section class="port-contracts__grid">'+
+        '<article class="port-contract-card port-contract-card--rescue"><h2>O DÍZIMO DOS AFOGADOS</h2>'+
+        '<p>'+this.text(offer?status[offer.status]:'SEM OFERTA')+' · MISSÃO '+this.num(profile.mission)+'</p>'+
+        '<p>Intercepte um transporte de tributos da Corte. Escolha entre libertar prisioneiros, tomar o cofre ou negociar o manifesto.</p>'+
+        '<div class="port-contract-card__terms"><div><span>PRÊMIO BASE EXPERIMENTAL</span><strong>◈ '+this.num(SEA_CT001.baseBounty(profile.mission))+' OURO</strong></div></div>'+
+        (offer?.status==='offered'?this.button('flow-accept','ACEITAR OFERTA','Preparar a embarcação antes da partida','⚑','port-choice--primary'):
+          offer?.status==='accepted'?this.button('flow-depart','PARTIR PARA O CONTRATO','Interceptar o comboio','⚓','port-choice--primary')+
+            this.button('yard:armas','PREPARAR A NAU','Abrir o estaleiro','⚒','')+
+            this.button('flow-abandon','ABANDONAR OFERTA','Encerra a instância sem prêmio','×',''):
+          '<p>Oferta encerrada. Sem repetição nesta missão. Uma nova vitória na campanha experimental gera outra oferta.</p>')+
+        '</article>'+this.button('menu','VOLTAR AO PORTO','Escolha a próxima expedição','←','')+'</section></main>';
+    }
     const nextEffects=progress.pendingEffects.filter(e=>e.expiresOnSortie===profile.sorties+1);
     const effectInfo=nextEffects.map(e=>SEA_CONTRACT_EFFECTS.descriptions[e.id]||e.id);
     const politics=typeof SEA_FACTION_POLITICS!=='undefined'?SEA_FACTION_POLITICS:null;
