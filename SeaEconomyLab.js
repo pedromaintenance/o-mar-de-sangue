@@ -58,7 +58,7 @@ const SEA_ECONOMY_LAB=(()=>{
    if(!config)throw Error('Economy lab not active');
    profile=clone(p);
  }
- function capture(s,r){
+ function capture(s,r,visualStage){
    if(!config)throw Error('Economy lab not active');
    return {format:'mar-de-sangue-economy-lab',schema:1,
      generatedAt:new Date().toISOString(),config:{...config},
@@ -68,7 +68,7 @@ const SEA_ECONOMY_LAB=(()=>{
      levels:{...s.profile.levels},loot:s.gold,
      experimentalCredit:r.reward,experimentalBank:r.bank,
      campaignCredit:0,gross:r.grossReward,retention:r.retention,
-     visualStage:s.playerStage??visual(s.profile.levels,SEA_UPGRADES).stage};
+     visualStage};
  }
  return Object.freeze({curves,visuals,groups,caps,presets,parse,config,active:!!config,
    price,visual,load,store,capture});
