@@ -45,7 +45,7 @@ const SEA_CONTRACT_STATE=Object.freeze({
          !this.uint(b.activeMission,2)||!this.uint(b.clearedMission,1)||
          b.clearedMission!==b.activeMission-1||
          !this.uint(b.seed,0,4294967295)||
-         !Array.isArray(b.offers)||b.offers.length<3||b.offers.length>6)
+         !Array.isArray(b.offers)||b.offers.length<this.minOffers||b.offers.length>this.maxOffers)
         throw Error('Quadro de contratos inválido.');
       const ids=new Set(),templates=new Set();
       for(const entry of b.offers){
@@ -105,7 +105,7 @@ const SEA_CONTRACT_STATE=Object.freeze({
     for(let i=pool.length-1;i>0;i--){
       const j=Math.floor(rand()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];
     }
-    const count=Math.min(pool.length,this.minOffers+Math.floor(rand()*4));
+    const count=Math.min(pool.length,this.maxOffers,this.minOffers+Math.floor(rand()*4));
     const offers=pool.slice(0,count).map((templateId,i)=>({
       id:templateId+':M'+activeMission+':'+seed.toString(16)+':'+i,
       templateId,mission:activeMission,seed:Math.floor(rand()*4294967296)>>>0,
