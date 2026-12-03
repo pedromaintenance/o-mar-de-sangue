@@ -18,7 +18,7 @@ const {chromium}=require('playwright-core');
       ['mobile-390',390,844,true]
     ]){
       const page=await browser.newPage({viewport:{width,height},isMobile,
-        deviceScaleFactor:1});
+        deviceScaleFactor:1,hasTouch:isMobile});
       const errors=[];
       page.on('pageerror',e=>errors.push(String(e)));
       await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
@@ -28,15 +28,16 @@ const {chromium}=require('playwright-core');
       const focused=()=>page.evaluate(()=>document.activeElement?.dataset?.action);
       assert.equal(await focused(),'mission',label+': initial focus');
       if(isMobile){
-        // V112: duas colunas preservam navegação direcional coerente.
-        await page.keyboard.press('ArrowRight');
-        assert.equal(await focused(),'sandbox',label+': horizontal mobile focus');
-        await page.keyboard.press('ArrowDown');
-        assert.equal(await focused(),'help',label+': vertical mobile focus');
-        await page.keyboard.press('ArrowLeft');
-        assert.equal(await focused(),'yard:armas',label+': horizontal mobile return');
-        await page.keyboard.press('ArrowUp');
-        assert.equal(await focused(),'mission',label+': vertical mobile return');
+        // V121: retrato estreito usa uma coluna legível. O foco deve
+        // percorrer todos os seis atalhos na ordem espacial, inclusive fora da dobra.
+        for(const expected of ['sandbox','yard:armas','help','contracts','council']){
+          await page.keyboard.press('ArrowDown');
+          assert.equal(await focused(),expected,label+': vertical mobile focus');
+        }
+        for(const expected of ['contracts','help','yard:armas','sandbox','mission']){
+          await page.keyboard.press('ArrowUp');
+          assert.equal(await focused(),expected,label+': vertical mobile return');
+        }
       }else{
         for(const [key,expected] of [
           ['ArrowRight','sandbox'],['ArrowDown','help'],
