@@ -1118,6 +1118,7 @@ const SEA_PORT_UI = {
           'MOTIVO DA FALHA',r.contractDiagnostics.failureReason]]:[])
       ]:[]),
       ...(r.contractEffectPreview?[[ 'EFEITO PREVISTO — NÃO CONCEDIDO',r.contractEffectPreview ]]:[]),
+      ...((r.economyLab?.nextEffects||[]).map(e=>['PRÓXIMA EXPEDIÇÃO · TEMPORÁRIO',SEA_CONTRACT_EFFECTS.descriptions[e.id]||e.id])),
       ...((r.contractEffectsUsed||[]).map(x=>[
         'EFEITO DA EXPEDIÇÃO · '+(x.used?'ATIVADO':'EXPIRADO'),x.description||x.id])),
       ['OURO ENCONTRADO',r.collected],
