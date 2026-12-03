@@ -1673,7 +1673,7 @@ class Game extends Phaser.Scene {
                 } else {
                     body.hp -= dmg;
                     this.impactFX(body.x, body.y, impact, `ROCHEDO -${dmg}`, true);
-                    if(!SEA_BOARDING.onDamage(this,body)&&body.hp<=0)this.sinkEnemy(body,false);
+                    if(!(body.capturable&&SEA_BOARDING.onDamage(this,body))&&body.hp<=0)this.sinkEnemy(body,false);
                 }
             }
         }
