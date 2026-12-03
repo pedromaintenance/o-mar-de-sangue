@@ -42,7 +42,8 @@ const SEA_CT001_ANALYTICS=Object.freeze({
       if(!runId||obj.schema!==2||obj.benchmark!==true||
          ![2,10,25].includes(stage)||![20261110,1234,9876].includes(seed)||
          !['free','loot','sell'].includes(intendedRoute)||
-         trialId!==`M${stage}-S${seed}-${intendedRoute}`)
+         trialId!==`M${stage}-S${seed}-${intendedRoute}`||
+         (r.won&&r.completed&&!route))
         throw Error('Tentativa planejada não corresponde ao cenário.');
     }
     return {
