@@ -236,6 +236,21 @@ const SEA_PORT_UI = {
       if(url)setTimeout(()=>URL.revokeObjectURL(url),3000);
     }
   },
+  exportEconomyReport() {
+    const data=this.scene?.report?.economyTelemetry;
+    if(!data){this.notify('Nenhum registro econômico disponível.');return false;}
+    let url=null,anchor=null;
+    try{
+      SEA_ECONOMY_TELEMETRY.validate(data);
+      url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}));
+      anchor=document.createElement('a');anchor.href=url;
+      anchor.download='mar-de-sangue-economia-'+data.generatedAt.replace(/[:.]/g,'-')+'.json';
+      anchor.style.display='none';document.body.append(anchor);anchor.click();
+      this.notify('Registro econômico exportado. O save não foi alterado.');
+      return true;
+    }catch(_){this.notify('Não foi possível exportar o registro econômico.');return false;}
+    finally{anchor?.remove();if(url)setTimeout(()=>URL.revokeObjectURL(url),3000);}
+  },
   exportBackup() {
     // A portable copy of the normalized v4 profile. Never touch game saves.
     let objectUrl=null,anchor=null;
@@ -355,6 +370,7 @@ const SEA_PORT_UI = {
     }
     if(name==='export-backup'){this.exportBackup();return;}
     if(name==='export-ct001'){this.exportCT001Report();return;}
+    if(name==='export-economy'){this.exportEconomyReport();return;}
     if(name==='restore-file'){
       this.root.querySelector('#sea-port-backup')?.click();return;
     }
@@ -1066,6 +1082,8 @@ const SEA_PORT_UI = {
       (r.laboratory&&r.contractDiagnostics?
         this.button('export-ct001','EXPORTAR TESTE CT-001 (JSON)',
           'Distância, tempo, resultado e recompensa simulada · sem alterar o save','↓',''):'')+
+        (r.economyTelemetry?this.button('export-economy','EXPORTAR ECONOMIA (JSON)',
+          'Tempo ativo, saque e ouro creditado · sem alterar o save','↓',''):'')+
         this.button('yard:armas','MELHORAR O NAVIO','Abrir estaleiro','⚒','')+
         this.button(r.contractTitle?'contracts':'next',r.contractTitle?'OUTRO CONTRATO':r.mode==='mission'?'PRÓXIMA MISSÃO':'NOVA JORNADA','Voltar ao Mar de Sangue','⚔','port-choice--primary')+
         this.button('menu','MENU PRINCIPAL','','←','')+
