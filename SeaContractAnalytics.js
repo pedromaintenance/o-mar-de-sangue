@@ -37,11 +37,16 @@ const SEA_CT001_ANALYTICS=Object.freeze({
     return {
       key:[date,obj.schema,stage,seed??'legacy',route??'none',
         r.completed,r.simulatedReward].join(':'),
-      schema:obj.schema,stage,seed,benchmark:obj.schema===2?!!obj.benchmark:false,
+      schema:obj.schema,version:typeof obj.version==='string'?obj.version.slice(0,24):'legacy',stage,seed,benchmark:obj.schema===2?!!obj.benchmark:false,
       actualSaveMission:obj.schema===2?this.safeNumber(obj.actualSaveMission):null,
       generatedAt:date,route:route||'unknown',completed:r.completed,won:r.won,
       withdrawn:r.withdrawn,elapsedSeconds:seconds,
       captureSeconds:this.safeNumber(obj.captureSeconds),
+      disableSeconds:this.safeNumber(obj.disableSeconds),boardingSeconds:this.safeNumber(obj.boardingSeconds),
+      routeSeconds:this.safeNumber(obj.routeSeconds),
+      phaseMetrics:Object.hasOwn(obj,'disableSeconds'),
+      failurePhase:['clue','chase','board','choose','deliver','manifest','ambush','complete','failed'].includes(obj.failurePhase)?obj.failurePhase:null,
+      cannonDamage:this.safeNumber(r.cannonDamage),cannonBalls:this.safeNumber(r.cannonBalls),
       routeLength:this.safeNumber(obj.routeLength),
       windowSeconds:this.safeNumber(obj.interceptionWindowSeconds),
       hullMax:this.safeNumber(r.hullMax),
@@ -61,12 +66,12 @@ const SEA_CT001_ANALYTICS=Object.freeze({
   group(rows){
     const groups=new Map();
     for(const row of rows){
-      const key=row.stage+'|'+row.route;
+      const key=JSON.stringify([row.stage,row.route,row.version,row.benchmark,row.hullMax,row.cannonDamage,row.cannonBalls]);
       if(!groups.has(key))groups.set(key,[]);
       groups.get(key).push(row);
     }
     return [...groups.entries()].map(([key,items])=>{
-      const [stage,route]=key.split('|');
+      const [stage,route,version,benchmark,hullMax,cannonDamage,cannonBalls]=JSON.parse(key);
       const times=items.map(r=>r.elapsedSeconds).filter(n=>n!==null&&n>0);
       const rewards=items.map(r=>r.simulatedReward);
       const victories=items.filter(r=>r.completed&&r.won).length;
@@ -74,12 +79,15 @@ const SEA_CT001_ANALYTICS=Object.freeze({
       const totalTime=times.reduce((a,b)=>a+b,0);
       const timeRows=items.filter(r=>r.elapsedSeconds!==null&&r.elapsedSeconds>0);
       const money=timeRows.reduce((sum,r)=>sum+r.simulatedReward,0);
-      return {stage:Number(stage),route,
+      return {stage:Number(stage),route,version,benchmark,hullMax,cannonDamage,cannonBalls,
         label:this.routes[route]||route,n:items.length,victories,
         successRate:items.length?victories/items.length:0,
         medianTime:this.median(times),
         durationSamples:times.length,
         medianCapture:this.median(known.map(r=>r.captureSeconds)),
+        medianDisable:this.median(items.map(r=>r.disableSeconds).filter(n=>n!=null)),
+        medianBoarding:this.median(items.map(r=>r.boardingSeconds).filter(n=>n!=null)),
+        medianRoute:this.median(items.map(r=>r.routeSeconds).filter(n=>n!=null)),
         payoutMedian:this.median(rewards),
         goldPerMinute:totalTime?money/totalTime*60:null,
         hullMean:(()=>{
@@ -94,6 +102,19 @@ const SEA_CT001_ANALYTICS=Object.freeze({
     return {commission,mainProxy:(commission+70+stage*28)*.25,
       proposedBase:Math.max(240,Math.round((commission+70+stage*28)*.25*6))};
   },
+  funnel(rows){
+    const groups=new Map();
+    for(const r of rows){
+      if(!r.phaseMetrics)continue;
+      const key=JSON.stringify([r.stage,r.version,r.benchmark,r.hullMax,r.cannonDamage,r.cannonBalls]);
+      if(!groups.has(key))groups.set(key,{stage:r.stage,version:r.version,benchmark:r.benchmark,hullMax:r.hullMax,cannonDamage:r.cannonDamage,cannonBalls:r.cannonBalls,n:0,launched:0,disabled:0,captured:0,won:0,failures:{}});
+      const g=groups.get(key);g.n++;
+      g.launched+=Number(r.windowSeconds>0);g.disabled+=Number(r.disableSeconds!==null);
+      g.captured+=Number(r.captureSeconds!==null);g.won+=Number(r.won&&r.completed);
+      if(!(r.won&&r.completed)){const p=r.failurePhase||'unknown';g.failures[p]=(g.failures[p]||0)+1;}
+    }
+    return [...groups.values()];
+  },
   summarize(rows){
     const groups=this.group(rows);
     const timeRows=rows.filter(r=>r.elapsedSeconds!==null&&r.elapsedSeconds>0);
@@ -106,7 +127,8 @@ const SEA_CT001_ANALYTICS=Object.freeze({
       medianDuration:this.median(timeRows.map(x=>x.elapsedSeconds)),
       goldPerMinute:elapsed?
         timeRows.reduce((sum,r)=>sum+r.simulatedReward,0)/elapsed*60:null,
-      groups
+      groups,
+      funnel:this.funnel(rows)
     };
   }
 });
