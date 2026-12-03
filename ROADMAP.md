@@ -38,6 +38,18 @@ Esta seção é a ordem de execução vigente após a auditoria de 03/12/2026. A
 | 07 | Os Homens do Convés | P2 | Tripulação/especialistas com efeitos relevantes, não apenas bônus passivos. |
 | 08 | A Guerra das Três Bandeiras | P2 | Estados regionais, rotas, portos e ameaças que respondem a decisões políticas. |
 
+### Ciclo 02 — Operação Convés Legível (candidato v123)
+
+- [x] HUD de casco móvel independente da escala Phaser FIT: `SeaHullHUD.js` e `SeaHullHUD.css`.
+- [x] Valor atual/máximo completo, sem abreviação, fonte de 20 px CSS por padrão e 24 px no modo ampliado, barra e cores de risco.
+- [x] Preferência de tamanho em Configurações; chave local exclusiva, sem alterações no save v4. A preferência de leitura do Porto continua independente.
+- [x] Canvas anterior preservado como fallback. Painel HTML não intercepta toque, fica oculto durante pausa, Carta, atracação, encerramento e em retrato, e é removido na troca de cena.
+- [x] Testes de lógica e Chromium acrescentados ao inventário automático (97 arquivos esperados).
+- [ ] Confirmar execução completa v123 e testar Android físico em paisagem, incluindo leitura do casco, toque simultâneo e rotação.
+- [ ] Escala dos controles e outros textos do HUD: medir primeiro o uso no aparelho; não redimensionar hitboxes sem evidência.
+
+A correção não muda dano, colisão, economia, campanha, saves, contratos ou controles. O novo painel ocupa uma pequena região abaixo da faixa superior original; a posição e a fonte devem ser confirmadas em aparelho real. Integração v123 condicionada à revisão dos resultados.
+
 ### Portão de integração
 
 O [inventário de regressões](tests/base-solida-runner.cjs) executa cada arquivo de teste em processo próprio, sem parar na primeira falha, separando Node de Chromium. O [workflow integrado](.github/workflows/base-solida.yml) mantém ambos os resultados visíveis. Não remover testes para obter uma aprovação artificial; atualizar asserções obsoletas somente quando a mudança de regra ou layout estiver documentada e sua substituição verificar o novo comportamento.
@@ -46,9 +58,9 @@ O [inventário de regressões](tests/base-solida-runner.cjs) executa cada arquiv
 - [x] Correções de harnesses de economia, porto e combate, e asserção de cache compatível com versões posteriores.
 - [x] Atualização de testes de layout mobile e do HUD para a regra v121 (retrato estreito em uma coluna, paisagem em duas, casco numérico em destaque).
 - [x] Inventário integrado de testes Node e Chromium.
-- [ ] Resultado final de todas as regressões confirmado no GitHub Actions; corrigir falhas remanescentes.
+- [x] Resultado integrado v122: [73/73 testes Node e 22/22 Chromium](https://github.com/pedromaintenance/o-mar-de-sangue/actions/runs/47153854645). O workflow adicional World Scale passou na segunda tentativa após timeout do NPM.
 - [ ] QA físico Android/Xbox, incluindo v121, legibilidade real, atualização e offline.
-- [ ] Revisão e integração à main somente depois de confirmar o portão de qualidade.
+- [x] Integração à main após aprovação automatizada ([PR #99](https://github.com/pedromaintenance/o-mar-de-sangue/pull/99), commit `3c258f2d`). QA físico continua pendente.
 
 **Limite desta entrega:** testes em Chromium não comprovam legibilidade física do aparelho. Não habilitar contratos novos ou recalibrar economia no sprint 01. Prioridades 03–08 permanecem propostas, não funcionalidades já aprovadas.
 
