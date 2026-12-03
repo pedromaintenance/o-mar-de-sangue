@@ -176,7 +176,7 @@ const SEA_CT001 = Object.freeze({
   },
   evade(s,e,dt){
     const c=s.contract;
-    if(this.active(s)&&!e?.dead&&!e?.boardingDisabled&&(e.ct001Escort||e.ct001Pursuer||e.ct001Ambush))
+    if(this.active(s)&&e&&!e.dead&&!e.boardingDisabled&&(e.ct001Escort||e.ct001Pursuer||e.ct001Ambush))
       return this.escort(s,e,dt);
     if(!this.active(s)||!e?.ct001Transport||e.dead||e.boardingDisabled||
        c.targetEnemyId!==e.id||c.phase!=='chase')return false;
