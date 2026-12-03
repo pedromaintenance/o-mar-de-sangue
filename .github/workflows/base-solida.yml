@@ -1,0 +1,63 @@
+name: Base Sólida — regressão integrada
+on:
+  pull_request:
+    paths:
+      - '**.js'
+      - '**.css'
+      - '**.html'
+      - 'tests/**'
+      - 'assets/**'
+      - 'laboratorio-ilhas/**'
+      - 'manifest.webmanifest'
+      - '.github/workflows/base-solida.yml'
+  push:
+    branches: [main]
+    paths:
+      - '**.js'
+      - '**.css'
+      - '**.html'
+      - 'tests/**'
+      - 'assets/**'
+      - 'laboratorio-ilhas/**'
+      - 'manifest.webmanifest'
+      - '.github/workflows/base-solida.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: base-solida-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  logic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run all non-browser regression tests
+        run: node tests/base-solida-runner.cjs logic
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare browser driver
+        run: npm install --no-save --no-package-lock playwright-core@1.56.1
+      - name: Integrated browser regressions
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/base-solida.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID' EXIT
+          sleep 2
+          node tests/base-solida-runner.cjs browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: base-solida-browser-screenshots
+          path: port-artifacts/*.png
+          if-no-files-found: ignore
