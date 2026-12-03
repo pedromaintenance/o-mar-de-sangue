@@ -148,12 +148,25 @@
     min-width:0;max-width:none;
     width:100%;margin:0;
   }
+  /* O hint ocupa uma linha inteira; forçá-lo a ficar em nowrap ao lado
+     das quatro abas causava overflow (920px em viewport de 844px).
+     Grid dá aos quatro botões colunas iguais sem esmagar o hint. */
   .port-ui .port-page--yard .port-tabs {
-    flex-wrap:nowrap;
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    min-width:0;
+    width:100%;
+    box-sizing:border-box;
+  }
+  .port-ui .port-page--yard .port-tabs__hint {
+    grid-column:1/-1;
+    min-width:0;
+    white-space:normal;
   }
   .port-ui .port-page--yard .port-tabs button {
     min-width:0;
-    flex:1 1 0;
+    width:100%;
+    white-space:normal;
   }
 }
 /* Narrow portrait phones: larger one-column buttons and no horizontal scroll. */
