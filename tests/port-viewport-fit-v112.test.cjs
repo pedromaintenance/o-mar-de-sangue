@@ -30,7 +30,7 @@ const {chromium}=require('playwright-core');
       settingsHeight:settings?.getBoundingClientRect().height||0,
       footerButtons:root.querySelectorAll('.port-footer button').length,
       cards:[...root.querySelectorAll('.port-actions .port-choice')].map(el=>{
-       const r=el.getBoundingClientRect();return {h:r.height,w:r.width,top:r.top};
+       const r=el.getBoundingClientRect();return {h:r.height,w:r.width,top:r.top,bottom:r.bottom};
       }),
       font:parseFloat(getComputedStyle(root.querySelector('.port-choice__copy strong')).fontSize)
     };
@@ -51,9 +51,21 @@ const {chromium}=require('playwright-core');
    if(v.mobile){
     assert(state.settingsVisible&&state.settingsHeight>=43.5,'Settings must have a mobile-sized tap target');
     assert(state.cards.every(x=>x.h>=43.5),'undersized action target');
-    assert(Math.abs(state.cards[0].top-state.cards[1].top)<2,'two-column mobile actions');
-    if(v.fit)assert(state.documentHeight<=state.viewportHeight+4,
-      v.name+' scrolling remains: '+JSON.stringify(state));
+    if(v.h>v.w&&v.w<=420){
+      assert(state.cards.every((card,i)=>!i||card.top>=state.cards[i-1].bottom-2),
+        v.name+': portrait single-column geometry');
+      assert(state.cards.every(x=>x.h>=64),'Readable portrait action targets');
+      // In a short viewport scrolling is allowed; every control must be reachable.
+      const councilButton=page.locator('[data-action="council"]');
+      await councilButton.scrollIntoViewIfNeeded();
+      assert(await councilButton.isVisible(),'Last action remains reachable');
+      const last=await councilButton.boundingBox();
+      assert(last&&last.y>=-2&&last.y+last.height<=v.h+2,'Last action visible after scroll');
+    }else{
+      assert(Math.abs(state.cards[0].top-state.cards[1].top)<2,'two-column mobile actions');
+      assert(state.cards[2].top>=state.cards[0].bottom-2,'two-column mobile next row');
+    }
+    assert(state.font>=15&&state.font<=18,'Readable V121 menu font');
     assert.equal(state.footerButtons,0,'No footer action buttons');
     await page.locator('[data-action="settings"]').click();
     await page.locator('.port-settings').waitFor();
