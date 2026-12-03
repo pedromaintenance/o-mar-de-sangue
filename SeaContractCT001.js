@@ -27,7 +27,7 @@ const SEA_CT001 = Object.freeze({
   init(s){
     const stage=Math.max(2,Math.floor(Number(s.ct001LabConfig?.stage||s.profile?.mission)||2));
     s.ct001SpawnRandom=typeof SEA_CT001_LAB!=='undefined'?
-      SEA_CT001_LAB.rng(s.ct001LabConfig?.seed??SEA_CT001_LAB.seedDefault):Math.random;
+      SEA_CT001_LAB.rng(s.contractFlowOffer?.seed??s.ct001LabConfig?.seed??SEA_CT001_LAB.seedDefault):Math.random;
     const dist=(i,p)=>Math.hypot(i.x-p.x,i.y-p.y);
     const origin=s.player||{x:s.W/2,y:s.H/2};
     const wreck=[...(s.islands||[])].filter(i=>i.kind==='wreck')
@@ -37,13 +37,14 @@ const SEA_CT001 = Object.freeze({
     const ruin=[...(s.islands||[])].filter(i=>i.kind==='ruin')
       .sort((a,b)=>dist(a,wreck||origin)-dist(b,wreck||origin))[0];
     if(!wreck||!sanctuary||!ruin)return false;
-    s.contract={id:this.id,lab:true,phase:'clue',completed:false,
+    s.contract={id:this.id,lab:!s.contractFlowOffer,phase:'clue',completed:false,
+      ...(s.contractFlowOffer?{instanceId:s.contractFlowOffer.id,templateId:'CT-001'}:{}),
       failed:false,escaped:false,activeMainMission:stage,clueId:wreck.id,
       shelterId:sanctuary.id,destinationId:ruin.id,targetEnemyId:null,
       exitX:null,exitY:null,escapeAt:0,boardUntil:0,route:null,
       routeWaypoints:[],routeIndex:0,routeDistance:0,initialWindow:0,
       launchedAt:0,capturedAt:null,failureReason:null,
-      labSeed:s.ct001LabConfig?.seed??null,labBenchmark:!!s.ct001LabConfig?.benchmark,
+      labSeed:s.contractFlowOffer?.seed??s.ct001LabConfig?.seed??null,labBenchmark:!!s.ct001LabConfig?.benchmark,
       actualSaveMission:s.ct001LabConfig?.actualStage??Math.max(1,Number(s.profile?.mission)||1),
       baseBounty:this.baseBounty(stage),bounty:0,ambushIds:[],boarded:false};
     s.chartDiscovered?.add(wreck.id);
