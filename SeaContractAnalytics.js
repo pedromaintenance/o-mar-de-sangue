@@ -34,9 +34,22 @@ const SEA_CT001_ANALYTICS=Object.freeze({
     const date=String(obj.generatedAt||'');
     if(date.length>40||!/^\d{4}-\d\d-\d\dT/.test(date))
       throw Error('Data do teste inválida.');
+    const runId=obj.runId??null;
+    if(runId!==null&&(typeof runId!=='string'||!/^[a-zA-Z0-9-]{16,100}$/.test(runId)))
+      throw Error('Identificador de expedição inválido.');
+    const trialId=obj.trialId??null,intendedRoute=obj.intendedRoute??null;
+    if(trialId!==null||intendedRoute!==null){
+      if(!runId||obj.schema!==2||obj.benchmark!==true||
+         ![2,10,25].includes(stage)||![20261110,1234,9876].includes(seed)||
+         !['free','loot','sell'].includes(intendedRoute)||
+         trialId!==`M${stage}-S${seed}-${intendedRoute}`||
+         (r.won&&r.completed&&!route))
+        throw Error('Tentativa planejada não corresponde ao cenário.');
+    }
     return {
-      key:[date,obj.schema,stage,seed??'legacy',route??'none',
+      key:runId?'run:'+runId:[date,obj.schema,stage,seed??'legacy',route??'none',
         r.completed,r.simulatedReward].join(':'),
+      runId,trialId,intendedRoute,release:typeof obj.release==='string'?obj.release.slice(0,24):null,
       schema:obj.schema,version:typeof obj.version==='string'?obj.version.slice(0,24):'legacy',stage,seed,benchmark:obj.schema===2?!!obj.benchmark:false,
       actualSaveMission:obj.schema===2?this.safeNumber(obj.actualSaveMission):null,
       generatedAt:date,route:route||'unknown',completed:r.completed,won:r.won,
@@ -114,6 +127,30 @@ const SEA_CT001_ANALYTICS=Object.freeze({
       if(!(r.won&&r.completed)){const p=r.failurePhase||'unknown';g.failures[p]=(g.failures[p]||0)+1;}
     }
     return [...groups.values()];
+  },
+  coverage(rows,plan,release='v130'){
+    const seen=new Set(),matched=new Map();
+    for(const r of rows){
+      if(!r.runId||seen.has(r.runId)||r.release!==release||!r.trialId)continue;
+      const slot=plan.find(p=>p.id===r.trialId&&p.stage===r.stage&&p.seed===r.seed&&p.route===r.intendedRoute);
+      if(!slot||!r.benchmark)continue;
+      seen.add(r.runId);
+      if(!matched.has(slot.id))matched.set(slot.id,[]);
+      matched.get(slot.id).push(r);
+    }
+    const slots=plan.map(p=>{
+      const attempts=matched.get(p.id)||[];
+      const deviations=attempts.filter(r=>r.route!=='unknown'&&r.route!==p.route).length;
+      const valid=attempts.filter(r=>r.route==='unknown'||r.route===p.route);
+      const wins=valid.filter(r=>r.won&&r.completed&&r.route===p.route).length;
+      return {...p,attempts:attempts.length,valid:valid.length,wins,deviations,
+        beforeChoice:valid.filter(r=>r.route==='unknown').length,
+        covered:valid.length>0};
+    });
+    return {release,planned:slots.length,covered:slots.filter(p=>p.covered).length,
+      attempts:slots.reduce((n,p)=>n+p.attempts,0),
+      valid:slots.reduce((n,p)=>n+p.valid,0),deviations:slots.reduce((n,p)=>n+p.deviations,0),
+      slots,approval:false};
   },
   summarize(rows){
     const groups=this.group(rows);

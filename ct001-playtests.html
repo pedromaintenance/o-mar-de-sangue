@@ -48,6 +48,11 @@ a{color:var(--gold)}@media(max-width:680px){.kpis{grid-template-columns:repeat(2
 <div class="kpi"><small>TEMPO MEDIANO</small><strong id="duration">—</strong></div>
 <div class="kpi"><small>OURO SIMULADO / MIN</small><strong id="gpm">—</strong></div>
 </div>
+<section><h2>Operação Mar de Provas</h2>
+<p class="note">27 tentativas planejadas: três missões × três sementes × três escolhas pretendidas. Abra o cenário pelo link, inicie o teste CT-001, exporte o relatório e importe-o aqui. Fracassos antes da escolha contam como tentativas. Desvios de rota são registrados, mas não completam a célula. A cobertura não equivale à aprovação do contrato.</p>
+<p id="coverage" role="status">0/27 tentativas planejadas cobertas.</p>
+<div class="tablewrap"><table><thead><tr><th>MISSÃO</th><th>SEMENTE</th><th>ROTA PRETENDIDA</th><th>VÁLIDAS / VITÓRIAS</th><th>DESVIOS</th><th>TESTAR</th></tr></thead><tbody id="protocol"></tbody></table></div>
+<p class="note">A matriz considera somente relatórios v130 identificados. Reimportar o mesmo JSON não cria uma nova tentativa. Os dados importados ficam nesta página até recarregar; guarde os JSONs originais.</p></section>
 <section><h2>Comparação por decisão</h2>
 <p class="note">Indicadores calculados exclusivamente dos arquivos importados. Relatórios v1 não contêm duração total.</p>
 <div class="tablewrap"><table><thead><tr><th>MISSÃO / PERFIL</th><th>ESCOLHA</th><th>TESTES</th><th>SUCESSO</th><th>TEMPO MEDIANO</th><th>CAPTURA</th><th>OURO/MIN</th></tr></thead><tbody id="groups"></tbody></table></div>
@@ -65,18 +70,28 @@ a{color:var(--gold)}@media(max-width:680px){.kpis{grid-template-columns:repeat(2
 <footer>
 Observatório local; nenhum dado sai do navegador. <a href="./docs/contratos/CT-001-CICLO-5.md">Documentação de referência</a>.
 </footer>
+<script src="./SeaContractLab.js"></script>
 <script src="./SeaContractAnalytics.js"></script>
 <script>
 (function(){
 'use strict';
-const A=SEA_CT001_ANALYTICS,rows=[],keys=new Set();
+const A=SEA_CT001_ANALYTICS,L=SEA_CT001_LAB,rows=[],keys=new Set(),plan=L.plan();
 const el=id=>document.getElementById(id);
 const fmt=n=>n==null?'—':Number(n).toLocaleString('pt-BR',{maximumFractionDigits:1});
 const secs=n=>n==null?'—':fmt(n)+' s';
 function cell(tr,value){const td=document.createElement('td');td.textContent=String(value==null?'—':value);tr.appendChild(td);return td}
 function empty(tbody,count,message){const tr=document.createElement('tr'),td=cell(tr,message);td.colSpan=count;td.className='empty';tbody.appendChild(tr)}
 function render(){
-  const result=A.summarize(rows);
+  const result=A.summarize(rows),coverage=A.coverage(rows,plan);
+  el('coverage').textContent=coverage.covered+'/'+coverage.planned+' cenários cobertos · '+coverage.valid+' tentativas válidas · '+coverage.deviations+' desvios';
+  const protocol=el('protocol');protocol.textContent='';
+  for(const p of coverage.slots){
+    const tr=document.createElement('tr');cell(tr,'M'+p.stage);cell(tr,p.seed);cell(tr,A.routes[p.route]);
+    cell(tr,p.valid+' / '+p.wins);cell(tr,p.deviations);
+    const td=cell(tr,'');const a=document.createElement('a');
+    a.href='./index.html?'+new URLSearchParams({contractLab:'ct001',ct001Stage:String(p.stage),ct001Seed:String(p.seed),ct001Trial:p.id}).toString();
+    a.target='_blank';a.rel='noopener';a.textContent=p.covered?'REPETIR':'TESTAR';td.appendChild(a);protocol.appendChild(tr);
+  }
   el('total').textContent=result.tests;
   el('success').textContent=result.tests?fmt(100*result.wins/result.tests)+'%':'—';
   el('duration').textContent=secs(result.medianDuration);
@@ -137,7 +152,7 @@ el('clear').addEventListener('click',()=>{
 });
 el('export').addEventListener('click',()=>{
   if(!rows.length)return;
-  const payload=A.summarize(rows),blob=new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json'});
+  const payload={...A.summarize(rows),coverage:A.coverage(rows,plan)},blob=new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='ct001-sintese-'+new Date().toISOString().slice(0,10)+'.json';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
