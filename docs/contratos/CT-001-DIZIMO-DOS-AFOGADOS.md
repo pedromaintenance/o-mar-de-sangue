@@ -1,6 +1,6 @@
 # CT-001 — O Dízimo dos Afogados
 
-**Versão autoral:** 0.7 — 2026-12-03  
+**Versão autoral:** 0.8 — 2026-12-03  
 **Estado:** RASCUNHO, **vertical slice jogável em laboratório**; CT-001 não disponível no quadro nem elegível para sorteio. [Ciclo 3 — Jogabilidade](./CT-001-CICLO-3.md) · [Ciclo 4 — Persistência e efeitos](./CT-001-CICLO-4.md) · [Ciclo 5 — Rotas, balanceamento e telemetria](./CT-001-CICLO-5.md)  
 **Tipo:** interceptação de comboio, investigação e decisão político-econômica  
 **Constituição:** [regras comuns](./CONSTITUICAO.md)  
@@ -169,3 +169,6 @@ Todos são **propostas**, não itens ou bônus presentes no jogo atual. Seus efe
 
 
 **Ciclo 7:** liquidação e abandono terminais, validação de missão/rota e comparação com relatórios econômicos reais. [Relatório](./CT-001-CICLO-7.md). O prêmio provisório e os efeitos de campanha continuam desativados.
+
+
+**Ciclos 8–9:** contratação em perfil RAM e recuperação da escolha no convés; escoltas relativas ao comboio, perseguição, prazo único e reforços completos. [Fluxo](./CT-001-CICLO-8.md) · [Tática](./CT-001-CICLO-9.md). Sem ativação na campanha.
