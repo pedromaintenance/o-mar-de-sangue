@@ -129,21 +129,37 @@ const SEA_CONTRACT_STATE=Object.freeze({
     if(!contract||!this.instanceId(contract.instanceId))return false;
     const progress=this.normalize(profile?.contractProgress);
     const offer=progress.board?.offers.find(x=>x.id===contract.instanceId);
-    return !!offer&&offer.templateId===contract.templateId&&
+    return !!offer&&progress.board.activeMission===profile.mission&&offer.mission===profile.mission&&offer.templateId===contract.templateId&&
       offer.status==='accepted'&&!progress.settledInstances.includes(contract.instanceId)&&
       this.approvedTemplates.includes(offer.templateId);
+  },
+  canResolve(profile,opts){
+    const contract=opts?.contractInstance;
+    if(!contract||opts.mode!=='sandbox'||!this.canSettle(profile,contract)||
+       (opts.won&&opts.withdrawn))return false;
+    if(opts.won&&contract.templateId==='CT-001'&&
+       !Object.hasOwn(this.routeEffect,contract.templateId+':'+contract.route))return false;
+    return true;
+  },
+  abandon(profile,instanceId){
+    const state=this.normalize(profile?.contractProgress);
+    const offer=state.board?.offers.find(x=>x.id===instanceId);
+    if(!offer||!this.canSettle(profile,{instanceId,templateId:offer.templateId}))return false;
+    offer.status='failed';state.settledInstances.push(instanceId);
+    state.settledInstances=state.settledInstances.slice(-48);
+    profile.contractProgress=state;return true;
   },
   afterSortie(profile,opts,previousMission){
     const state=this.normalize(profile.contractProgress);
     // Expire the used/unused one-sortie effects, then grant new effects.
     state.pendingEffects=state.pendingEffects.filter(e=>e.expiresOnSortie>profile.sorties);
     const contract=opts.contractInstance;
-    if(opts.won&&contract&&this.canSettle({...profile,contractProgress:state},contract)){
+    if(contract&&this.canResolve({...profile,mission:previousMission,contractProgress:state},opts)){
       const offer=state.board.offers.find(x=>x.id===contract.instanceId);
-      offer.status='done';
+      offer.status=opts.won?'done':'failed';
       state.settledInstances.push(contract.instanceId);
       state.settledInstances=state.settledInstances.slice(-48);
-      this.grant(state,contract.instanceId,contract.templateId,contract.route,profile.sorties+1);
+      if(opts.won)this.grant(state,contract.instanceId,contract.templateId,contract.route,profile.sorties+1);
     }
     if(opts.mode==='mission'&&opts.won&&profile.mission>previousMission){
       // A board belongs to the NEW active mission. With <3 approved templates
@@ -157,7 +173,7 @@ const SEA_CONTRACT_STATE=Object.freeze({
     const state=this.normalize(profile.contractProgress);
     if(state.board?.activeMission!==profile.mission)return false;
     const offer=state.board.offers.find(x=>x.id===instanceId&&x.status==='offered');
-    if(!offer||!this.approvedTemplates.includes(offer.templateId))return false;
+    if(!offer||state.settledInstances.includes(instanceId)||!this.approvedTemplates.includes(offer.templateId))return false;
     if(state.board.offers.some(x=>x.status==='accepted'))return false;
     offer.status='accepted';profile.contractProgress=state;
     return true;
