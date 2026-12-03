@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "templateId": "CT-001",
-  "revision": "0.6",
+  "revision": "0.7",
   "status": "draft_lab_playable",
   "enabled": false,
   "title": "O Dízimo dos Afogados",
@@ -414,12 +414,15 @@
       "seeded_ct001_enemy_spawns",
       "playtest_json_schema_v2",
       "local_multi_report_analytics_dashboard",
-      "benchmark_ci_regressions"
+      "benchmark_ci_regressions",
+      "terminal_failed_and_abandoned_instances",
+      "active_mission_and_route_validation",
+      "matched_economy_telemetry_calibration"
     ],
     "laboratoryQuery": "?contractLab=ct001"
   },
   "tests": {
-    "status": "1269_logic_assertions_passed_10_suites_browser_qa_pending",
+    "status": "targeted_logic_passed_full_ci_pending_empirical_calibration_pending",
     "cases": [
       "mission_2_unupgraded_ship",
       "mission_10_mixed_escort",

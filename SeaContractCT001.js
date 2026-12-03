@@ -1,4 +1,4 @@
-/* O Mar de Sangue — CT-001 v0.6, vertical slice de laboratório.
+/* O Mar de Sangue — CT-001 v0.7, vertical slice de laboratório.
  * Isolado: só roda quando Game recebe contractId 'ct001' pelo parâmetro
  * explícito ?contractLab=ct001 no modo sandbox. Não gera ofertas nem
  * altera os contratos legados. Rotas e prazo auditáveis; QA visual pendente.
@@ -225,7 +225,9 @@ const SEA_CT001 = Object.freeze({
   },
   record(s,route,description,terms){
     const c=s.contract;
-    if(!this.active(s)||c.completed)return false;
+    if(!this.active(s)||c.completed||c.failed||c.route!==route||
+       !['free','loot','sell'].includes(route)||
+       c.phase!==({free:'deliver',loot:'ambush',sell:'manifest'}[route]))return false;
     c.completed=true;c.phase='complete';c.route=route;
     c.bounty=Math.round(c.baseBounty*({free:.8,loot:1.25,sell:1}[route]||1));
     const changes={free:{sobreviventes:10,corte:-7,culto:-2},
