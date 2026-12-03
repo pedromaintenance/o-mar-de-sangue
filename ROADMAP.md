@@ -51,14 +51,14 @@ Esta seção é a ordem de execução vigente após a auditoria de 03/12/2026. A
 
 A correção não muda dano, colisão, economia, campanha, saves, contratos ou controles. O novo painel ocupa uma pequena região abaixo da faixa superior original; a posição e a fonte devem ser confirmadas em aparelho real. Integração v123 condicionada à revisão dos resultados.
 
-### Ciclo 03 — A Economia da Maré (candidato v124)
+### Ciclo 03 — A Economia da Maré (v124 integrada)
 
 [Relatório econômico e protocolo de medição](docs/ECONOMIA-DA-MARE-V124.md). Custo uniforme acumulado no nível 10: 361.572; nível 20: 27.833.670. A nova exportação voluntária de economia registra créditos reais e simulações separadamente. O modelo CLI usa as fórmulas do runtime, e não acessa saves.
 
 - [x] Modelo de custos e atributos, análise de retorno marginal do cofre.
 - [x] Telemetria manual no resultado da viagem e agregação de JSONs.
 - [x] Testes de lógica do modelo em execução simulada.
-- [ ] Regressão integrada v124 e teste do exportador em Chromium.
+- [x] Regressão integrada v124 e 33 workflows associados aprovados; [PR #101 integrado](https://github.com/pedromaintenance/o-mar-de-sangue/pull/101), commit `fe352d40`.
 - [ ] Coleta de partidas observadas, decisão de curvas alternativas e balanceamento.
 
 Não modificar a economia ou habilitar CT-001 sem evidência de gameplay.
@@ -73,6 +73,17 @@ Não modificar a economia ou habilitar CT-001 sem evidência de gameplay.
 - [ ] Medir renda real e avaliar curva moderada em playtest; revisar evolução visual e compatibilidade de saves.
 
 A proposta não altera o runtime. Estágio visual 20 poderá significar especialização, não atributos máximos. Nenhum preço, recompensa, save ou cache foi modificado neste subciclo.
+
+### Ciclo 03-C — Laboratório jogável (candidato v125)
+
+[Protocolo e arquitetura](docs/ECONOMIA-DA-MARE-LAB-V125.md). Seletor em `economy-lab.html`, 3 curvas × 2 regras visuais × 4 cenários iniciais. Usa estaleiro, combate, campanha e contratos legados reais com perfil exclusivamente RAM. Recarregar descarta a sessão. Nenhum crédito experimental entra na campanha. Backup/restauração/reset real bloqueados; CT-001 segue inativo.
+
+- [x] Reutilizar as regras puras do modelo no runtime experimental.
+- [x] Isolar perfil, preços, evolução visual e liquidação por opt-in validado.
+- [x] Exportação de relatórios com formato distinto e crédito real zero.
+- [x] 6.165 verificações de lógica simulada (76 novas, 6.065 das alternativas, 24 da telemetria).
+- [ ] CI integrado v125 e ensaio real no Chromium; integração somente após revisão.
+- [ ] Playtests comparativos e decisão de balanceamento com evidências.
 
 ### Portão de integração
 
