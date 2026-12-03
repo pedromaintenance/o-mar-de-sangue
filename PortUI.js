@@ -200,7 +200,8 @@ const SEA_PORT_UI = {
       Math.max(0,Math.round(value)):null;
     return {
       format:'mar-de-sangue-ct001-playtest',schema:2,
-      generatedAt:new Date().toISOString(),
+      generatedAt:report.labIdentity?.generatedAt||new Date().toISOString(),
+      ...(report.labIdentity?{runId:report.labIdentity.runId,release:'v130',trialId:report.labTrialId||null,intendedRoute:report.labIntendedRoute||null}:{}),
       contractId:'CT-001',version:'0.8',
       stage:n(d.stage),actualSaveMission:n(d.actualSaveMission),
       benchmark:!!d.benchmark,seed:n(d.seed),
@@ -236,7 +237,7 @@ const SEA_PORT_UI = {
       anchor=document.createElement('a');
       anchor.href=url;
       anchor.download='mar-de-sangue-ct001-teste-'+
-        payload.generatedAt.slice(0,10)+'.json';
+        (payload.trialId||'livre')+'-'+payload.generatedAt.replace(/[:.]/g,'-')+'.json';
       anchor.style.display='none';document.body.append(anchor);
       anchor.click();
       this.notify('Relatório CT-001 preparado. O save não foi alterado.');
@@ -356,6 +357,7 @@ const SEA_PORT_UI = {
         new URLSearchParams(location.search).get('contractLab')==='ct001'){
       const params=new URLSearchParams(location.search);
       params.set('ct001Stage',id);
+      params.delete('ct001Trial');
       if(!params.has('ct001Seed'))params.set('ct001Seed',String(SEA_CT001_LAB.seedDefault));
       location.assign(location.pathname+'?'+params.toString());return;
     }
@@ -767,7 +769,7 @@ const SEA_PORT_UI = {
               'Saque integral · onda '+this.num(p.bestWave),'∞','')+
           (labActive?SEA_CT001_LAB.scenarios.map(stage=>
             this.button('ct001-scenario:'+stage,'CENÁRIO M'+stage,
-              'Equipamento temporário · posição inicial reproduzível','⚑','')
+              'Equipamento temporário · semente de sorteios','⚑','')
           ).join(''):'')+
           this.button('yard:armas','ESTALEIRO','Reforce seu navio e sua tripulação','⚒','')+
           this.button('help','DIÁRIO DE BORDO','Comandos, regras e navegação','☷','')+
