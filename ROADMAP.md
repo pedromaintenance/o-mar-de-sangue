@@ -100,14 +100,25 @@ A proposta não altera o runtime. Estágio visual 20 poderá significar especial
 - [ ] Playtests de combate e validação dos três desfechos e efeitos em aparelho físico.
 - [ ] Calibração com amostras reais e aprovação editorial/técnica; quadro e pagamento de campanha permanecem bloqueados.
 
-### Ciclo 04-C — A Batalha pelo Dízimo (candidato v128)
+### Ciclo 04-C — A Batalha pelo Dízimo (v128 integrada)
 
 [Relatório tático](docs/contratos/CT-001-CICLO-9.md). Escoltas geradas ao redor do transporte; retomada de formação e perseguição a longa distância; grupos completos ou tentativa revertida; prazo exibido governa a interceptação e rochedos podem avariar o casco capturável.
 
 - [x] 795 verificações direcionadas em execução JS simulada (343 novas).
-- [ ] CI integrado v128 (107 arquivos previstos: 80 lógicos e 27 Chromium).
+- [x] [107/107 regressões e 33 workflows aprovados](https://github.com/pedromaintenance/o-mar-de-sangue/actions/runs/47213091625); [PR #106 integrado](https://github.com/pedromaintenance/o-mar-de-sangue/pull/106), commit `ada7fe90`.
 - [ ] Playtests físicos M2/M10/M25 das três rotas; avaliar manobras, desempenho, cronômetro e retorno econômico.
 - [ ] Aprovação editorial/técnica do CT-001 antes de começar CT-002.
+
+### Ciclo 04-D — Homologação dirigida (candidato v129)
+
+[Relatório do ciclo 10](docs/contratos/CT-001-CICLO-10.md). Cronômetro ativo em 25 simulações de percurso; nove combinações de missão/rota e seis fracassos controlados. Observatório com funil de lançamento, avaria, captura e conclusão, separado por versão e perfil observável.
+
+- [x] 805 asserções direcionadas aprovadas em execução JS simulada.
+- [ ] CI integrado v129 (108 arquivos previstos: 81 lógicos e 27 Chromium).
+- [ ] Protocolo de 27 tentativas humanas M2/M10/M25 e três sementes, incluindo fracassos.
+- [ ] Calibração com JSONs reais e aprovação editorial/técnica. Não iniciar CT-002 antes desse portão.
+
+Nenhum atributo, preço, prêmio ou save alterado. A resistência relativa do transporte na M25 é hipótese de balanceamento, não defeito confirmado.
 
 ### Portão de integração
 

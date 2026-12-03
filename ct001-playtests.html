@@ -50,10 +50,11 @@ a{color:var(--gold)}@media(max-width:680px){.kpis{grid-template-columns:repeat(2
 </div>
 <section><h2>Comparação por decisão</h2>
 <p class="note">Indicadores calculados exclusivamente dos arquivos importados. Relatórios v1 não contêm duração total.</p>
-<div class="tablewrap"><table><thead><tr><th>MISSÃO</th><th>ESCOLHA</th><th>TESTES</th><th>SUCESSO</th><th>TEMPO MEDIANO</th><th>CAPTURA</th><th>OURO/MIN</th></tr></thead><tbody id="groups"></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>MISSÃO / PERFIL</th><th>ESCOLHA</th><th>TESTES</th><th>SUCESSO</th><th>TEMPO MEDIANO</th><th>CAPTURA</th><th>OURO/MIN</th></tr></thead><tbody id="groups"></tbody></table></div>
 </section>
+<section><h2>Funil de homologação</h2><p class="note">Somente relatórios com métricas por fase. Agrupamento por versão, missão, preset e atributos observáveis; não prova igualdade integral de equipamentos. Falhas incluem retiradas.</p><div class="tablewrap"><table><thead><tr><th>GRUPO</th><th>TESTES</th><th>LANÇADOS</th><th>AVARIADOS</th><th>CAPTURADOS</th><th>VITÓRIAS</th><th>FALHAS POR FASE</th></tr></thead><tbody id="funnel"></tbody></table></div></section>
 <section><h2>Registro das partidas</h2>
-<p class="note">A mesma semente repete a configuração inicial do comboio; o combate e o clima não são determinísticos.</p>
+<p class="note">A semente controla a sequência de sorteios do comboio; mapa, combate e clima não são integralmente determinísticos.</p>
 <div class="tablewrap"><table><thead><tr><th>DATA</th><th>CENÁRIO</th><th>SEMENTE</th><th>EQUIPAMENTO</th><th>ROTA</th><th>DESFECHO</th><th>TEMPO</th><th>PRÊMIO</th></tr></thead><tbody id="runs"></tbody></table></div>
 </section>
 <section><h2>Modelo de economia — hipótese, não medição</h2>
@@ -81,10 +82,14 @@ function render(){
   el('duration').textContent=secs(result.medianDuration);
   el('gpm').textContent=fmt(result.goldPerMinute);
   el('export').disabled=!rows.length;el('clear').disabled=!rows.length;
+  const label=g=>'M'+g.stage+' · '+g.version+' · '+(g.benchmark?'PRESET':'NÃO PRESET')+' · casco '+fmt(g.hullMax)+' · '+fmt(g.cannonDamage)+' × '+fmt(g.cannonBalls);
+  const funnel=el('funnel');funnel.textContent='';
+  if(!result.funnel.length)empty(funnel,7,'Nenhum relatório com diagnóstico por fase.');
+  for(const g of result.funnel){const tr=document.createElement('tr');cell(tr,label(g));for(const k of ['n','launched','disabled','captured','won'])cell(tr,g[k]);cell(tr,Object.entries(g.failures).map(([k,v])=>k+': '+v).join(' · ')||'—');funnel.appendChild(tr);}
   const groups=el('groups');groups.textContent='';
   if(!result.groups.length)empty(groups,7,'Importe relatórios para comparar os resultados.');
   for(const g of result.groups){
-    const tr=document.createElement('tr');cell(tr,'M'+g.stage);cell(tr,g.label);
+    const tr=document.createElement('tr');cell(tr,label(g));cell(tr,g.label);
     cell(tr,g.n);const td=cell(tr,fmt(g.successRate*100)+'%');
     const meter=document.createElement('div'),bar=document.createElement('i');
     meter.className='meter';bar.style.width=Math.max(0,Math.min(100,g.successRate*100))+'%';

@@ -50,7 +50,7 @@ for(let run=0;run<25;run++){
   const window=NAV.captureWindow(s,e,route,stage);
   s.contract={id:'ct001',phase:'chase',targetEnemyId:1,
     routeIndex:0,routeWaypoints:route.waypoints,
-    exitX:route.end.x,exitY:route.end.y};
+    exitX:route.end.x,exitY:route.end.y,escapeAt:window};
   s.collideWorldBounds=ship=>{
     ship.x=Math.max(70,Math.min(s.W-70,ship.x));
     ship.y=Math.max(70,Math.min(s.H-70,ship.y));
@@ -69,7 +69,7 @@ for(let run=0;run<25;run++){
     return true;
   };
   let reached=false;
-  for(let time=0;time<window+25;time+=.05){
+  for(let time=0;time<window;time+=.05){
     CT.evade(s,e,.05);
     s.elapsed=time+.05;
     if(Math.hypot(e.x-s.contract.exitX,e.y-s.contract.exitY)<120){
@@ -78,6 +78,8 @@ for(let run=0;run<25;run++){
   }
   assert.ok(reached,'comboio encalhou no cenário '+run);
   assert.ok(s.elapsed<=window,'comboio não fugiu no prazo calculado '+run);
+  assert.ok(window-s.elapsed<=3,'comboio chegou cedo demais à saída '+run);
+  console.log('M'+stage+' fixture '+run+': janela '+window+'s, chegada '+s.elapsed.toFixed(2)+'s');
   trials++;
 }
 assert.equal(trials,25);

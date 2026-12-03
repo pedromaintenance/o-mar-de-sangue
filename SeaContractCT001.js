@@ -43,7 +43,7 @@ const SEA_CT001 = Object.freeze({
       shelterId:sanctuary.id,destinationId:ruin.id,targetEnemyId:null,
       exitX:null,exitY:null,escapeAt:0,boardUntil:0,route:null,
       routeWaypoints:[],routeIndex:0,routeDistance:0,initialWindow:0,
-      launchedAt:0,capturedAt:null,failureReason:null,
+      launchedAt:0,disabledAt:null,capturedAt:null,completedAt:null,failedAtPhase:null,failureReason:null,
       labSeed:s.contractFlowOffer?.seed??s.ct001LabConfig?.seed??null,labBenchmark:!!s.ct001LabConfig?.benchmark,
       actualSaveMission:s.ct001LabConfig?.actualStage??Math.max(1,Number(s.profile?.mission)||1),
       baseBounty:this.baseBounty(stage),bounty:0,ambushIds:[],boarded:false};
@@ -266,7 +266,9 @@ const SEA_CT001 = Object.freeze({
     const c=s.contract;
     if(!this.active(s)||!e?.ct001Transport||c.targetEnemyId!==e.id||
        !['chase','board'].includes(c.phase)||c.boarded)return false;
-    c.boarded=true;c.phase='choose';c.capturedAt=s.elapsed||0;c.escapeAt=0;
+    c.boarded=true;c.phase='choose';c.capturedAt=s.elapsed||0;
+    if(c.disabledAt==null)c.disabledAt=c.capturedAt;
+    c.escapeAt=0;
     c.deckIsland={id:'ct001-deck',kind:'wreck',contractTitle:'O DÍZIMO DOS AFOGADOS',
       x:e.x,y:e.y,radius:88};
     s.chartWaypointId=null;
@@ -283,7 +285,7 @@ const SEA_CT001 = Object.freeze({
   fail(s,reason='O COMBOIO ESCAPOU'){
     const c=s.contract;
     if(!this.active(s)||c.completed||c.failed)return false;
-    c.failed=true;c.escaped=true;c.bounty=0;c.phase='failed';
+    c.failedAtPhase=c.phase;c.failed=true;c.escaped=true;c.bounty=0;c.phase='failed';
     c.failureReason=reason;
     s.announce?.(reason);
     s.finish?.(false,true);
@@ -294,7 +296,7 @@ const SEA_CT001 = Object.freeze({
     if(!this.active(s)||c.completed||c.failed||c.route!==route||
        !['free','loot','sell'].includes(route)||
        c.phase!==({free:'deliver',loot:'ambush',sell:'manifest'}[route]))return false;
-    c.completed=true;c.phase='complete';c.route=route;
+    c.completed=true;c.completedAt=s.elapsed||0;c.phase='complete';c.route=route;
     c.bounty=Math.round(c.baseBounty*({free:.8,loot:1.25,sell:1}[route]||1));
     const changes={free:{sobreviventes:10,corte:-7,culto:-2},
       loot:{sobreviventes:-6,corte:-3,culto:0},
@@ -315,7 +317,7 @@ const SEA_CT001 = Object.freeze({
       if(!target)return this.fail(s,'TRANSPORTE PERDIDO · CONTRATO FRACASSADO');
       if(target.boardingDisabled){
         if(c.phase!=='board'){
-          c.phase='board';
+          c.phase='board';c.disabledAt=s.elapsed||0;
           const seconds=Math.max(38,55-Math.floor(c.activeMainMission*.6));
           c.boardUntil=(s.elapsed||0)+seconds;
           s.announce?.('TRANSPORTE IMOBILIZADO · '+seconds+'s PARA ABORDAR');
@@ -344,7 +346,13 @@ const SEA_CT001 = Object.freeze({
       seed:c.labSeed,actualSaveMission:c.actualSaveMission,
       routeLength:c.routeDistance,
       routeNodes:c.routeWaypoints.length,initialWindow:c.initialWindow,
-      captureSeconds:c.capturedAt===null?null:Math.round(c.capturedAt-c.launchedAt),
+      captureSeconds:c.capturedAt==null?null:Math.round(c.capturedAt-c.launchedAt),
+      disableSeconds:c.disabledAt==null?null:Math.max(0,Math.round(c.disabledAt-c.launchedAt)),
+      boardingSeconds:c.capturedAt==null||c.disabledAt==null?null:Math.max(0,Math.round(c.capturedAt-c.disabledAt)),
+      routeSeconds:c.completedAt==null||c.capturedAt==null?null:Math.max(0,Math.round(c.completedAt-c.capturedAt)),
+      failurePhase:c.failedAtPhase||(!c.completed?c.phase:null),
+      escortsInitial:c.escortIds?.length||0,
+      escortsRemaining:(s.enemies||[]).filter(e=>e.ct001Escort&&!e.dead).length,
       escapeSeconds:c.failed?Math.round((s.elapsed||0)-c.launchedAt):null,
       failureReason:c.failureReason||null,phase:c.phase,choice:c.route||null,
       bounty:c.bounty||0};

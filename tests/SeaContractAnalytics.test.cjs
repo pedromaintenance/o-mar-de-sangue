@@ -59,6 +59,27 @@ assert.throws(()=>A.validate({...report(),result:{...report().result,simulatedRe
 assert.throws(()=>A.validate({...report(),result:{...report().result,elapsedSeconds:Infinity}}));
 assert.throws(()=>A.validate({...report(),seed:4294967296}));
 assert.equal(A.validate({...report(),failureReason:'x'.repeat(999)}).failureReason.length,160);
+// New reports retain phase metrics without requiring them in legacy schema 2.
+const timed=A.validate({...report(),version:'0.8',disableSeconds:30,boardingSeconds:14,routeSeconds:60,
+ failurePhase:null,escortsInitial:2,escortsRemaining:1});
+const failed=A.validate({...report({won:false}),version:'0.8',captureSeconds:null,disableSeconds:30,
+ boardingSeconds:null,routeSeconds:null,failurePhase:'board'});
+const other=A.validate({...report(),version:'0.7',disableSeconds:30});
+assert.equal(A.group([timed,failed,other]).length,2);
+assert.equal(A.group([timed,failed])[0].medianBoarding,14);
+assert.equal(A.group([timed,failed])[0].medianDisable,30);
+assert.equal(A.group([timed,failed])[0].medianRoute,60);
+const funnel=A.summarize([timed,failed,legacy,other]).funnel;
+assert.equal(funnel.length,2);
+assert.equal(funnel[0].n,2);
+assert.equal(funnel[0].launched,2);
+assert.equal(funnel[0].disabled,2);
+assert.equal(funnel[0].captured,1);
+assert.equal(funnel[0].won,1);
+assert.equal(funnel[0].failures.board,1);
+assert.equal(A.funnel([legacy]).length,0);
+assert.equal(A.group([timed,{...timed,benchmark:false}]).length,2);
+assert.equal(A.group([timed,{...timed,cannonDamage:80}]).length,2);
 const html=fs.readFileSync(path.join(__dirname,'../ct001-playtests.html'),'utf8');
 assert.ok(html.includes('SeaContractAnalytics.js'));
 assert.ok(html.includes('type="file"'));
