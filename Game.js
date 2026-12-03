@@ -680,6 +680,7 @@ class Game extends Phaser.Scene {
         }
         if (this.objective === 'hunt') for(let j = 0; j < Math.min(3,this.huntTarget); j++) this.spawnEnemy('fragata', 570 + j * 90);
         this.createHUD();
+        if(SEA_TOUCH&&typeof SEA_HULL_HUD!=='undefined')SEA_HULL_HUD.attach(this);
         SEA_PERFORMANCE.attach(this);
         SEA_WEATHER.init(this);
         SEA_ISLANDS.init(this);
@@ -2490,6 +2491,7 @@ class Game extends Phaser.Scene {
             }
         }
         this.drawRadar();
+        if(this.hullReadout&&typeof SEA_HULL_HUD!=='undefined')SEA_HULL_HUD.sync(this);
     }
     drawRadar() {
         if (!this.radar || !this.player) return;
