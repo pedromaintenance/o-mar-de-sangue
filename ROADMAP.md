@@ -82,8 +82,12 @@ A proposta não altera o runtime. Estágio visual 20 poderá significar especial
 - [x] Isolar perfil, preços, evolução visual e liquidação por opt-in validado.
 - [x] Exportação de relatórios com formato distinto e crédito real zero.
 - [x] 6.165 verificações de lógica simulada (76 novas, 6.065 das alternativas, 24 da telemetria).
-- [ ] CI integrado v125 e ensaio real no Chromium; integração somente após revisão.
+- [x] [102/102 regressões e 33 workflows aprovados](https://github.com/pedromaintenance/o-mar-de-sangue/actions/runs/47185765434); [PR #103 integrado](https://github.com/pedromaintenance/o-mar-de-sangue/pull/103), commit `79b53b54`.
 - [ ] Playtests comparativos e decisão de balanceamento com evidências.
+
+### Ciclo 04 — CT-001 v0.7 (candidato v126)
+
+[Relatório do ciclo 7](docs/contratos/CT-001-CICLO-7.md). Encerramento terminal das instâncias aceitas, validação da missão/modo/rota e comparador de telemetria v124+ para créditos reais versus simulação CT-001. Nenhum pagamento ou quadro autorizado. Dados empíricos e regressão completa pendentes.
 
 ### Portão de integração
 
