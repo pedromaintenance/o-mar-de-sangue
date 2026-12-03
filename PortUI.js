@@ -344,6 +344,9 @@ const SEA_PORT_UI = {
     if(name==='performance'){
       SEA_PERFORMANCE.toggle();this.render('performance');return;
     }
+    if(name==='hull-size'&&typeof SEA_HULL_HUD!=='undefined'){
+      SEA_HULL_HUD.togglePreference();this.render('hull-size');return;
+    }
     if(name==='readability'){
       this.readable=!this.readable;
       try{localStorage.setItem(this.readableKey,this.readable?'1':'0');}
@@ -626,6 +629,8 @@ const SEA_PORT_UI = {
   },
   settings() {
     const rollback=SEA_SAVE_TRANSFER.lastRollback();
+    const hasHullHUD=typeof SEA_HULL_HUD!=='undefined';
+    const largeHull=hasHullHUD&&SEA_HULL_HUD.readPreference();
     const card=(label,subtitle,content,extra='')=>
       '<section class="port-settings__card '+extra+'" aria-label="'+label+'">'+
       '<div class="port-settings__heading"><h2>'+label+'</h2><p>'+subtitle+'</p></div>'+
@@ -639,11 +644,13 @@ const SEA_PORT_UI = {
       '<p>Áudio, acessibilidade, relatórios e arquivos da viagem em um só lugar.</p></section>'+
       '<div class="port-settings__grid">'+
       card('ÁUDIO','Ajustes independentes de música, efeitos e trilhas.',this.music())+
-      card('INTERFACE','Opções de leitura do Porto.',
+      card('INTERFACE','Opções de leitura do Porto e do casco no celular.',
         '<div class="port-settings__buttons">'+
         '<button class="port-settings__button" type="button" data-action="readability" aria-pressed="'+this.readable+'">'+
         '<strong>'+(this.readable?'TEXTO PADRÃO':'AMPLIAR TEXTO')+'</strong>'+
         '<small>'+(this.readable?'Restaurar o tamanho compacto':'Aumentar textos e legendas do menu')+'</small></button>'+
+        (hasHullHUD?'<button class="port-settings__button" type="button" data-action="hull-size" aria-pressed="'+largeHull+'">'+
+          '<strong>'+(largeHull?'CASCO: AMPLIADO':'CASCO: PADRÃO')+'</strong><small>Valor atual / máximo · tamanho independente do menu · celular</small></button>':'')+
         '</div><p class="port-settings__note">A preferência é guardada apenas neste navegador.</p>')+
       card('DESEMPENHO','Diagnóstico opcional; não altera jogo nem progresso.',
         '<div class="port-settings__buttons">'+
