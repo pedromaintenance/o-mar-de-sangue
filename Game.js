@@ -2660,6 +2660,10 @@ class Game extends Phaser.Scene {
                 (this.contract.route==='hidden'?'ENTREGA CLANDESTINA':
                  this.contract.route==='inform'?'DENÚNCIA À CORTE':'ACORDO COM OS FISCAIS');
         }
+        if(typeof SEA_ECONOMY_TELEMETRY!=='undefined'){
+            try{report.economyTelemetry=SEA_ECONOMY_TELEMETRY.capture(this,report,commission,contractBounty);}
+            catch(_){/* Diagnostics must never interrupt settlement or the return to port. */}
+        }
         // Ir ao porto garante que todos os efeitos e eventos da cena sejam encerrados.
         this.scene.start('SeaPort', { page: 'result', report });
     }
