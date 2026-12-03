@@ -63,6 +63,17 @@ A correção não muda dano, colisão, economia, campanha, saves, contratos ou c
 
 Não modificar a economia ou habilitar CT-001 sem evidência de gameplay.
 
+### Ciclo 03-B — Curvas alternativas (experiência isolada)
+
+[Comparação e critérios de decisão](docs/ECONOMIA-DA-MARE-ALTERNATIVAS.md). A curva moderada preserva as primeiras cinco compras e limita o crescimento posterior a 22% por nível. Custo uniforme até 20: 1.594.227 contra 27.833.670 atual. Proposta de estágio visual por quatro disciplinas: 75% de média global e duas disciplinas a 80% para estágio 20, com créditos limitados nos atributos já saturados.
+
+- [x] Comparar três curvas com fórmulas reais, 5 marcos e 7 builds ilustrativas.
+- [x] Implementar simulador isolado e testes (6.065 asserções de lógica em ambiente simulado).
+- [ ] Confirmar CI da proposta e integrar a instrumentação v124.
+- [ ] Medir renda real e avaliar curva moderada em playtest; revisar evolução visual e compatibilidade de saves.
+
+A proposta não altera o runtime. Estágio visual 20 poderá significar especialização, não atributos máximos. Nenhum preço, recompensa, save ou cache foi modificado neste subciclo.
+
 ### Portão de integração
 
 O [inventário de regressões](tests/base-solida-runner.cjs) executa cada arquivo de teste em processo próprio, sem parar na primeira falha, separando Node de Chromium. O [workflow integrado](.github/workflows/base-solida.yml) mantém ambos os resultados visíveis. Não remover testes para obter uma aprovação artificial; atualizar asserções obsoletas somente quando a mudança de regra ou layout estiver documentada e sua substituição verificar o novo comportamento.

@@ -18,7 +18,7 @@ function load(){
    fs.readFileSync(path.join(root,'SeaGunnery.js'),'utf8')+
    fs.readFileSync(path.join(root,'SeaImpulse.js'),'utf8')+
    fs.readFileSync(path.join(root,'SeaEconomyTelemetry.js'),'utf8')+
-   '\nthis.model={SEA_ECONOMY,SEA_UPGRADES,SEA_PLAYER_SHIP,SeaProfile,SEA_GUNNERY,SEA_IMPULSE,SEA_ECONOMY_TELEMETRY};',ctx);
+   '\nthis.model={SEA_MATH,SEA_ECONOMY,SEA_UPGRADES,SEA_PLAYER_SHIP,SeaProfile,SEA_GUNNERY,SEA_IMPULSE,SEA_ECONOMY_TELEMETRY};',ctx);
  return ctx.model;
 }
 function analyze(model,rate=1000){
