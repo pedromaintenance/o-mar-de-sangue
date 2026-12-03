@@ -33,7 +33,16 @@ const {chromium}=require('playwright-core');
    assert.deepEqual(home.footer,[],'footer should not contain action buttons');
    for(const action of controls)assert.equal(await page.locator('button[data-action="'+action+'"]').count(),0,
      v.name+': '+action+' leaked into home menu');
-   if(v.mobile&&v.height>v.width)assert(home.total<=home.viewport+4,'home must fit portrait viewport');
+   if(v.mobile&&v.height>v.width){
+    // Larger targets in V121 may require vertical scrolling on short phones.
+    // Keep horizontal fit and verify that even the final action is reachable.
+    const last=page.locator('[data-action="council"]');
+    await last.scrollIntoViewIfNeeded();
+    const bounds=await last.boundingBox();
+    assert(bounds&&bounds.y>=-2&&bounds.y+bounds.height<=v.height+2,
+      'final home action must be visible after scroll');
+    await page.locator('[data-action="settings"]').scrollIntoViewIfNeeded();
+   }
    await page.locator('button[data-action="settings"]').click();
    await page.locator('.port-settings').waitFor({timeout:15000});
    assert.equal(await page.locator('.port-settings__card').count(),4);
