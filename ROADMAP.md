@@ -105,7 +105,7 @@ A proposta não altera o runtime. Estágio visual 20 poderá significar especial
 [Relatório tático](docs/contratos/CT-001-CICLO-9.md). Escoltas geradas ao redor do transporte; retomada de formação e perseguição a longa distância; grupos completos ou tentativa revertida; prazo exibido governa a interceptação e rochedos podem avariar o casco capturável.
 
 - [x] 795 verificações direcionadas em execução JS simulada (343 novas).
-- [ ] CI integrado v128 (106 arquivos previstos: 80 lógicos e 26 Chromium).
+- [ ] CI integrado v128 (107 arquivos previstos: 80 lógicos e 27 Chromium).
 - [ ] Playtests físicos M2/M10/M25 das três rotas; avaliar manobras, desempenho, cronômetro e retorno econômico.
 - [ ] Aprovação editorial/técnica do CT-001 antes de começar CT-002.
 
