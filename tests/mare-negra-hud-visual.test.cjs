@@ -63,7 +63,7 @@ const {chromium}=require('playwright-core');
     const s=game.scene.getScene('Game');
     s.updateHUD();
     return {
-      hud:s.hud.text,quest:s.quest.text,
+      hud:s.hud.text,resources:s.hudResources?.text||'',hudFont:parseFloat(s.hud.style.fontSize),touchMode:SEA_TOUCH,quest:s.quest.text,
       badge:s.hudConditions.text,
       x:s.hudConditions.x,y:s.hudConditions.y,
       pause:{...s.pauseButtonHitbox},
@@ -71,7 +71,11 @@ const {chromium}=require('playwright-core');
       bar:s.statusBars.visible
     };
    });
-   assert(before.hud.includes('CASCO')&&before.hud.includes('OURO')&&before.hud.includes('NÓS'));
+   assert(/CASCO\s+\d+\s*\/\s*[\d.,]+/.test(before.hud),label+': numeric current/max hull');
+   assert.equal(before.touchMode,isMobile,label+': expected touch mode');
+   const resources=isMobile?before.resources:before.hud;
+   assert(resources.includes('OURO')&&resources.includes('NÓS'),label+': resources remain visible');
+   assert(before.hudFont>=(isMobile?24:12),label+': hull text minimum logical font');
    // 3.8b: touch target and keyboard/gamepad burst in the real Phaser scene.
    const dash=await page.evaluate(()=>{
      const s=game.scene.getScene('Game');
