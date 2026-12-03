@@ -38,17 +38,30 @@ Esta seção é a ordem de execução vigente após a auditoria de 03/12/2026. A
 | 07 | Os Homens do Convés | P2 | Tripulação/especialistas com efeitos relevantes, não apenas bônus passivos. |
 | 08 | A Guerra das Três Bandeiras | P2 | Estados regionais, rotas, portos e ameaças que respondem a decisões políticas. |
 
-### Ciclo 02 — Operação Convés Legível (candidato v123)
+### Ciclo 02 — Operação Convés Legível (v123 integrada)
 
 - [x] HUD de casco móvel independente da escala Phaser FIT: `SeaHullHUD.js` e `SeaHullHUD.css`.
 - [x] Valor atual/máximo completo, sem abreviação, fonte de 20 px CSS por padrão e 24 px no modo ampliado, barra e cores de risco.
 - [x] Preferência de tamanho em Configurações; chave local exclusiva, sem alterações no save v4. A preferência de leitura do Porto continua independente.
 - [x] Canvas anterior preservado como fallback. Painel HTML não intercepta toque, fica oculto durante pausa, Carta, atracação, encerramento e em retrato, e é removido na troca de cena.
 - [x] Testes de lógica e Chromium acrescentados ao inventário automático (97 arquivos esperados).
-- [ ] Confirmar execução completa v123 e testar Android físico em paisagem, incluindo leitura do casco, toque simultâneo e rotação.
+- [x] [97/97 regressões integradas](https://github.com/pedromaintenance/o-mar-de-sangue/actions/runs/47180649769) e 33 workflows aprovados; [PR #100 integrado](https://github.com/pedromaintenance/o-mar-de-sangue/pull/100), commit `4d70717a`.
+- [ ] QA Android físico em paisagem, leitura do casco, toque simultâneo e rotação.
 - [ ] Escala dos controles e outros textos do HUD: medir primeiro o uso no aparelho; não redimensionar hitboxes sem evidência.
 
 A correção não muda dano, colisão, economia, campanha, saves, contratos ou controles. O novo painel ocupa uma pequena região abaixo da faixa superior original; a posição e a fonte devem ser confirmadas em aparelho real. Integração v123 condicionada à revisão dos resultados.
+
+### Ciclo 03 — A Economia da Maré (candidato v124)
+
+[Relatório econômico e protocolo de medição](docs/ECONOMIA-DA-MARE-V124.md). Custo uniforme acumulado no nível 10: 361.572; nível 20: 27.833.670. A nova exportação voluntária de economia registra créditos reais e simulações separadamente. O modelo CLI usa as fórmulas do runtime, e não acessa saves.
+
+- [x] Modelo de custos e atributos, análise de retorno marginal do cofre.
+- [x] Telemetria manual no resultado da viagem e agregação de JSONs.
+- [x] Testes de lógica do modelo em execução simulada.
+- [ ] Regressão integrada v124 e teste do exportador em Chromium.
+- [ ] Coleta de partidas observadas, decisão de curvas alternativas e balanceamento.
+
+Não modificar a economia ou habilitar CT-001 sem evidência de gameplay.
 
 ### Portão de integração
 
