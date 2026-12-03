@@ -181,8 +181,13 @@ const SEA_PORT_UI = {
       }
       if(accepted){this.notify('Há um contrato aceito. Parta ou abandone-o no quadro de contratos.');return;}
     }
-    SeaProfile.selectMode(mode);
     const profile=SeaProfile.load();
+    const dedicatedLab=typeof location!=='undefined'&&new URLSearchParams(location.search).get('contractLab')==='ct001'&&
+      !(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active);
+    if(dedicatedLab&&SEA_CT001_LAB.config(location.search,profile.mission).trialId&&(mode!=='sandbox'||contract)){
+      this.notify('Cenário planejado: use TESTAR CT-001. Para jogar a campanha, saia do laboratório.');return;
+    }
+    if(!(dedicatedLab&&mode==='sandbox'&&!contract))SeaProfile.selectMode(mode);
     scene.scene.start('Game',mode==='mission'?
       {mode:'mission',stage:profile.mission}:
       {mode:'sandbox',...((['rescue','smuggle','hunt'].includes(contract)||Object.hasOwn(SEA_FACTION_POLITICS.commissions,contract||''))?{contract}:{})});
@@ -767,6 +772,7 @@ const SEA_PORT_UI = {
           this.button('sandbox',labActive?'TESTAR CT-001 · M'+labSettings.stage:'MAR SEM FIM',
             labActive?(labSettings.benchmark?'Navio de referência · save protegido':'Navio do capitão · save protegido'):
               'Saque integral · onda '+this.num(p.bestWave),'∞','')+
+          (labSettings?.trialId?'<p class="port-contract-card__ledger" role="status">TENTATIVA '+this.text(labSettings.trialId)+' · ROTA PRETENDIDA: '+this.text(({free:'ABRIR OS PORÕES',loot:'TOMAR O COFRE',sell:'VENDER O MANIFESTO'})[labSettings.intendedRoute])+' · não obriga a escolha.</p>':'')+
           (labActive?SEA_CT001_LAB.scenarios.map(stage=>
             this.button('ct001-scenario:'+stage,'CENÁRIO M'+stage,
               'Equipamento temporário · semente de sorteios','⚑','')
@@ -1112,6 +1118,7 @@ const SEA_PORT_UI = {
         ['CENÁRIO DE QA', 'MISSÃO '+r.contractDiagnostics.stage+
           (r.contractDiagnostics.benchmark?' · NAVIO SIMULADO':' · NAVIO REAL')],
         ['SEMENTE DO TESTE',r.contractDiagnostics.seed??'PADRÃO'],
+        ...(r.labTrialId?[['TENTATIVA PLANEJADA',r.labTrialId],['ROTA PRETENDIDA',({free:'ABRIR OS PORÕES',loot:'TOMAR O COFRE',sell:'VENDER O MANIFESTO'})[r.labIntendedRoute]||'—']]:[]),
         ['DURAÇÃO DA EXPEDIÇÃO', (r.labElapsedSeconds??0)+'s'],
         ['CASCO RESTANTE', (r.labShip?.remainingHP??0)+' / '+(r.labShip?.maxHP??0)],
         ['ROTA DO COMBOIO (UNIDADES)',r.contractDiagnostics.routeLength],
