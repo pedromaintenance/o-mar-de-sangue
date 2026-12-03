@@ -1,0 +1,24 @@
+/* V123: readable CSS pixels, not Phaser logical pixels. */
+.sea-hull-hud[hidden]{display:none!important}
+.sea-hull-hud{
+ position:fixed;z-index:220;pointer-events:none;user-select:none;
+ box-sizing:border-box;display:flex;flex-direction:column;gap:2px;
+ min-width:100px;width:max-content;padding:5px 9px 6px;
+ border:1px solid #957657;border-left:3px solid #91b3a4;
+ border-radius:4px;background:#0b1115f5;color:#f7e5c9;
+ box-shadow:0 2px 8px #0009;
+}
+.sea-hull-hud__label{font:700 10px/1.1 Georgia,serif;letter-spacing:.13em;color:#d8b88f}
+.sea-hull-hud__value{
+ font:700 20px/1.15 system-ui,sans-serif;font-variant-numeric:tabular-nums;
+ overflow-wrap:anywhere;white-space:normal;min-width:0;
+}
+.sea-hull-hud--large .sea-hull-hud__value{font-size:24px}
+.sea-hull-hud__bar{height:5px;min-width:80px;background:#493b3a;border-radius:2px;overflow:hidden}
+.sea-hull-hud__bar i{display:block;width:100%;height:100%;background:#91b3a4}
+.sea-hull-hud[data-tone="warning"]{border-left-color:#d5ae68}
+.sea-hull-hud[data-tone="warning"] .sea-hull-hud__bar i{background:#d5ae68}
+.sea-hull-hud[data-tone="critical"]{border-left-color:#e56f77;color:#ffd6d3}
+.sea-hull-hud[data-tone="critical"] .sea-hull-hud__bar i{background:#e56f77}
+body.port-ui-open .sea-hull-hud{display:none!important}
+@media(orientation:portrait){.sea-hull-hud{display:none!important}}
