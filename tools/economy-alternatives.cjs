@@ -4,15 +4,13 @@
  */
 'use strict';
 const {load}=require('./economy-model.cjs');
-const caps=Object.freeze({bateria:18,cartas:19});
-const groups=['casco','motor','armas','apoio'];
-const curveIds=['current','moderate','compressed'];
+const rules=require('../SeaEconomyLab.js');
+const caps=rules.caps,groups=rules.groups,curveIds=rules.curves;
 function cap(u){return caps[u.id]??20;}
 function price(m,u,level,curve='current'){
- if(!Number.isInteger(level)||level<0||level>=20||!curveIds.includes(curve))throw Error('Invalid price scenario');
- if(curve==='current'||curve==='moderate'&&level<=4)return m.SeaProfile.price(u,level);
- const exponent=curve==='moderate'?u.factor**4*1.22**(level-4):u.factor**(level*.55);
- return m.SEA_MATH.safe(Math.ceil(u.base*exponent)*m.SEA_ECONOMY.upgradePriceMultiplier);
+ if(!Number.isInteger(level)||level<0||level>=20)throw Error('Invalid price scenario');
+ return rules.price(u,level,curve,(item,n)=>m.SeaProfile.price(item,n),
+   m.SEA_ECONOMY.upgradePriceMultiplier,n=>m.SEA_MATH.safe(n));
 }
 function levelsFor(m,groupLevels={},overrides={}){
  return Object.fromEntries(m.SEA_UPGRADES.map(u=>{
@@ -22,20 +20,7 @@ function levelsFor(m,groupLevels={},overrides={}){
  }));
 }
 function visual(m,levels){
- const progress=groups.map(group=>{
-   const upgrades=m.SEA_UPGRADES.filter(u=>u.group===group);
-   const mean=upgrades.reduce((sum,u)=>{
-     const n=levels[u.id]??0;
-     if(!Number.isSafeInteger(n)||n<0)throw Error('Invalid visual level');
-     return sum+Math.min(n,cap(u))/cap(u);
-   },0)/upgrades.length;
-   return {group,progress:mean};
- });
- const average=progress.reduce((sum,g)=>sum+g.progress,0)/groups.length;
- const second=[...progress].sort((a,b)=>b.progress-a.progress)[1].progress;
- const score=Math.min(1,average/.75,second/.8);
- const stage=Math.max(1,Math.min(20,Math.floor(20*score+1e-9)));
- return {stage,average,second,progress,legacy:m.SEA_PLAYER_SHIP.stage(levels)};
+ return {...rules.visual(levels,m.SEA_UPGRADES),legacy:m.SEA_PLAYER_SHIP.stage(levels)};
 }
 function investment(m,levels,curve){
  return m.SEA_UPGRADES.reduce((sum,u)=>{
