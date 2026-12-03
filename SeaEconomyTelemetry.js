@@ -16,6 +16,7 @@ const SEA_ECONOMY_TELEMETRY=Object.freeze({
       release:'v124',mode,objective:String(s.objective||'unknown'),
       stage:n(s.stage),activeMission:n(s.profile?.mission),
       wave:n(s.wave),contractId:s.contract?.id||null,
+      contractRoute:s.contract?.id==='ct001'?s.contract.route||null:null,
       outcome:r.won?'won':r.withdrawn?'withdrawn':'lost',
       laboratory,benchmark:!!s.ct001LabConfig?.benchmark,
       activeSeconds:n(s.elapsed),
