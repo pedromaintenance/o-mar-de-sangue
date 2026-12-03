@@ -261,7 +261,7 @@ const SeaProfile = {
     leaveFaction() { const p=this.load(),out=SEA_FACTIONS.leave(p); if(out.ok)this.store(p); return out; },
     settle(opts) {
         const p = this.load(); const won = !!opts.won, withdrawn = !!opts.withdrawn;
-        if(opts.contractInstance&&!SEA_CONTRACT_STATE.canSettle(p,opts.contractInstance))
+        if(opts.contractInstance&&!SEA_CONTRACT_STATE.canResolve(p,opts))
             throw Error('Instância de contrato não autorizada para liquidação.');
         const previousMission=p.mission;
         const retention = won ? 1 : withdrawn ? .75 : .4;
