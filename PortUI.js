@@ -91,6 +91,7 @@ const SEA_PORT_UI = {
     this.onChange=async e=>{
       const input=e.target;
       if(input.id==='sea-port-backup'){
+        if(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active){input.value='';this.notify('Backups bloqueados no laboratório.');return;}
         const file=input.files?.[0];
         if(!file)return;
         try{
@@ -236,6 +237,16 @@ const SEA_PORT_UI = {
       if(url)setTimeout(()=>URL.revokeObjectURL(url),3000);
     }
   },
+  exportEconomyLab() {
+    const data=this.scene?.report?.economyLab;
+    if(!data)return false;
+    let url=null,a=null;
+    try{url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}));
+      a=document.createElement('a');a.href=url;a.download='economia-lab-'+data.generatedAt.replace(/[:.]/g,'-')+'.json';
+      document.body.append(a);a.click();this.notify('Amostra experimental exportada.');return true;
+    }catch(_){this.notify('Falha na exportação experimental.');return false;}
+    finally{a?.remove();if(url)setTimeout(()=>URL.revokeObjectURL(url),3000);}
+  },
   exportEconomyReport() {
     const data=this.scene?.report?.economyTelemetry;
     if(!data){this.notify('Nenhum registro econômico disponível.');return false;}
@@ -252,6 +263,7 @@ const SEA_PORT_UI = {
     finally{anchor?.remove();if(url)setTimeout(()=>URL.revokeObjectURL(url),3000);}
   },
   exportBackup() {
+    if(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active){this.notify('O perfil experimental não é um backup da campanha.');return false;}
     // A portable copy of the normalized v4 profile. Never touch game saves.
     let objectUrl=null,anchor=null;
     try {
@@ -307,6 +319,13 @@ const SEA_PORT_UI = {
   action(value) {
     const scene=this.scene;if(!scene)return;
     const [name,id]=value.split(':');
+    if(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active){
+      if(['export-backup','restore-file','restore-rollback','restore-confirm','restore-arm','reset','reset-confirm','ct001-scenario'].includes(name)){
+        this.notify('Ação bloqueada no laboratório. Recarregue para reiniciar o perfil experimental.');return;
+      }
+      if(name==='economy-exit'){location.assign('./economy-lab.html');return;}
+      if(name==='export-economy-lab'){this.exportEconomyLab();return;}
+    }
     if(name==='settings'){this.goto('settings');return;}
     if(name==='settings-back'){this.goto('menu');return;}
     if(name==='mission'||name==='sandbox'){this.start(name);return;}
@@ -350,7 +369,7 @@ const SEA_PORT_UI = {
       const result=SeaProfile.buy(id);
       if(result.ok){this.render('buy:'+id);this.notify(result.evolved ?
         'A nau evoluiu para o estágio '+result.stage+'/20!' :
-        'Melhoria adquirida. A evolução depende da menor melhoria.');}
+        (typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active?'Melhoria experimental adquirida.':'Melhoria adquirida. A evolução depende da menor melhoria.'));}
       else this.notify(result.error||'Não foi possível concluir a compra.');
       return;
     }
@@ -551,7 +570,7 @@ const SEA_PORT_UI = {
         const indexes=[Math.min(index,dest.length-1),...dest.map((_,i)=>i)];
         for(const i of indexes){
           const u=dest[i];
-          if(p.gold>=SeaProfile.price(u,p.levels[u.id]||0)){
+          if(p.gold>=SeaProfile.price(u,p.levels[u.id]||0)&&!(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active&&p.levels[u.id]>=20)){
             nextFocus='buy:'+u.id;break;
           }
         }
@@ -878,8 +897,8 @@ const SEA_PORT_UI = {
       '<div class="port-page__header"><span class="port-eyebrow">FERRARIA, MADEIRA E RUNAS</span>'+
         '<h1>O ESTALEIRO</h1><p>Não existe teto para a ambição. Apenas um preço crescente.</p>'+
         '<div class="port-page__balance">◈ COFRE DO CAPITÃO <strong>'+this.num(p.gold)+'</strong></div>'+
-        '<div class="port-ship-evolution" role="status">NAVIO · ESTÁGIO <strong>'+this.num(visual.stage)+'/20</strong>'+
-          '<p>'+(visual.next===null?'EVOLUÇÃO VISUAL CONCLUÍDA · melhorias continuam ilimitadas.':
+        '<div class="port-ship-evolution" role="status">NAVIO · ESTÁGIO <strong>'+this.num(visual.stage)+'/20</strong>'+ 
+          '<p>'+(visual.experimental?'DISCIPLINAS · média '+Math.round(visual.average*100)+'% · segunda disciplina '+Math.round(visual.second*100)+'% · alvo final 75% / 80%.':visual.next===null?'EVOLUÇÃO VISUAL CONCLUÍDA · melhorias continuam ilimitadas.':
             'Próximo estágio: todas as melhorias no nível '+this.num(visual.next)+
             ' · '+this.num(visual.missing)+' de '+this.num(SEA_UPGRADES.length)+' ainda abaixo do requisito.')+'</p></div></div>'+
       '<nav class="port-tabs" aria-label="Grupos de melhorias">'+
@@ -888,14 +907,14 @@ const SEA_PORT_UI = {
           'class="'+(id===group?'is-active':'')+'">'+label+'</button>').join('')+'</nav>'+
       '<section class="port-upgrades">'+
         list.map(u=>{
-          const level=p.levels[u.id]||0,cost=SeaProfile.price(u,level),can=p.gold>=cost;
+          const level=p.levels[u.id]||0,cost=SeaProfile.price(u,level),capped=typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active&&level>=20,can=!capped&&p.gold>=cost;
           return '<article class="port-upgrade">'+
             '<span class="port-upgrade__symbol">'+this.text(u.icon)+'</span>'+
             '<div class="port-upgrade__head"><span>NÍVEL '+this.num(level)+'</span><h2>'+this.text(u.name)+'</h2></div>'+
             '<p>'+this.text(u.desc)+'</p>'+
             '<div class="port-upgrade__foot"><span>PRÓXIMA MELHORIA<br><strong>◈ '+this.num(cost)+' OURO</strong></span>'+
             '<button type="button" data-action="buy:'+this.text(u.id)+'" '+(!can?'disabled ':'')+'>'+
-            (can?'ADQUIRIR ↗':'OURO INSUFICIENTE')+'</button></div>'+
+            (capped?'LIMITE DO TESTE':can?'ADQUIRIR ↗':'OURO INSUFICIENTE')+'</button></div>'+
           '</article>';
         }).join('')+
       '</section><div class="port-page__foot">'+this.button('menu','VOLTAR AO PORTO','','←','port-choice--return')+
@@ -1063,9 +1082,9 @@ const SEA_PORT_UI = {
         'EFEITO DA EXPEDIÇÃO · '+(x.used?'ATIVADO':'EXPIRADO'),x.description||x.id])),
       ['OURO ENCONTRADO',r.collected],
       ...(r.mode==='mission'?[['CUSTO DA CAMPANHA',r.campaignCost??0]]:[]),
-      ['OURO RECUPERADO',r.reward],
+      [r.economyLab?'CRÉDITO EXPERIMENTAL':'OURO RECUPERADO',r.reward],
       ['INIMIGOS AFUNDADOS',r.kills],['ABALROAMENTOS',r.rammings],
-      ['COFRE DO CAPITÃO',r.bank],
+      [r.economyLab?'COFRE TEMPORÁRIO':'COFRE DO CAPITÃO',r.bank],
       [r.laboratory?'CENÁRIO':r.mode==='mission'?'ETAPA':'ONDA',
         r.laboratory?(r.contractDiagnostics?.stage||r.stage):
           r.mode==='mission'?r.stage:r.wave],
@@ -1082,6 +1101,7 @@ const SEA_PORT_UI = {
       (r.laboratory&&r.contractDiagnostics?
         this.button('export-ct001','EXPORTAR TESTE CT-001 (JSON)',
           'Distância, tempo, resultado e recompensa simulada · sem alterar o save','↓',''):'')+
+        (r.economyLab?this.button('export-economy-lab','EXPORTAR TESTE ECONÔMICO (JSON)','Créditos experimentais · campanha recebe zero','↓',''):'')+
         (r.economyTelemetry?this.button('export-economy','EXPORTAR ECONOMIA (JSON)',
           'Tempo ativo, saque e ouro creditado · sem alterar o save','↓',''):'')+
         this.button('yard:armas','MELHORAR O NAVIO','Abrir estaleiro','⚒','')+
@@ -1105,7 +1125,9 @@ const SEA_PORT_UI = {
     ui.innerHTML='<div class="port-background" aria-hidden="true">'+
       '<span class="port-background__moon"></span><span class="port-background__sea"></span>'+
       '<span class="port-background__vignette"></span></div>'+
-      '<div class="port-container">'+this.header(page,p)+body+
+      '<div class="port-container">'+this.header(page,p)+
+      (typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active?
+        '<aside role="status" style="padding:8px 12px;border:1px solid #bd9160;background:#2b1c24;color:#f4d6af;font-size:13px;line-height:1.3">LABORATÓRIO ECONÔMICO · '+this.text(SEA_ECONOMY_LAB.config.curve.toUpperCase())+' / '+this.text(SEA_ECONOMY_LAB.config.visual.toUpperCase())+' · PERFIL TEMPORÁRIO · recarregar reinicia o teste. <button class="port-mini" data-action="economy-exit">SAIR DO TESTE</button></aside>':'')+body+
       '<footer class="port-footer port-footer--quiet"><span>O MAR DE SANGUE · CARCAÇA</span>'+
       '<span class="port-pad-hint">✥ DIRECIONAL: NAVEGAR · A: CONFIRMAR · B: VOLTAR</span>'+
       '<span class="port-footer__version">PORTO RECONSTRUÍDO</span></footer>'+

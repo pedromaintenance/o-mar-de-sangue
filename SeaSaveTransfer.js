@@ -103,10 +103,12 @@ const SEA_SAVE_TRANSFER = {
     return {profile:this.profile(json.profile),exportedAt:json.exportedAt};
   },
   clearRollback() {
+    if(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active)throw Error('Backups da campanha bloqueados no laboratório.');
     // A deliberate "erase progress" must also remove the undo copy.
     localStorage.removeItem(this.rollbackKey);
   },
   lastRollback() {
+    if(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active)return null;
     try {
       const raw=localStorage.getItem(this.rollbackKey);
       if(!raw)return null;
@@ -118,6 +120,7 @@ const SEA_SAVE_TRANSFER = {
     }catch(_){return null;}
   },
   apply(candidate) {
+    if(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active)throw Error('Restauração bloqueada no laboratório.');
     // Check everything before touching storage.
     const profile=this.profile(candidate);
     const payload=JSON.stringify(profile);
