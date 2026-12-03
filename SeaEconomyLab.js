@@ -51,6 +51,7 @@ const SEA_ECONOMY_LAB=(()=>{
      profile=defaults();
      profile.mission=config.stage;profile.gold=config.gold;
      for(const u of upgrades)profile.levels[u.id]=config.level;
+     if(typeof SEA_CONTRACT_FLOW!=='undefined'&&SEA_CONTRACT_FLOW.active)SEA_CONTRACT_FLOW.prepare(profile);
    }
    return clone(profile);
  }

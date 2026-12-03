@@ -140,6 +140,14 @@ const SEA_ISLANDS = {
     },
     nearest(s) {
         if (!s.player || s.ended || s.sinking) return null;
+        // The captured cargo is already under our control. Closing the
+        // decision modal must not orphan it when the original ship is gone.
+        if(s.contract?.id==='ct001'&&s.contract.phase==='choose'&&s.contract.deckIsland){
+            const deck=s.contract.deckIsland;
+            deck.x=s.player.x;deck.y=s.player.y;
+            const speed=Math.hypot(s.playerVelocity.x,s.playerVelocity.y);
+            return {island:deck,gap:0,speed,threatened:false,allowed:speed<=67,resumeChoice:true};
+        }
         // Uma embarcação capturável avariada usa o mesmo botão de atracação.
         const boarding=typeof SEA_BOARDING!=='undefined'?SEA_BOARDING.nearest(s):null;
         if(boarding)return boarding;
@@ -178,14 +186,14 @@ const SEA_ISLANDS = {
         s.anchorHint.setVisible(visible);
         s.anchorPulse.clear();
         if(!visible)return;
-        let hint=near.boarding?
+        let hint=near.resumeChoice?(near.allowed?'F / A OU TOQUE PARA RETOMAR A DECISÃO':'REDUZA A VELOCIDADE PARA DECIDIR'):near.boarding?
             (near.allowed?'F / A OU TOQUE PARA ABORDAR':'DESACELERE E ACOMPANHE O CASCO AVARIADO'):
             near.allowed?'F / A OU TOQUE PARA ATRACAR':
             near.threatened?'PERIGO: NAVIOS HOSTIS NAS PROXIMIDADES':
             'REDUZA PARA 67 NÓS OU MENOS';
         s.anchorButton.setFillStyle(near.allowed?0x182521:0x30191e,.97);
         s.anchorButton.setStrokeStyle(2,near.allowed?0xbda47d:0x9a5352,.94);
-        s.anchorText.setText(near.boarding?
+        s.anchorText.setText(near.resumeChoice?(near.allowed?'⚓ DECIDIR':'⚓ DESACELERE'):near.boarding?
             (near.allowed?'⚓ ABORDAR':'⚓ ABORDAGEM INDISPONÍVEL'):
             (near.allowed?'⚓ ATRACAR':'⚓ ANCORA INDISPONÍVEL'));
         s.anchorHint.setText(hint);

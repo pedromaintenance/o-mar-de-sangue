@@ -20,8 +20,9 @@ const SEA_CONTRACT_EFFECTS=Object.freeze({
   enter(s){
     s.contractEffects=[];
     // The lab deliberately does not consume or apply persistent campaign effects.
-    if(!s?.profile||s.contractId==='ct001'||s.contract?.lab)return [];
-    const progress=SEA_CONTRACT_STATE.normalize(s.profile.contractProgress);
+    if(!s?.profile||(s.contractId==='ct001'&&!s.contractFlowOffer)||s.contract?.lab)return [];
+    const model=typeof SEA_CONTRACT_FLOW!=='undefined'?SEA_CONTRACT_FLOW.model:SEA_CONTRACT_STATE;
+    const progress=model.normalize(s.profile.contractProgress);
     const next=(Number(s.profile.sorties)||0)+1;
     s.contractEffects=progress.pendingEffects
       .filter(x=>x.expiresOnSortie===next)

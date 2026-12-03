@@ -85,9 +85,20 @@ A proposta não altera o runtime. Estágio visual 20 poderá significar especial
 - [x] [102/102 regressões e 33 workflows aprovados](https://github.com/pedromaintenance/o-mar-de-sangue/actions/runs/47185765434); [PR #103 integrado](https://github.com/pedromaintenance/o-mar-de-sangue/pull/103), commit `79b53b54`.
 - [ ] Playtests comparativos e decisão de balanceamento com evidências.
 
-### Ciclo 04 — CT-001 v0.7 (candidato v126)
+### Ciclo 04 — CT-001 v0.7 (v126 integrada)
 
 [Relatório do ciclo 7](docs/contratos/CT-001-CICLO-7.md). Encerramento terminal das instâncias aceitas, validação da missão/modo/rota e comparador de telemetria v124+ para créditos reais versus simulação CT-001. Nenhum pagamento ou quadro autorizado. Dados empíricos e regressão completa pendentes.
+
+### Ciclo 04-B — Contratação de ponta a ponta (candidato v127)
+
+[103/103 testes e 33 workflows aprovados na v126](https://github.com/pedromaintenance/o-mar-de-sangue/actions/runs/47188074474), integrada pelo [PR #104](https://github.com/pedromaintenance/o-mar-de-sangue/pull/104).
+
+[Relatório do ciclo 8](docs/contratos/CT-001-CICLO-8.md). Uma única oferta em perfil RAM, aceite, preparo, partida, liquidação, abandono, consequência e expiração. Entrada via seletor econômico, com cenários M2/M10/M25. Recuperação da decisão após fechar o modal de captura.
+
+- [x] Implementação experimental e 1.004 asserções direcionadas de lógica simulada.
+- [ ] CI integrado v127 (105 arquivos previstos: 79 lógicos e 26 Chromium).
+- [ ] Playtests de combate e validação dos três desfechos e efeitos em aparelho físico.
+- [ ] Calibração com amostras reais e aprovação editorial/técnica; quadro e pagamento de campanha permanecem bloqueados.
 
 ### Portão de integração
 

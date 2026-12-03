@@ -261,7 +261,8 @@ const SeaProfile = {
     leaveFaction() { const p=this.load(),out=SEA_FACTIONS.leave(p); if(out.ok)this.store(p); return out; },
     settle(opts) {
         const p = this.load(); const won = !!opts.won, withdrawn = !!opts.withdrawn;
-        if(opts.contractInstance&&!SEA_CONTRACT_STATE.canResolve(p,opts))
+        const contractModel=typeof SEA_CONTRACT_FLOW!=='undefined'?SEA_CONTRACT_FLOW.model:SEA_CONTRACT_STATE;
+        if(opts.contractInstance&&!contractModel.canResolve(p,opts))
             throw Error('Instância de contrato não autorizada para liquidação.');
         const previousMission=p.mission;
         const retention = won ? 1 : withdrawn ? .75 : .4;
@@ -281,7 +282,7 @@ const SeaProfile = {
             p.bestMission = Math.max(p.bestMission, opts.stage);
             p.mission = Math.max(p.mission, opts.stage + 1);
         }
-        SEA_CONTRACT_STATE.afterSortie(p,opts,previousMission);
+        contractModel.afterSortie(p,opts,previousMission);
         this.store(p);
         return { ...opts, reward, grossReward, campaignCost: grossReward - reward,
             payoutFactor, retention, bank: p.gold, mission: p.mission };
@@ -559,7 +560,10 @@ class Game extends Phaser.Scene {
         this.ct001LabConfig=ct001Lab?
             SEA_CT001_LAB.config(location.search,p.mission):null;
         if(this.ct001LabConfig)this.stage=this.ct001LabConfig.stage;
-        this.contractId=ct001Lab?'ct001':
+        this.contractFlowOffer=typeof SEA_CONTRACT_FLOW!=='undefined'&&SEA_CONTRACT_FLOW.active&&this.mode==='sandbox'&&data?.contractFlow?
+            SEA_CONTRACT_FLOW.accepted(p,data.contractFlow):null;
+        if(this.contractFlowOffer)this.stage=this.contractFlowOffer.mission;
+        this.contractId=ct001Lab||this.contractFlowOffer?'ct001':
             this.mode==='sandbox' &&
             (['rescue','smuggle','hunt'].includes(data?.contract) ||
             Object.hasOwn(SEA_FACTION_POLITICS.commissions,data?.contract||'')) ?
@@ -700,7 +704,16 @@ class Game extends Phaser.Scene {
         SEA_WEATHER.init(this);
         SEA_ISLANDS.init(this);
         SEA_ATLAS.init(this);
-        SEA_CONTRACTS.init(this,this.contractId);
+        const contractReady=SEA_CONTRACTS.init(this,this.contractId);
+        if(this.contractFlowOffer){
+            if(!contractReady){
+                this.scene.start('SeaPort',{page:'contracts'});return;
+            }
+            const instanceId=this.contractFlowOffer.id;
+            this.events.once('shutdown',()=>{
+                if(!this.resultsBanked){const p=SeaProfile.load();if(SEA_CONTRACT_FLOW.abandon(p,instanceId))SeaProfile.store(p);}
+            });
+        }
         // Laboratório opt-in: ?boardingLab=1; não altera a campanha nem contratos publicados.
         if(this.mode==='sandbox'&&!this.contractId&&typeof location!=='undefined'&&
            new URLSearchParams(location.search).get('boardingLab')==='1'){
@@ -2608,6 +2621,7 @@ class Game extends Phaser.Scene {
     }
     finish(won, withdrawn = false) {
         if (this.ended || this.resultsBanked) return;
+        if(this.contractFlowOffer&&won&&!this.contract?.completed){won=false;withdrawn=true;}
         if (won) SEA_AUDIO.play('victory', 1);
         else if (withdrawn) SEA_AUDIO.play('gold', .8);
         else if (!this.sinking) SEA_AUDIO.play('defeat', 1);
@@ -2677,6 +2691,12 @@ class Game extends Phaser.Scene {
         }
         if(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active){
             report.economyLab=SEA_ECONOMY_LAB.capture(this,report,SEA_PLAYER_SHIP.stage(this.profile.levels));
+            if(this.contractFlowOffer){
+                report.economyLab.contractInstance=this.contractFlowOffer.id;
+                report.economyLab.route=this.contract?.route||null;
+                report.economyLab.contractBounty=contractBounty;
+                report.economyLab.nextEffects=SEA_CONTRACT_FLOW.model.normalize(SeaProfile.load().contractProgress).pendingEffects;
+            }
         }else if(typeof SEA_ECONOMY_TELEMETRY!=='undefined'){
             try{report.economyTelemetry=SEA_ECONOMY_TELEMETRY.capture(this,report,commission,contractBounty);}
             catch(_){/* Diagnostics must never interrupt settlement or the return to port. */}
