@@ -208,7 +208,7 @@ const SEA_PORT_UI = {
       routeNodes:n(d.routeNodes),interceptionWindowSeconds:n(d.initialWindow),
       captureSeconds:n(d.captureSeconds),escapeSeconds:n(d.escapeSeconds),
       disableSeconds:n(d.disableSeconds),boardingSeconds:n(d.boardingSeconds),routeSeconds:n(d.routeSeconds),
-      failurePhase:report.won&&report.contractCompleted?null:d.failurePhase||null,
+      failurePhase:report.won&&report.contractCompleted?null:(d.failurePhase||d.phase||null),
       escortsInitial:n(d.escortsInitial),escortsRemaining:n(d.escortsRemaining),
       phase:String(d.phase||''),route:d.choice||null,
       failureReason:d.failureReason||null,
