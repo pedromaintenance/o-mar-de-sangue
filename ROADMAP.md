@@ -627,3 +627,7 @@ Implementação isolada em `Game.js`: chefe independente do Arauto, com apariç�
 ## Recursos adicionais de desenvolvimento — avaliação transversal (03/12/2026)
 
 Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-resources.md) no planejamento de novos ciclos. Considerar as prioridades específicas deste projeto e registrar a decisão de adoção, adiamento ou rejeição com justificativa. Prototipar isoladamente, validar licença, compatibilidade, desempenho, acessibilidade, PWA offline e regressões antes de integração. Este registro não altera a ordem dos marcos vigentes, não autoriza migração de engine e não representa dependências instaladas.
+
+### Ciclo 06-A — Ferro, Pólvora e Sangue (v131, proposta isolada)
+
+[Projeto técnico e critérios](docs/FERRO-POLVORA-SANGUE-V131.md). [Protótipo de regras](prototypes/ferro-polvora-sangue/index.html): casco, velas, leme, baterias, munições, reparos e captura alternativa sem conexão com runtime. 49 verificações de lógica executadas separadamente. v130 e homologação empírica CT-001 permanecem independentes; CT-002 bloqueado. Próximo passo: avarias opt-in com hitboxes e feedback em expedição RAM; integração, CI e playtest ainda pendentes.
