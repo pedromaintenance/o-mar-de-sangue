@@ -1,0 +1,49 @@
+{
+  "kind": "deterministic-fixtures-not-playtests",
+  "rows": [
+    {
+      "policy": "none",
+      "loaded": 11,
+      "delivered": 10,
+      "returned": 1,
+      "captured": 0,
+      "detained": 1,
+      "spent": 0,
+      "unmet": 5,
+      "alignment": 30
+    },
+    {
+      "policy": "escort",
+      "loaded": 11,
+      "delivered": 11,
+      "returned": 0,
+      "captured": 0,
+      "detained": 0,
+      "spent": 12,
+      "unmet": 4,
+      "alignment": 30
+    },
+    {
+      "policy": "protect",
+      "loaded": 11,
+      "delivered": 11,
+      "returned": 0,
+      "captured": 0,
+      "detained": 0,
+      "spent": 4,
+      "unmet": 4,
+      "alignment": 30
+    },
+    {
+      "policy": "capture",
+      "loaded": 11,
+      "delivered": 10,
+      "returned": 1,
+      "captured": 1,
+      "detained": 0,
+      "spent": 0,
+      "unmet": 5,
+      "alignment": 20
+    }
+  ]
+}

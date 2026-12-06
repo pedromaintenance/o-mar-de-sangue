@@ -1,0 +1,90 @@
+{
+  "kind": "deterministic-fixtures-not-playtests",
+  "rows": [
+    {
+      "policy": "none",
+      "round": 4,
+      "unmet": 4,
+      "moved": 11,
+      "spent": 0,
+      "consumed": 116,
+      "stock": 21,
+      "control": {
+        "porto": "sobreviventes",
+        "demeter": "sobreviventes",
+        "ruin": "corte",
+        "reef": null,
+        "altar": "culto"
+      },
+      "blocked": 0
+    },
+    {
+      "policy": "sobreviventes",
+      "round": 4,
+      "unmet": 4,
+      "moved": 15,
+      "spent": 4,
+      "consumed": 116,
+      "stock": 17,
+      "control": {
+        "porto": "sobreviventes",
+        "demeter": "sobreviventes",
+        "ruin": null,
+        "reef": null,
+        "altar": "culto"
+      },
+      "blocked": 0
+    },
+    {
+      "policy": "corte",
+      "round": 4,
+      "unmet": 7,
+      "moved": 12,
+      "spent": 4,
+      "consumed": 113,
+      "stock": 20,
+      "control": {
+        "porto": "sobreviventes",
+        "demeter": "sobreviventes",
+        "ruin": "corte",
+        "reef": null,
+        "altar": "culto"
+      },
+      "blocked": 8
+    },
+    {
+      "policy": "culto",
+      "round": 4,
+      "unmet": 4,
+      "moved": 15,
+      "spent": 4,
+      "consumed": 116,
+      "stock": 17,
+      "control": {
+        "porto": "sobreviventes",
+        "demeter": "sobreviventes",
+        "ruin": "corte",
+        "reef": null,
+        "altar": "culto"
+      },
+      "blocked": 0
+    },
+    {
+      "policy": "escort",
+      "round": 4,
+      "unmet": 4,
+      "moved": 11,
+      "spent": 12,
+      "consumed": 116,
+      "stock": 9,
+      "control": {
+        "porto": "sobreviventes",
+        "demeter": "sobreviventes",
+        "ruin": "corte",
+        "reef": null,
+        "altar": "culto"
+      },
+      "blocked": 0
+    }
+  ]
+}
