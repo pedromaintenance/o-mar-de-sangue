@@ -674,3 +674,7 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-reso
 ### Ciclo 07-B — Os Interesses do Convés (v139, estudo isolado)
 
 [Regras e critérios](docs/HOMENS-DO-CONVES-V139.md). Carta de partilha, fadiga/confiança/segurança/solidariedade independentes, descanso limitado, encontro único e liquidação com dívida registrada. 164 verificações puras executadas, inventário Node inclui ambos os protótipos. Sem alterações em runtime, economia, cache ou save. Próximo: 07-C especialização naval; integração bloqueada até homologação e aprovação.
+
+### Ciclo 07-C — Especialização Naval (v140, estudo isolado)
+
+[Design, matriz e critérios](docs/HOMENS-DO-CONVES-V140.md). Cinco preparações exclusivas, orçamento de sete espaços, custos de oportunidade, 90 cenários determinísticos, 195 verificações puras e novo fixture Chromium. v139 CI 120/120. Sem runtime, save, cache ou balanceamento canônico alterado. Próximo: 07-D estabilização e revisão, integração ainda bloqueada.
