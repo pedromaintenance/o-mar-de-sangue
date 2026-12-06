@@ -254,7 +254,7 @@ const SEA_PORT_UI = {
     if(!data)return false;
     let url=null,a=null;
     try{url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}));
-      a=document.createElement('a');a.href=url;a.download='economia-lab-'+data.generatedAt.replace(/[:.]/g,'-')+'.json';
+      a=document.createElement('a');a.href=url;a.download=(data.format==='mar-de-sangue-damage-lab'?'avarias-lab-':'economia-lab-')+data.generatedAt.replace(/[:.]/g,'-')+'.json';
       document.body.append(a);a.click();this.notify('Amostra experimental exportada.');return true;
     }catch(_){this.notify('Falha na exportação experimental.');return false;}
     finally{a?.remove();if(url)setTimeout(()=>URL.revokeObjectURL(url),3000);}
@@ -762,7 +762,7 @@ const SEA_PORT_UI = {
           coming.map(text=>this.text(text)).join(' · ')+'</p>':'')+
         '<div class="port-actions">'+
           this.button('mission','MISSÕES','Etapa '+this.num(p.mission)+' · 25% do saque ao cofre','⚔','port-choice--primary')+
-          this.button('sandbox',labActive?'TESTAR CT-001 · M'+labSettings.stage:'MAR SEM FIM',
+          this.button('sandbox',labActive?'TESTAR CT-001 · M'+labSettings.stage:(typeof SEA_NAVAL_DAMAGE!=='undefined'&&typeof SEA_ECONOMY_LAB!=='undefined'&&typeof location!=='undefined'&&SEA_NAVAL_DAMAGE.enabled(new URLSearchParams(location.search),SEA_ECONOMY_LAB,'sandbox',null)?'TESTAR AVARIAS · V132':'MAR SEM FIM'),
             labActive?(labSettings.benchmark?'Navio de referência · save protegido':'Navio do capitão · save protegido'):
               'Saque integral · onda '+this.num(p.bestWave),'∞','')+
           (labActive?SEA_CT001_LAB.scenarios.map(stage=>

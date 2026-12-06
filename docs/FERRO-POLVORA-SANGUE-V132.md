@@ -1,6 +1,6 @@
 # v132 — Anatomia do Navio (06-B)
 
-Candidata experimental na PR #109, baseada na v131. Ativação apenas no sandbox com perfil RAM da Economia da Maré, curva current e visual legacy: `index.html?economyLab=current&economyVisual=legacy&economyStage=2&damageLab=1`. Abrir o Porto e escolher MAR SEM FIM. Não usar URL de CT-001 ou boardingLab. A campanha e contratos permanecem com regras anteriores; o relatório experimental recebe formato separado mar-de-sangue-damage-lab (crédito real zero).
+Candidata experimental na PR #109, baseada na v131. Ativação apenas no sandbox com perfil RAM da Economia da Maré, curva current e visual legacy: `index.html?economyLab=current&economyVisual=legacy&economyStage=2&damageLab=1`. Abrir o Porto e escolher TESTAR AVARIAS · V132. Não usar URL de CT-001 ou boardingLab. A campanha e contratos permanecem com regras anteriores; o relatório experimental recebe formato separado mar-de-sangue-damage-lab (crédito real zero).
 
 ## Geometria
 
@@ -15,3 +15,5 @@ Velas multiplicam tração à frente e limite de velocidade por 0,4–1 (composi
 ## QA e limites
 
 45 verificações puras executadas no ambiente JS; teste Node adicional usa o método updateShots real via VM e entra no inventário automático. CI/Chromium ainda precisam confirmar regressões, layout, FPS e comportamento do sandbox. Fórmula deliberadamente conservadora: sem regeneração do casco, uma embarcação pode afundar antes de inutilizar a bateria; a especialização de munição será 06-C. Não houve balanceamento humano. Nenhum preço, atributo persistente, recompensa ou esquema de save foi alterado. Cache PWA candidato atualizado apenas para incluir o módulo novo.
+
+Fixture adicional Chromium: ativa pelo Porto, usa projéteis e disparo reais em cenário controlado, verifica avaria independente, HUD, JSON com nome próprio e save sentinela. A execução no CI ainda não está confirmada. O cooldown da IA é compartilhado pelo desenho legado; o multiplicador do último bordo afeta a próxima tentativa, não é uma bateria independente da IA como a do jogador.
