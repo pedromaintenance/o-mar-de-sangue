@@ -1,0 +1,12 @@
+# A Guerra das Três Bandeiras — 08-A / v142
+Estudo independente baseado na v137 congelada. v141 da tripulação permanece na PR #111, CI 121/121 (88 lógica, 33 Chromium), 500 verificações de modelo e 130 cenários determinísticos. Não integrar as propostas antes de homologação humana.
+
+## Fonte e limite
+Roadmap 4.0a–d, SeaFactionPolitics.js, SeaFactions.js, SeaIslands.js e laboratorio-ilhas/catalog.json: Sobreviventes, Corte Feérica e Culto de Dagon; Portomonte, Santuário de Deméter, Ruínas da Costa Sul, Recifes Tabaxi, Altar de Dagon. Nomes existentes; posições, ligações, estoques, forças e atribuição inicial hipotéticos, não mapa oficial nem alteração da lore. Poder regional é independente de alinhamento pessoal 0–100 e juramento exclusivo; não é soma percentual. A proposta 3.3b de reputação -100/+100 não é aplicada.
+
+## Regras
+Cinco regiões, seis rotas dirigidas, quatro ciclos. Uma intervenção opcional por ciclo: apoio local custa quatro suprimentos e soma 12 poder (cap 100); escolta em rota reduzida custa três suprimentos na origem e recupera até duas unidades de capacidade naquele ciclo. Sem ouro ou prêmio de campanha. Domínio exige poder >=55 e vantagem >=15. Dominantes distintos: disputa, metade da capacidade arredondada para baixo; se ambos >=60, bloqueio. Mesmo dominante: segura; outros casos abertos. Não é guerra declarada ou hostilidade universal.
+Produção; distribuição dirigida de excedente acima da demanda da origem apenas para déficit corrente do destino, na ordem fixa de rotas; consumo; falta reduz em 5 o poder do dominante anterior. Sem reexportação no mesmo ciclo. Estoque final + consumo + intervenções = estoque inicial + produção. Transferências não criam suprimentos. Ordem fixa pode enviesar distribuição; escolta não garante entrega. Nenhuma física, preços, movimento de frotas, estoque máximo ou aleatoriedade.
+## Comparação
+Cinco políticas determinísticas durante quatro ciclos: não intervir; apoiar cada facção nas Ruínas; escoltar a primeira rota reduzida com estoque disponível. Ações podem falhar por falta de recursos. Dados em docs/guerra-tres-bandeiras-v142-matrix.json. Não são partidas, nem ranking de facções.
+366 verificações diretas, conservação, limites, disponibilidade, bloqueios e encerramento. Protótipo HTML/JS isolado, sem storage ou Phaser. CI e QA físico pendentes. Nenhuma dependência nova. Próximo 08-B: relações pessoais e acesso do capitão a portos/rotas, pedágios e refúgios, sem mudar juramento, save ou recompensas canônicas.

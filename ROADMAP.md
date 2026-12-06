@@ -666,3 +666,7 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-reso
 ### Ciclo 06-G — Prova de Mar (ensaio v137)
 
 [Protocolo e evidências](docs/PROVA-DE-MAR-V137.md). v136: 117/117 arquivos de regressão, 35 workflows verdes; v130: 33 workflows verdes. Ensaio de integração em branch separada, sem publicação. Aguardar 18 expedições navais e 27 CT-001, conforme respectivos protocolos. Nenhuma nova mecânica.
+
+### Ciclo 08-A — A Guerra das Três Bandeiras / Territórios e Rotas (v142, estudo isolado)
+
+[Design e critérios](docs/GUERRA-TRES-BANDEIRAS-V142.md) · [Protótipo](prototypes/guerra-tres-bandeiras/index.html). Cinco regiões, seis rotas hipotéticas, poder regional independente, abastecimento, bloqueios, escolta e escassez. 366 verificações puras, cinco políticas simuladas. v141 congelada em PR #111 (121/121 CI); v137 e homologação humana intactas. Próximo 08-B relações/acesso; sem integração.
