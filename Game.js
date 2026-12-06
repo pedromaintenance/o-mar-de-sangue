@@ -579,6 +579,12 @@ class Game extends Phaser.Scene {
         // O save v4 permanece intacto e nunca recebe este equipamento.
         if(this.ct001LabConfig?.benchmark)
             this.profile=SEA_CT001_LAB.sceneProfile(this.profile,this.ct001LabConfig);
+        this.navalDamage=null;
+        if(typeof SEA_NAVAL_DAMAGE!=='undefined'&&typeof SEA_ECONOMY_LAB!=='undefined'&&typeof location!=='undefined'&&
+           SEA_NAVAL_DAMAGE.enabled(new URLSearchParams(location.search),SEA_ECONOMY_LAB,this.mode,this.contractId))this.navalDamage=SEA_NAVAL_DAMAGE.create();
+        this.arsenal=typeof SEA_ARSENAL!=='undefined'&&typeof location!=='undefined'&&SEA_ARSENAL.enabled(new URLSearchParams(location.search),this.navalDamage)?SEA_ARSENAL.create():null;
+        this.repairLab=typeof SEA_REPAIR!=='undefined'&&typeof location!=='undefined'&&SEA_REPAIR.enabled(new URLSearchParams(location.search),this.arsenal)?SEA_REPAIR.create():null;
+        this.prizeLab=typeof SEA_PRIZE!=='undefined'&&typeof location!=='undefined'&&SEA_PRIZE.enabled(new URLSearchParams(location.search),this.repairLab)?SEA_PRIZE.create():null;
         this.shipStats = SeaProfile.stats(this.profile);
         SEA_FACTION_POLITICS.shipStats(this);
         // Normaliza o atlas do chefe em runtime. A arte original tem 4 quadros
@@ -593,6 +599,7 @@ class Game extends Phaser.Scene {
         }
         this.maxShipHP = this.shipStats.maxHP;
         this.shipHP = this.maxShipHP;
+        this.capturedVessels=0;
         this.playerVelocity = { x: 0, y: 0 }; this.hullRadius = 68;
         this.gold = 0; this.kills = 0; this.bossKills = 0; this.rammingSinks = 0; this.impactCount = 0; this.rockHits = 0;
         this.impactMessage = null; this.pauseElements = null; this.huntKills=0;
@@ -724,6 +731,29 @@ class Game extends Phaser.Scene {
         SEA_MUSIC.load();
         SEA_AUDIO.bind(this, SEA_DESKTOP ? 520 : 468, 22, true);
         this.createTouchControls();
+        this.arsenalHitbox=null;this.arsenalText=null;
+        if(this.arsenal){
+            const h=this.arsenalHitbox={x:1104,y:416,w:274,h:64};
+            this.add.rectangle(h.x,h.y,h.w,h.h,0x251b20,.94).setStrokeStyle(2,0xb98e72).setScrollFactor(0).setDepth(113);
+            this.arsenalText=this.add.text(h.x,h.y,'',{fontFamily:'monospace',fontSize:'15px',align:'center',color:'#f2d3a7'}).setOrigin(.5).setScrollFactor(0).setDepth(114);
+        }
+        this.repairSelectHitbox=null;this.repairActionHitbox=null;this.repairSelectText=null;this.repairActionText=null;
+        if(this.repairLab){
+            for(const [key,x] of [['Select',83],['Action',223]]){
+                const h=this['repair'+key+'Hitbox']={x,y:386,w:132,h:64};
+                this.add.rectangle(h.x,h.y,h.w,h.h,0x251b20,.94).setStrokeStyle(2,0xb98e72).setScrollFactor(0).setDepth(113);
+                this['repair'+key+'Text']=this.add.text(h.x,h.y,'',{fontFamily:'monospace',fontSize:'13px',align:'center',color:'#f2d3a7'}).setOrigin(.5).setScrollFactor(0).setDepth(114);
+            }
+        }
+        this.prizeHitboxes=null;this.prizeTexts=null;this.prizePanels=null;
+        if(this.prizeLab){
+            this.prizeHitboxes=[{x:520,y:650,w:350,h:84},{x:780,y:650,w:150,h:84}];
+            this.prizePanels=[];this.prizeTexts=[];
+            for(const h of this.prizeHitboxes){
+                this.prizePanels.push(this.add.rectangle(h.x,h.y,h.w,h.h,0x251b20,.97).setStrokeStyle(2,0xb98e72).setScrollFactor(0).setDepth(113).setVisible(false));
+                this.prizeTexts.push(this.add.text(h.x,h.y,'',{fontFamily:'monospace',fontSize:'13px',align:'center',color:'#f2d3a7'}).setOrigin(.5).setScrollFactor(0).setDepth(114).setVisible(false));
+            }
+        }
         if (this.bossAlert) this.announce(this.bossAlert);
         this.keys = this.input.keyboard.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,SPACE,Q,E,R,ESC,P,ENTER,F,M');
         // Não vincular eventos de disparo imediato: updateCannonCharge
@@ -736,6 +766,13 @@ class Game extends Phaser.Scene {
         this.onDock = e => { if (!e?.repeat && !this.atlasOpen) SEA_ISLANDS.tryDock(this); };
         this.onAtlas = e => { if(!e?.repeat) SEA_ATLAS.toggle(this); };
         this.onPerformance = e => {if(!e?.repeat) SEA_PERFORMANCE.toggle();};
+        this.onArsenal=e=>{if(!e?.repeat&&this.arsenal)this.cycleArsenal();};
+        if(this.arsenal)this.input.keyboard.on('keydown-T',this.onArsenal);
+        this.onRepairSelect=e=>{if(!e?.repeat)this.cycleRepair();};
+        this.onRepairAction=e=>{if(!e?.repeat)this.toggleRepair();};
+        if(this.repairLab){this.input.keyboard.on('keydown-G',this.onRepairSelect);this.input.keyboard.on('keydown-H',this.onRepairAction);}
+        this.onPrizeSelect=e=>{if(!e?.repeat)this.cyclePrize();};this.onPrizeConfirm=e=>{if(!e?.repeat)this.resolvePrize();};
+        if(this.prizeLab){this.input.keyboard.on('keydown-J',this.onPrizeSelect);this.input.keyboard.on('keydown-K',this.onPrizeConfirm);}
         // Q/E/ESPAÇO agora são lidos enquanto estão pressionados por quadro.
         // Não disparar instantaneamente no keydown.
         this.input.keyboard.on('keydown-ESC', this.onPause);
@@ -778,6 +815,9 @@ class Game extends Phaser.Scene {
             this.input.keyboard.off('keydown-F', this.onDock);
             this.input.keyboard.off('keydown-M', this.onAtlas);
             this.input.keyboard.off('keydown-F3', this.onPerformance);
+            if(this.arsenal)this.input.keyboard.off('keydown-T',this.onArsenal);
+            if(this.repairLab){this.input.keyboard.off('keydown-G',this.onRepairSelect);this.input.keyboard.off('keydown-H',this.onRepairAction);}
+            if(this.prizeLab){this.input.keyboard.off('keydown-J',this.onPrizeSelect);this.input.keyboard.off('keydown-K',this.onPrizeConfirm);}
             SEA_PERFORMANCE.detach(this);
             this.input.keyboard.off('keydown', this.onPauseMenuKey);
         });
@@ -1044,6 +1084,7 @@ class Game extends Phaser.Scene {
         // Só navios explicitamente criados com esta opção podem ser capturados.
         enemy.capturable = options.capturable===true&&!supernatural&&!elite&&
             ['patrulha','corsario','fragata','galeao','bombardeiro'].includes(type);
+        if(this.navalDamage&&SEA_NAVAL_DAMAGE.eligible(enemy))enemy.navalDamage=SEA_NAVAL_DAMAGE.create();
         enemy.boardingDisabled = false;
         enemy.captured = false;
         enemy.chargeMs=0;enemy.chargeStage=0;
@@ -1086,6 +1127,7 @@ class Game extends Phaser.Scene {
         this.impulseKeyHeld=held;this.impulseTapQueued=false;
         this.impulseRemaining=Math.max(0,(this.impulseRemaining||0)-Math.max(0,dt));
         if(!pressed||this.ended||this.sinking||this.atlasOpen||this.pausedByCaptain||this.islandDocked)return false;
+        if(this.repairLab?.active)return false;
         if(!SEA_IMPULSE.ready(this.elapsed,this.lastImpulseAt,this.profile?.levels?.impulso||0))return false;
         this.lastImpulseAt=this.elapsed;this.impulseRemaining=SEA_IMPULSE.duration;
         const fx=Math.sin(this.player.rotation),fy=-Math.cos(this.player.rotation);
@@ -1306,6 +1348,11 @@ class Game extends Phaser.Scene {
             this.cannonNeedsRelease.port=true;this.cannonNeedsRelease.starboard=true;
             return;
         }
+        if(this.repairLab?.active){
+            this.resetCannonCharge();
+            this.cannonNeedsRelease.port=true;this.cannonNeedsRelease.starboard=true;
+            return;
+        }
         const pressed={
             port:!!(this.keys.Q.isDown||this.keys.SPACE.isDown||pad?.port||
                 [...(this.cannonPointers?.values()||[])].includes('port')),
@@ -1321,12 +1368,18 @@ class Game extends Phaser.Scene {
                 this.cannonNeedsRelease[side]=false;
                 continue;
             }
+            if(this.navalDamage&&!SEA_NAVAL_DAMAGE.available(this.navalDamage,side)){
+                this.cannonCharge[side]=0;this.cannonNeedsRelease[side]=true;continue;
+            }
+            if(this.arsenal&&!SEA_ARSENAL.available(this.arsenal)){
+                this.cannonCharge[side]=0;this.cannonNeedsRelease[side]=true;continue;
+            }
             if(this.cannonNeedsRelease[side])continue;
             this.cannonCharge[side]=Math.min(required,this.cannonCharge[side]+
                 Math.max(0,Math.min(dt,.05))*1000);
             const last=this[side==='port'?'lastPortShot':'lastStarboardShot'];
             if(SEA_GUNNERY.ready(this.cannonCharge[side],required,this.time.now,
-                    last,this.shipStats.reload)&&this.fire(side)){
+                    last,this.shipStats.reload*(this.navalDamage?SEA_NAVAL_DAMAGE.reload(this.navalDamage,side):1))&&this.fire(side)){
                 this.cannonCharge[side]=0;
                 this.cannonNeedsRelease[side]=true;
             }
@@ -1341,6 +1394,7 @@ class Game extends Phaser.Scene {
     // Bombordo = esquerda do capitão, estibordo = direita.
     fire(side = 'both') {
         if (!this.player || this.ended || this.sinking || this.pausedByCaptain || this.islandDocked || this.atlasOpen) return false;
+        if(this.repairLab?.active)return false;
         let fired = false;
         const rot = this.player.rotation;
         const rightX = Math.cos(rot), rightY = Math.sin(rot);
@@ -1348,10 +1402,14 @@ class Game extends Phaser.Scene {
         const sides = side === 'both' ? [-1, 1] : [side === 'port' ? -1 : 1];
         for (const sign of sides) {
             const key = sign < 0 ? 'lastPortShot' : 'lastStarboardShot';
-            if (this.time.now - this[key] < this.shipStats.reload) continue;
+            const battery=sign<0?'port':'starboard';
+            if(this.navalDamage&&!SEA_NAVAL_DAMAGE.available(this.navalDamage,battery))continue;
+            if (this.time.now - this[key] < this.shipStats.reload*(this.navalDamage?SEA_NAVAL_DAMAGE.reload(this.navalDamage,battery):1)) continue;
+            const count = this.shipStats.balls;
+            const ammo=this.arsenal?SEA_ARSENAL.consume(this.arsenal,count):null;
+            if(this.arsenal&&!ammo)continue;
             this[key] = this.time.now;
             fired = true;
-            const count = this.shipStats.balls;
             for (let j = 0; j < count; j++) {
                 const along = (j - (count - 1) / 2) * 18;
                 const x = this.player.x + sign * rightX * 54 + foreX * along;
@@ -1360,7 +1418,7 @@ class Game extends Phaser.Scene {
                 const dirX = sign * rightX, dirY = sign * rightY;
                 this.makeShot(x, y, dirX * speed + this.playerVelocity.x * .22,
                     dirY * speed + this.playerVelocity.y * .22, true,
-                    this.shipStats.cannonDamage, this.shipStats.shotTTL);
+                    this.shipStats.cannonDamage, this.shipStats.shotTTL, false, ammo);
                 this.splash(x, y, 0xffdfab, 5);
                 this.v15Burst(x,y,0,.27); this.v15Burst(x,y,4,.19);
             }
@@ -1402,10 +1460,11 @@ class Game extends Phaser.Scene {
         if (highlight) { highlight.setAlpha(.22); this.tweens.add({ targets: highlight, alpha: 0, duration: 180 }); }
     }
 
-    makeShot(x, y, vx, vy, friendly, damage = 9, ttl = 1.5) {
-        const sprite = this.add.circle(x, y, friendly ? 10 : 11, friendly ? 0xffd6a1 : 0xd78aa5)
+    makeShot(x, y, vx, vy, friendly, damage = 9, ttl = 1.5, navalSource = false, ammo = null) {
+        const kind=this.arsenal&&friendly&&SEA_ARSENAL.order.includes(ammo)?SEA_ARSENAL.types[ammo]:null;
+        const sprite = this.add.circle(x, y, kind?kind.radius:friendly ? 10 : 11, kind?kind.color:friendly ? 0xffd6a1 : 0xd78aa5)
             .setStrokeStyle(2, friendly ? 0xffffff : 0x512a47).setDepth(30).setAlpha(.95);
-        this.shots.push({ x, y, px: x, py: y, vx, vy, friendly, object: sprite, ttl, damage });
+        this.shots.push({ x, y, px: x, py: y, vx, vy, friendly, object: sprite, ttl, damage, ...(navalSource?{navalSource:true}:{}), ...(kind?{ammo}: {}) });
     }
     burst(x,y,kind='blast',scale=1) {
         if(this.ended || this.effectsActive >= this.effectsLimit) return;
@@ -1600,6 +1659,7 @@ class Game extends Phaser.Scene {
             source === 'ram' ? this.shipStats.ramProtection : this.shipStats.armor;
         amount = Math.max(1, Math.round(amount * (1 - reduction)));
         this.shipHP = Math.max(0, this.shipHP - amount);
+        if(this.repairLab?.active&&SEA_REPAIR.cancel(this.repairLab,'damage'))this.announce('REPARO INTERROMPIDO · IMPACTO');
         this.cameras.main.shake(120, .004); this.burst(x,y,'smoke',.75);
         this.splash(x, y, 0xffd4ad, 11);
         SEA_COMBAT.damagePlayer(this, x, y, amount);
@@ -1762,6 +1822,7 @@ class Game extends Phaser.Scene {
             SEA_BOARDING.onDamage(this,enemy);
             if(enemy.boardingDisabled){enemy.hp=Math.max(1,enemy.hp);return;}
         }
+        if(this.prizeLab)SEA_PRIZE.sink(this.prizeLab,enemy);
         enemy.dead = true;
         if (this.mode==='sandbox' && !this.contractId && enemy.type==='kraken' &&
             this.sandboxKrakenTriggered) {
@@ -1896,6 +1957,9 @@ class Game extends Phaser.Scene {
             if (pad.just[0]) this.pausePadOptions?.[this.pausePadIndex || 0]?.onTap();
             return;
         }
+        if(this.arsenal&&pad.just?.[3])this.cycleArsenal();
+        if(this.repairLab){if(pad.just?.[14])this.cycleRepair();if(pad.just?.[15])this.toggleRepair();}
+        if(this.prizeLab?.pending){if(pad.just?.[12])this.cyclePrize();if(pad.just?.[13])this.resolvePrize();}
         const dt = Math.min(delta / 1000, .05);
         this.elapsed += dt; this.waveElapsed += dt;
         // Discovery is only recorded while sailing; no persistent save writes.
@@ -1911,14 +1975,15 @@ class Game extends Phaser.Scene {
             Number(this.keys.DOWN.isDown || this.keys.S.isDown);
         const turn = SEA_MATH.clamp(keyboardTurn + this.joystick.x + pad.x, -1, 1);
         const throttle = SEA_MATH.clamp(keyboardThrottle - this.joystick.y - pad.y, -1, 1);
-        this.player.rotation += turn * this.shipStats.turnSpeed * dt;
+        const naval=this.navalDamage?SEA_NAVAL_DAMAGE.effects(this.navalDamage):null;
+        this.player.rotation += turn * this.shipStats.turnSpeed * (naval?.turn??1) * dt;
         const faceX = Math.sin(this.player.rotation), faceY = -Math.cos(this.player.rotation);
         const up = throttle > 0.01, down = throttle < -0.01;
         // The charge is deliberate: steering works, but sails/thrust and
         // top speed must be reduced while the gun crew braces for a salvo.
         this.updateCannonCharge(dt,pad);
         const brace=SEA_GUNNERY.brace(this.cannonBracing||0);
-        if (up) { this.playerVelocity.x += faceX * this.shipStats.accel * throttle * brace.thrust * dt; this.playerVelocity.y += faceY * this.shipStats.accel * throttle * brace.thrust * dt; }
+        if (up) { this.playerVelocity.x += faceX * this.shipStats.accel * throttle * brace.thrust * (naval?.speed??1) * dt; this.playerVelocity.y += faceY * this.shipStats.accel * throttle * brace.thrust * (naval?.speed??1) * dt; }
         if (down) { this.playerVelocity.x += faceX * 210 * throttle * dt; this.playerVelocity.y += faceY * 210 * throttle * dt; }
         const vx = this.playerVelocity.x, vy = this.playerVelocity.y;
         const forward = vx * faceX + vy * faceY;
@@ -1931,7 +1996,7 @@ class Game extends Phaser.Scene {
         this.playerVelocity.x = (forward * faceX + sideX * lateral) * friction;
         this.playerVelocity.y = (forward * faceY + sideY * lateral) * friction;
         const sp = Math.hypot(this.playerVelocity.x, this.playerVelocity.y);
-        const speedCap=this.shipStats.maxSpeed*brace.speed*SEA_IMPULSE.speedFactor(this.impulseRemaining||0);
+        const speedCap=this.shipStats.maxSpeed*brace.speed*SEA_IMPULSE.speedFactor(this.impulseRemaining||0)*(naval?.speed??1);
         if (sp > speedCap) { this.playerVelocity.x *= speedCap / sp; this.playerVelocity.y *= speedCap / sp; }
         this.player.x += this.playerVelocity.x * dt;
         this.player.y += this.playerVelocity.y * dt;
@@ -1964,6 +2029,10 @@ class Game extends Phaser.Scene {
         this.collectTreasures(dt);
         this.progressBattle(dt);
         if (this.ended) return;
+        if(this.repairLab?.active){
+            const result=SEA_REPAIR.tick(this.repairLab,this.navalDamage,dt,!!(this.pausedByCaptain||this.atlasOpen||this.islandDocked));
+            if(result)this.announce('REPARO CONCLUÍDO · '+SEA_NAVAL_DAMAGE.labels[result.part]+' +'+Math.round(result.restored)+'%');
+        }
         if (this.shipStats.repair > 0 && this.elapsed * 1000 - this.lastDamageTime > 5300) {
             this.shipHP = Math.min(this.maxShipHP, this.shipHP + this.shipStats.repair * dt);
         }
@@ -1979,6 +2048,7 @@ class Game extends Phaser.Scene {
             const distance = Math.max(.01, Phaser.Math.Distance.Between(e.x, e.y, this.player.x, this.player.y));
             const aim = Math.atan2(this.player.x - e.x, -(this.player.y - e.y));
             const sideAngle = Phaser.Math.Angle.Wrap(aim - e.heading);
+            const naval=e.navalDamage?SEA_NAVAL_DAMAGE.effects(e.navalDamage):null;
             const aggressive = e.isMonster || ['ram','chase','tentacle'].includes(e.pattern);
             const tentacleRoaming = e.sandboxSentinel && distance > 410;
             const eyeRoaming = e.sandboxDagonEye && distance > 430;
@@ -1995,9 +2065,9 @@ class Game extends Phaser.Scene {
             if (tentacleRoaming || eyeRoaming) desired = e.heading + Math.sin(this.elapsed*.65+e.visualPhase)*.035;
             if (distance < (e.isMonster?1400:850)) {
                 const diff = Phaser.Math.Angle.Wrap(desired - e.heading);
-                e.heading += SEA_MATH.clamp(diff, -1.75 * dt, 1.75 * dt);
+                e.heading += SEA_MATH.clamp(diff, -1.75 * dt, 1.75 * dt)*(naval?.turn??1);
                 const throttle = (tentacleRoaming || eyeRoaming) ? .55 : aggressive ? 1 : distance > e.maxRange * .75 ? .8 : distance < 135 ? .38 : .57;
-                const thrust=e.isMonster?260:180;
+                const thrust=(e.isMonster?260:180)*(naval?.speed??1);
                 e.vx += Math.sin(e.heading) * thrust * throttle * dt;
                 e.vy -= Math.cos(e.heading) * thrust * throttle * dt;
                 e.cooldown -= dt * 1000;
@@ -2063,11 +2133,12 @@ class Game extends Phaser.Scene {
                                 (stage>0?' · '+Math.min(100,stage*25)+'%':''));
                     }
                     if(e.chargeMs>=duration&&e.cooldown<=0){
+                        const battery=e.navalDamage?SEA_NAVAL_DAMAGE.side(e.heading,this.player.x-e.x,this.player.y-e.y):null;
                         this.enemyFire(e,distance);
                         e.chargeMs=0;e.chargeStage=0;
                         e.label?.setText(SEA_FOES[e.type].name);
                         e.cooldown=e.cooldownBase*(1-Math.min(.44,.016*this.currentDifficulty))*
-                            (.85+Math.random()*.35);
+                            (.85+Math.random()*.35)*(battery?SEA_NAVAL_DAMAGE.reload(e.navalDamage,battery):1);
                     }
                 }else{
                     if(e.chargeStage)e.label?.setText(SEA_FOES[e.type].name);
@@ -2075,9 +2146,9 @@ class Game extends Phaser.Scene {
                 }
             } else {
                 e.chargeMs=0;e.chargeStage=0;
-                e.heading += Math.sin(this.elapsed + e.id) * dt * .2;
-                e.vx += Math.sin(e.heading) * 95 * dt;
-                e.vy -= Math.cos(e.heading) * 95 * dt;
+                e.heading += Math.sin(this.elapsed + e.id) * dt * .2*(naval?.turn??1);
+                e.vx += Math.sin(e.heading) * 95 * dt*(naval?.speed??1);
+                e.vy -= Math.cos(e.heading) * 95 * dt*(naval?.speed??1);
             }
             // Restaura a etiqueta normal sem deixar avisos presos
             // quando o alvo sai do alcance ou interrompe seu ataque.
@@ -2092,7 +2163,7 @@ class Game extends Phaser.Scene {
             const drag = Math.exp(-1.25 * dt);
             e.vx *= drag; e.vy *= drag;
             const speed = Math.hypot(e.vx, e.vy);
-            const cap=e.isMonster?e.speed*1.35:e.speed;
+            const cap=(e.isMonster?e.speed*1.35:e.speed)*(naval?.speed??1);
             if (speed > cap) { e.vx *= cap / speed; e.vy *= cap / speed; }
             e.x += e.vx * dt; e.y += e.vy * dt;
             this.collideWorldBounds(e);
@@ -2131,6 +2202,7 @@ class Game extends Phaser.Scene {
         const dx = (this.player.x - e.x) / distance, dy = (this.player.y - e.y) / distance;
         const rx = Math.cos(e.heading), ry = Math.sin(e.heading);
         const sign = dx * rx + dy * ry > 0 ? 1 : -1;
+        if(e.navalDamage&&!SEA_NAVAL_DAMAGE.available(e.navalDamage,sign<0?'port':'starboard'))return;
         const sideVX = rx * sign, sideVY = ry * sign;
         const fireDX = (e.pattern === 'chase' || e.pattern === 'sniper') ? dx : sideVX;
         const fireDY = (e.pattern === 'chase' || e.pattern === 'sniper') ? dy : sideVY;
@@ -2140,7 +2212,7 @@ class Game extends Phaser.Scene {
             this.makeShot(e.x + fireDX * 31 + Math.sin(e.heading) * offset,
                 e.y + fireDY * 31 - Math.cos(e.heading) * offset,
                 fireDX * (e.pattern === 'sniper' ? 370 : 265), fireDY * (e.pattern === 'sniper' ? 370 : 265),
-                false, e.atk, e.pattern === 'sniper' ? 2.2 : 1.85);
+                false, e.atk, e.pattern === 'sniper' ? 2.2 : 1.85,!!e.navalDamage);
         }
         const impulse=SEA_GUNNERY.recoil(e.atk,bullets,0,e.mass);
         e.vx-=fireDX*impulse;e.vy-=fireDY*impulse;
@@ -2287,7 +2359,15 @@ class Game extends Phaser.Scene {
             const fixedMonsterArt=e.isMonster && e.type!=='enguia';
             e.ship.setPosition(e.x,e.y).setRotation(
                 fixedMonsterArt ? 0 : e.heading+(artFacesDown?Math.PI:0));
-            if (e.label) e.label.setPosition(e.x, e.y - e.radius - 54);
+            if (e.label) {
+                e.label.setPosition(e.x, e.y - e.radius - 54);
+                if(e.navalDamage){
+                    const name=e.label.text.split(' | AV: ')[0];
+                    const damaged=SEA_NAVAL_DAMAGE.parts.some(k=>e.navalDamage[k]<100);
+                    const next=name+(damaged?' | AV: '+SEA_NAVAL_DAMAGE.summary(e.navalDamage):'');
+                    if(next!==e.label.text)e.label.setText(next);
+                }
+            }
             const width=e.boss?112:58;
             e.bar.clear(); e.bar.fillStyle(0x160f1c, .84).fillRect(e.x - width/2-1, e.y - e.radius - 32, width+2, 8);
             e.bar.fillStyle(e.boss ? 0xf3bb6e : 0xc87c86).fillRect(e.x - width/2, e.y - e.radius - 31, Math.max(0, width * e.hp / e.maxhp), 6);
@@ -2316,7 +2396,23 @@ class Game extends Phaser.Scene {
                     if (e.dead || (e.type==='olho_dagon' && e.eyeHidden)) continue;
                     if (this.segmentNear(p.px, p.py, p.x, p.y, e.x, e.y, e.radius + 4)) {
                         hit = true; SEA_FACTION_POLITICS.provoke(e);
-                        e.hp = Math.max(0, e.hp - p.damage);
+                        const beforeHP=e.hp;
+                        const ammo=this.arsenal&&SEA_ARSENAL.order.includes(p.ammo)?p.ammo:null;
+                        const hullDamage=ammo?SEA_ARSENAL.hull(ammo,p.damage):p.damage;
+                        e.hp = Math.max(0, e.hp - hullDamage);
+                        let avaria=null;
+                        if(e.navalDamage&&e.hp>0){
+                            if(ammo){
+                                const part=SEA_NAVAL_DAMAGE.component(p,e.x,e.y,e.radius+4,e.heading);
+                                const factor=SEA_ARSENAL.factor(ammo,part);
+                                if(part&&factor>0)avaria=SEA_NAVAL_DAMAGE.apply(e.navalDamage,p,e.x,e.y,e.radius+4,e.heading,p.damage,e.maxhp,factor);
+                            }else avaria=SEA_NAVAL_DAMAGE.apply(e.navalDamage,p,e.x,e.y,e.radius+4,e.heading,beforeHP-e.hp,e.maxhp);
+                        }
+                        if(ammo)SEA_ARSENAL.hit(this.arsenal,ammo,beforeHP-e.hp,avaria?avaria.before-avaria.after:0);
+                        if(this.prizeLab&&SEA_PRIZE.surrender(this.prizeLab,e)){
+                            e.label?.setText('BANDEIRA ARRIADA · RENDIDO');e.label?.setColor?.('#d8ebc0');
+                            this.announce('RENDIÇÃO · APROXIME-SE DEVAGAR');
+                        }
                         SEA_BOARDING.onDamage(this,e);
                         // Um impacto durante os ultimos 40% do preparo
                         // interrompe a proxima salva de um navio nao-chefe.
@@ -2333,7 +2429,7 @@ class Game extends Phaser.Scene {
                         if(e.sandboxSentinel) this.summonSandboxKraken(e);
                         if(e.sandboxDagonEye) this.summonSandboxDagon(e);
                         if(e.ship?.active){e.ship.setTintFill(0xffe3b9);e.flashUntil=this.time.now+120;}
-                        SEA_COMBAT.hitEnemy(this, e, p.x, p.y, p.damage);
+                        SEA_COMBAT.hitEnemy(this, e, p.x, p.y, hullDamage);
                         this.splash(p.x, p.y, 0xffdfb4, 9);
                         if (e.hp <= 0) this.sinkEnemy(e);
                         break;
@@ -2341,7 +2437,12 @@ class Game extends Phaser.Scene {
                 }
             } else if (!hit && this.segmentNear(p.px, p.py, p.x, p.y, this.player.x, this.player.y, this.hullRadius)) {
                 hit = true;
+                const beforeHP=this.shipHP;
                 const hurt=this.damageShip(p.damage,p.x,p.y,'cannon');
+                if(hurt&&this.navalDamage&&p.navalSource&&this.shipHP>0){
+                    const damage=SEA_NAVAL_DAMAGE.apply(this.navalDamage,p,this.player.x,this.player.y,this.hullRadius,this.player.rotation,beforeHP-this.shipHP,this.maxShipHP);
+                    if(damage)this.announce('AVARIA · '+SEA_NAVAL_DAMAGE.labels[damage.part]+' '+Math.ceil(damage.after)+'%');
+                }
                 if(hurt && p.dagonEyeCurse){
                     this.curse=Math.min(100,(this.curse||0)+p.dagonEyeCurse);
                     this.announce('OLHO DE DAGON · MALDIÇÃO +'+p.dagonEyeCurse+'%');
@@ -2497,13 +2598,13 @@ class Game extends Phaser.Scene {
             const remaining=Math.max(0,cd-(this.elapsed-this.lastImpulseAt));
             this.impulseButtonText.setText(this.impulseRemaining>0?'ARRANCADA':remaining>0?`${remaining.toFixed(1)}s`:'PRONTO');
         }
-        this.quest.setText((typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active?'LAB ECONÔMICO · ':'')+this.objectiveText());
+        this.quest.setText((this.prizeLab?'LAB PRESAS · ':this.repairLab?'LAB REPAROS · ':this.arsenal?'LAB ARSENAL · ':this.navalDamage?'LAB AVARIAS · ':typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active?'LAB ECONÔMICO · ':'')+this.objectiveText());
         // Keep unusually long mission text away from the fixed pause button.
         this.quest.setScale(Math.max(.78,Math.min(1,(SEA_DESKTOP?370:320)/Math.max(1,this.quest.width))));
         const curse=Math.round(this.curse||0);
         const nav=SEA_ATLAS.navigation(this);
         this.hudConditions.setText((SEA_WEATHER.names?.[this.seaEvent]||'MAR SERENO')+
-            '\nMALDIÇÃO '+curse+'%'+(nav?'\nDESTINO '+nav.bearing+'° · '+nav.distance+'u':''));
+            '\nMALDIÇÃO '+curse+'%'+(nav?'\nDESTINO '+nav.bearing+'° · '+nav.distance+'u':'')+(this.navalDamage?'\nAVARIAS\nV '+Math.ceil(this.navalDamage.sails)+'% L '+Math.ceil(this.navalDamage.rudder)+'%\nB '+Math.ceil(this.navalDamage.port)+'% E '+Math.ceil(this.navalDamage.starboard)+'%':''));
         this.hudConditions.setColor(curse>=65?'#f0a3a3':'#c8b2a0');
         if(this.statusBars){
             const g=this.statusBars;g.clear();
@@ -2518,6 +2619,28 @@ class Game extends Phaser.Scene {
                 g.fillStyle(0x04090c,.96).fillRect(x,92,w,7);
                 g.fillStyle(0x534438,.8).fillRect(x+1,93,w-2,5);
                 if(value>0)g.fillStyle(color,.98).fillRect(x+1,93,Math.max(0,(w-2)*value),5);
+            }
+        }
+        if(this.arsenalText){
+            const text=SEA_ARSENAL.summary(this.arsenal)+'\nT / Y / TOQUE · '+(SEA_ARSENAL.available(this.arsenal)?'TROCAR':'ESGOTADA');
+            if(this.arsenalText.text!==text)this.arsenalText.setText(text);
+        }
+        if(this.repairSelectText&&this.repairActionText){
+            const r=this.repairLab,part=SEA_NAVAL_DAMAGE.labels[r.selected];
+            const left=part+' '+Math.ceil(this.navalDamage[r.selected])+'%\nG / D← · ALVO';
+            const right=r.active?'REPARANDO '+Math.floor(r.active.elapsed/SEA_REPAIR.duration*100)+'%\nH / D→ CANCELAR':(r.kits?'REPARAR '+r.kits+'/'+SEA_REPAIR.capacity:'SEM KITS')+'\nH / D→ · AÇÃO';
+            if(this.repairSelectText.text!==left)this.repairSelectText.setText(left);
+            if(this.repairActionText.text!==right)this.repairActionText.setText(right);
+        }
+        if(this.prizeTexts){
+            const p=this.prizeLab.pending,visible=!!p;
+            this.prizePanels.forEach(o=>o.setVisible(visible));this.prizeTexts.forEach(o=>o.setVisible(visible));
+            if(p){
+                const quote=SEA_PRIZE.preview(this.prizeLab,this.prizeLab.selected);
+                const short={sobreviventes:'SOB',corte:'CORTE',culto:'CULTO'};
+                const terms=Object.entries(quote.delta).map(([k,v])=>short[k]+' '+(v>0?'+':'')+v).join(' / ');
+                const labels=[SEA_PRIZE.names[this.prizeLab.selected]+' · '+quote.gold+' OURO\n'+terms+'\nJ / D↑ · TROCAR DESTINO','CONFIRMAR\nK / D↓'];
+                this.prizeTexts.forEach((o,i)=>{if(o.text!==labels[i])o.setText(labels[i]);});
             }
         }
         this.drawRadar();
@@ -2575,6 +2698,51 @@ class Game extends Phaser.Scene {
                 i===this.pausePadIndex?0xffe2a0:item.base);
         });
     }
+    boardPrize(e) {
+        if(!this.prizeLab||!SEA_PRIZE.board(this.prizeLab,this,e))return false;
+        for(const key of ['ship','wake','bar','label'])e[key]?.destroy?.();
+        this.capturedVessels=(this.capturedVessels||0)+1;this.islandCandidate=null;
+        this.anchorButton?.setVisible(false);this.anchorText?.setVisible(false);this.anchorHint?.setVisible(false);this.anchorPulse?.clear();
+        this.announce('PRESA CAPTURADA · ESCOLHA SEU DESTINO');this.updateHUD();return true;
+    }
+    cyclePrize() {
+        if(!this.prizeLab||this.ended||this.sinking||this.pausedByCaptain||this.atlasOpen||this.islandDocked)return false;
+        if(!SEA_PRIZE.cycle(this.prizeLab))return false;this.updateHUD();return true;
+    }
+    resolvePrize() {
+        if(!this.prizeLab||this.ended||this.sinking||this.pausedByCaptain||this.atlasOpen||this.islandDocked)return false;
+        const row=SEA_PRIZE.decide(this.prizeLab,this.prizeLab.selected);if(!row)return false;
+        this.gold=SEA_MATH.safe(this.gold+row.gold);
+        row.appliedDelta={};
+        for(const [k,v] of Object.entries(row.delta)){
+            const before=this.alignment[k]||0;
+            this.alignment[k]=SEA_MATH.clamp(before+v,0,100);
+            row.appliedDelta[k]=this.alignment[k]-before;
+        }
+        this.politicalEvents?.push({text:'DIREITO DE PRESA · '+SEA_PRIZE.names[row.route],terms:row.gold?'SAQUE +'+row.gold+' OURO':'SEM SAQUE · REPERCUSSÃO POLÍTICA'});
+        this.announce(SEA_PRIZE.names[row.route]+' · '+(row.gold?'+'+row.gold+' OURO':'DECISÃO REGISTRADA'));this.updateHUD();return true;
+    }
+    cycleRepair() {
+        if(!this.repairLab||this.ended||this.sinking||this.pausedByCaptain||this.atlasOpen||this.islandDocked)return false;
+        if(!SEA_REPAIR.cycle(this.repairLab)){this.announce('CANCELE O REPARO PARA TROCAR O ALVO');return false;}
+        this.updateHUD();return true;
+    }
+    toggleRepair() {
+        if(!this.repairLab||this.ended||this.sinking||this.pausedByCaptain||this.atlasOpen||this.islandDocked)return false;
+        if(this.repairLab.active){SEA_REPAIR.cancel(this.repairLab,'manual');this.announce('REPARO CANCELADO');this.updateHUD();return true;}
+        if(!SEA_REPAIR.start(this.repairLab,this.navalDamage,this.impulseRemaining>0)){
+            this.announce(this.impulseRemaining>0?'AGUARDE O FIM DA ARRANCADA':!this.repairLab.kits?'SEM KITS DE REPARO':'COMPONENTE ÍNTEGRO');return false;
+        }
+        this.resetCannonCharge();this.cannonNeedsRelease.port=true;this.cannonNeedsRelease.starboard=true;
+        this.announce('REPARO INICIADO · CANHÕES BLOQUEADOS');this.updateHUD();return true;
+    }
+    cycleArsenal() {
+        if(!this.arsenal||this.ended||this.sinking||this.pausedByCaptain||this.atlasOpen||this.islandDocked)return false;
+        if(!SEA_ARSENAL.cycle(this.arsenal,this.cannonCharge)){
+            this.announce(Object.values(this.cannonCharge||{}).some(n=>n>0)?'SOLTE A BATERIA PARA TROCAR MUNIÇÃO':'SEM OUTRA MUNIÇÃO DISPONÍVEL');return false;
+        }
+        this.announce('MUNIÇÃO · '+SEA_ARSENAL.types[this.arsenal.selected].name);this.updateHUD();return true;
+    }
     handleCaptainPointer(x,y) {
         if (this.ended || this.sinking) return false;
         const inside=(h)=>h&&Math.abs(x-h.x)<=h.w/2&&Math.abs(y-h.y)<=h.h/2;
@@ -2597,6 +2765,11 @@ class Game extends Phaser.Scene {
             this.toggleCaptainMenu();
             return true;
         }
+        if(this.prizeLab?.pending&&inside(this.prizeHitboxes?.[0])){this.cyclePrize();return true;}
+        if(this.prizeLab?.pending&&inside(this.prizeHitboxes?.[1])){this.resolvePrize();return true;}
+        if(this.repairLab&&inside(this.repairSelectHitbox)){this.cycleRepair();return true;}
+        if(this.repairLab&&inside(this.repairActionHitbox)){this.toggleRepair();return true;}
+        if(this.arsenal&&inside(this.arsenalHitbox)){this.cycleArsenal();return true;}
         if(inside(this.impulseButtonHitbox)){
             this.impulseTapQueued=true;
             return true;
@@ -2623,6 +2796,8 @@ class Game extends Phaser.Scene {
     }
     finish(won, withdrawn = false) {
         if (this.ended || this.resultsBanked) return;
+        if(this.repairLab?.active)SEA_REPAIR.cancel(this.repairLab,'end');
+        if(this.prizeLab)SEA_PRIZE.finish(this.prizeLab);
         if(this.contractFlowOffer&&won&&!this.contract?.completed){won=false;withdrawn=true;}
         if (won) SEA_AUDIO.play('victory', 1);
         else if (withdrawn) SEA_AUDIO.play('gold', .8);
@@ -2693,6 +2868,10 @@ class Game extends Phaser.Scene {
         }
         if(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active){
             report.economyLab=SEA_ECONOMY_LAB.capture(this,report,SEA_PLAYER_SHIP.stage(this.profile.levels));
+            if(this.navalDamage){report.economyLab.format='mar-de-sangue-damage-lab';report.economyLab.components={...this.navalDamage};}
+            if(this.arsenal){report.economyLab.format='mar-de-sangue-arsenal-lab';report.economyLab.arsenal=SEA_ARSENAL.report(this.arsenal);}
+            if(this.repairLab){report.economyLab.format='mar-de-sangue-repair-lab';report.economyLab.repairs=SEA_REPAIR.report(this.repairLab);}
+            if(this.prizeLab){report.economyLab.format='mar-de-sangue-prize-lab';report.economyLab.prizes=SEA_PRIZE.report(this.prizeLab);report.economyLab.build='v136';report.economyLab.finalWave=this.wave;report.economyLab.sampleKind='unclassified';}
             if(this.contractFlowOffer){
                 report.economyLab.contractInstance=this.contractFlowOffer.id;
                 report.economyLab.route=this.contract?.route||null;

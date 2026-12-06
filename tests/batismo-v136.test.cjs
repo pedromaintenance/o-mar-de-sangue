@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const prize=require('../SeaPrize.js'),arsenal=require('../SeaArsenal.js'),{estimate,rows}=require('../tools/prize-balance-v136.cjs');
+assert.equal(rows.length,72);assert(rows.every(r=>r.fullHull<=r.idealHull));
+const exact=estimate(100,18,1,arsenal.types);assert.equal(exact.idealHull,52);assert.equal(exact.fullHull,52);assert(exact.fullPossible);
+assert(rows.some(r=>r.idealPossible&&!r.fullPossible));assert(rows.some(r=>!r.idealPossible));
+const s=prize.create();s.pending={id:1,type:'corsario',hull:52,reward:101,captives:true};const before=JSON.stringify(s);
+assert.equal(prize.preview(s,'loot').gold,50);assert.equal(prize.preview(s,'free').delta.sobreviventes,6);assert.equal(JSON.stringify(s),before);
+const quote=prize.preview(s,'manifest');assert.deepEqual(prize.decide(s,'manifest'),quote);assert.equal(prize.preview(s,'manifest'),null);
+const html=fs.readFileSync('economy-lab.html','utf8');
+for(const stage of [1,2,10,25])assert(html.includes('prizeLab=1&amp;economyStage='+stage));
+const game=fs.readFileSync('Game.js','utf8');assert(game.includes('row.appliedDelta'));assert(game.includes("report.economyLab.build='v136'"));assert(game.includes('this.capturedVessels=0;'));
+console.log('PASS Batismo: 72 analytical cases, decision previews immutable, launcher and provenance');

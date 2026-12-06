@@ -151,6 +151,8 @@ const SEA_ISLANDS = {
         // Uma embarcação capturável avariada usa o mesmo botão de atracação.
         const boarding=typeof SEA_BOARDING!=='undefined'?SEA_BOARDING.nearest(s):null;
         if(boarding)return boarding;
+        const prize=s.prizeLab&&typeof SEA_PRIZE!=='undefined'?SEA_PRIZE.nearest(s.prizeLab,s):null;
+        if(prize)return prize;
         let found=null;
         // Num mapa maior, portos vizinhos não devem interceptar a atracação
         // quando o capitão chegou ao destino exato de um contrato ativo.
@@ -209,6 +211,7 @@ const SEA_ISLANDS = {
         if(!near)return false;
         if(near.boarding){
             if(!near.allowed){s.announce('REDUZA A VELOCIDADE PARA ABORDAR');return false;}
+            if(near.prize)return s.boardPrize(near.enemy);
             return SEA_BOARDING.board(s,near.enemy);
         }
         if(!near.allowed){

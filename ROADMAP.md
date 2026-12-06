@@ -627,3 +627,27 @@ Implementação isolada em `Game.js`: chefe independente do Arauto, com apariç�
 ## Recursos adicionais de desenvolvimento — avaliação transversal (03/12/2026)
 
 Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-resources.md) no planejamento de novos ciclos. Considerar as prioridades específicas deste projeto e registrar a decisão de adoção, adiamento ou rejeição com justificativa. Prototipar isoladamente, validar licença, compatibilidade, desempenho, acessibilidade, PWA offline e regressões antes de integração. Este registro não altera a ordem dos marcos vigentes, não autoriza migração de engine e não representa dependências instaladas.
+
+### Ciclo 06-A — Ferro, Pólvora e Sangue (v131, proposta isolada)
+
+[Projeto técnico e critérios](docs/FERRO-POLVORA-SANGUE-V131.md). [Protótipo de regras](prototypes/ferro-polvora-sangue/index.html): casco, velas, leme, baterias, munições, reparos e captura alternativa sem conexão com runtime. 49 verificações de lógica executadas separadamente. v130 e homologação empírica CT-001 permanecem independentes; CT-002 bloqueado. Próximo passo: avarias opt-in com hitboxes e feedback em expedição RAM; integração, CI e playtest ainda pendentes.
+
+### Ciclo 06-B — Anatomia do Navio (v132 candidata)
+
+[Arquitetura e protocolo](docs/FERRO-POLVORA-SANGUE-V132.md). Impactos reais em setores orientados, avarias temporárias, efeitos físicos e indicadores, apenas no sandbox RAM opt-in. 45 verificações puras executadas; testes de método real incluídos no CI. Sem alterações no CT-001, catálogo, atributos persistentes ou economia. CI integrado e playtest pendentes; próximo: 06-C Arsenal Naval.
+
+### Ciclo 06-C — Arsenal Naval (v133 candidata)
+
+[Regras e protocolo](docs/FERRO-POLVORA-SANGUE-V133.md). Munições especiais por salva, seleção T/Y/toque, dano localizado especializado e exportação própria no sandbox RAM opt-in. 46 verificações puras executadas, testes de integração acrescentados. CT-001 e campanha inalterados. CI e playtests pendentes; próximo 06-D — Controle de avarias.
+
+### Ciclo 06-D — Controle de Avarias (v134 candidata)
+
+[Regras e protocolo](docs/FERRO-POLVORA-SANGUE-V134.md). Reparo canalizado, dois kits, interrupção por dano, bloqueio de armas e arrancada, seleção G/H, direcional Xbox e toque. 45 verificações puras executadas; regressões de integração adicionadas. Sandbox RAM opt-in, CT-001 e campanha preservados. Próximo: 06-E Direito de Presa.
+
+### Ciclo 06-E — Direito de Presa (v135 candidata)
+
+[Regras e protocolo](docs/FERRO-POLVORA-SANGUE-V135.md). Rendição por avarias, abordagem F/A/toque, decisões de saque/libertação/manifesto, consequências políticas RAM e telemetria própria. 53 verificações puras; corrigido guard de impulso apontado pelo CI v134. Cinco marcos implementados, CI e playtests pendentes. Próximo: estabilização e homologação da expansão antes de Os Homens do Convés.
+
+### Ciclo 06-F — Batismo de Fogo (v136 candidata)
+
+[Auditoria e homologação](docs/BATISMO-DE-FOGO-V136.md). v135: 85/85 testes lógicos aprovados; browser pendente na auditoria. 72 cenários analíticos, acesso rápido ao laboratório, prévia política e telemetria revisada. 18 viagens humanas propostas, não executadas. Sem nova mecânica nem alteração de balanceamento. CI completo e homologação bloqueiam merge e próxima expansão.

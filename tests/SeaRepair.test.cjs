@@ -1,0 +1,36 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const m=require('../SeaRepair.js'),d=require('../SeaNavalDamage.js');
+const verify=function verify(m){
+ let n=0;const eq=(a,b,label)=>{if(!Object.is(a,b))throw Error(label+": "+a+" != "+b);n++;};
+ const q={get:k=>k==="repairLab"?"1":null};
+ eq(m.enabled(q,{}),true,"opt in");eq(m.enabled(q,null),false,"requires arsenal");eq(m.enabled({get:()=>null},{}),false,"default off");
+ const s=m.create(),d={sails:30,rudder:90,port:0,starboard:100,hull:50};
+ eq(s.kits,2,"initial stock");eq(m.start(s,d,true),false,"blocked");eq(m.start(s,d),true,"start");eq(m.start(s,d),false,"no duplicate");eq(m.cycle(s),false,"locked selection");
+ eq(m.tick(s,d,10,true),null,"pause");eq(s.active.elapsed,0,"paused clock");eq(m.tick(s,d,-1),null,"negative");eq(m.tick(s,d,NaN),null,"nan");eq(m.tick(s,d,10),null,"frame cap");eq(s.active.elapsed,.05,"capped");
+ eq(m.cancel(s,"damage"),true,"interrupt");eq(s.stats.interrupted,1,"damage count");eq(s.kits,2,"no stock loss");eq(d.sails,30,"no partial restoration");eq(m.cancel(s),false,"idempotent");
+ eq(m.start(s,d),true,"restart");for(let i=0;i<59;i++)m.tick(s,d,.05);
+ eq(s.kits,2,"before completion");eq(d.sails,30,"no premature gain");const result=m.tick(s,d,.05);eq(result.restored,25,"restore");eq(d.sails,55,"sails restored");eq(d.hull,50,"hull untouched");eq(s.kits,1,"one kit");eq(s.stats.completed,1,"completion");eq(m.tick(s,d,.05),null,"no repeat");
+ eq(m.cycle(s),true,"next");eq(s.selected,"rudder","rudder");eq(m.start(s,d),true,"start rudder");for(let i=0;i<60;i++)m.tick(s,d,.05);
+ eq(d.rudder,100,"cap");eq(s.kits,0,"depleted");eq(s.stats.restored,35,"restored telemetry");eq(s.stats.byPart.rudder,10,"per part");eq(m.start(s,d),false,"empty");
+ const t=m.create();t.selected="starboard";eq(m.start(t,d),false,"healthy");t.selected="port";eq(m.start(t,d),true,"destroyed eligible");eq(m.cancel(t,"manual"),true,"manual");eq(t.stats.manual,1,"manual metric");eq(m.start(t,d),true,"restart");eq(m.cancel(t,"end"),true,"terminal");eq(t.stats.ended,1,"end metric");
+ let r=m.report(t);r.stats.byPart.port=99;eq(t.stats.byPart.port,0,"copy");eq(m.create().kits,2,"new voyage");
+ return n;
+};
+console.log(verify(m)+' repair model checks passed');
+const src=fs.readFileSync('Game.js','utf8');
+function method(name,next){const p=src.indexOf('    '+name+'('),q=src.indexOf('    '+next+'(',p);assert(p>=0&&q>p);return src.slice(p,q);}
+const ctx={SEA_REPAIR:m,SEA_NAVAL_DAMAGE:d,SEA_COMBAT:{damagePlayer(){},sinkPlayer(){}},SEA_GUNNERY:{},SEA_IMPULSE:{ready:()=>true}};
+vm.createContext(ctx);
+vm.runInContext('this.methods={'+[method('cycleRepair','toggleRepair'),method('toggleRepair','cycleArsenal'),method('fire','v15Burst'),method('updateCannonCharge','fire'),method('damageShip','impactFX'),method('updateImpulse','createHUD')].join(',')+'};',ctx);
+const w={repairLab:m.create(),navalDamage:d.create(),player:{x:0,y:0},shipStats:{armor:0,rockReduction:0,ramProtection:0},keys:{R:{isDown:true}},cannonCharge:{port:10,starboard:0},cannonNeedsRelease:{port:false,starboard:false},resetCannonCharge(){this.cannonCharge.port=this.cannonCharge.starboard=0},updateHUD(){},announce(){},elapsed:5,gracePeriod:3,lastImpact:0,time:{now:1000},shipHP:100,cameras:{main:{shake(){}}},burst(){},splash(){}};
+w.navalDamage.sails=30;
+assert(ctx.methods.toggleRepair.call(w));assert.equal(w.cannonCharge.port,0);assert.equal(w.cannonNeedsRelease.port,true);assert.equal(ctx.methods.cycleRepair.call(w),false);
+assert.equal(ctx.methods.fire.call(w,'port'),false);ctx.methods.updateCannonCharge.call(w,.05,{});assert.equal(w.cannonCharge.port,0);assert.equal(ctx.methods.updateImpulse.call(w,.05,{}),false);
+w.pausedByCaptain=true;assert.equal(ctx.methods.toggleRepair.call(w),false);w.pausedByCaptain=false;
+assert(ctx.methods.damageShip.call(w,10,0,0,'cannon'));assert.equal(w.repairLab.active,null);assert.equal(w.repairLab.stats.interrupted,1);assert.equal(w.repairLab.kits,2);assert.equal(w.shipHP,90);
+assert(ctx.methods.toggleRepair.call(w));w.time.now=1100;assert.equal(ctx.methods.damageShip.call(w,10,0,0,'cannon'),false);assert(w.repairLab.active);assert.equal(w.shipHP,90);
+assert(ctx.methods.toggleRepair.call(w));assert.equal(w.repairLab.stats.manual,1);assert.equal(w.repairLab.kits,2);
+w.impulseRemaining=1;assert.equal(ctx.methods.toggleRepair.call(w),false);
+assert(fs.readFileSync('sw.js','utf8').includes('./SeaRepair.js'));
+console.log('PASS actual repair input, fire/impulse guard, accepted damage interruption, immunity and manual cancel');
