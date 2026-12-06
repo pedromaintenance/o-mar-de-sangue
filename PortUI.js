@@ -254,7 +254,7 @@ const SEA_PORT_UI = {
     if(!data)return false;
     let url=null,a=null;
     try{url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}));
-      a=document.createElement('a');a.href=url;a.download=(data.format==='mar-de-sangue-repair-lab'?'reparos-lab-':data.format==='mar-de-sangue-arsenal-lab'?'arsenal-lab-':data.format==='mar-de-sangue-damage-lab'?'avarias-lab-':'economia-lab-')+data.generatedAt.replace(/[:.]/g,'-')+'.json';
+      a=document.createElement('a');a.href=url;a.download=(data.format==='mar-de-sangue-prize-lab'?'presas-lab-':data.format==='mar-de-sangue-repair-lab'?'reparos-lab-':data.format==='mar-de-sangue-arsenal-lab'?'arsenal-lab-':data.format==='mar-de-sangue-damage-lab'?'avarias-lab-':'economia-lab-')+data.generatedAt.replace(/[:.]/g,'-')+'.json';
       document.body.append(a);a.click();this.notify('Amostra experimental exportada.');return true;
     }catch(_){this.notify('Falha na exportação experimental.');return false;}
     finally{a?.remove();if(url)setTimeout(()=>URL.revokeObjectURL(url),3000);}
@@ -762,7 +762,7 @@ const SEA_PORT_UI = {
           coming.map(text=>this.text(text)).join(' · ')+'</p>':'')+
         '<div class="port-actions">'+
           this.button('mission','MISSÕES','Etapa '+this.num(p.mission)+' · 25% do saque ao cofre','⚔','port-choice--primary')+
-          this.button('sandbox',labActive?'TESTAR CT-001 · M'+labSettings.stage:(typeof SEA_NAVAL_DAMAGE!=='undefined'&&typeof SEA_ECONOMY_LAB!=='undefined'&&typeof location!=='undefined'&&SEA_NAVAL_DAMAGE.enabled(new URLSearchParams(location.search),SEA_ECONOMY_LAB,'sandbox',null)?(typeof SEA_ARSENAL!=='undefined'&&SEA_ARSENAL.enabled(new URLSearchParams(location.search),true)?(typeof SEA_REPAIR!=='undefined'&&SEA_REPAIR.enabled(new URLSearchParams(location.search),true)?'TESTAR REPAROS · V134':'TESTAR ARSENAL · V133'):'TESTAR AVARIAS · V132'):'MAR SEM FIM'),
+          this.button('sandbox',labActive?'TESTAR CT-001 · M'+labSettings.stage:(typeof SEA_NAVAL_DAMAGE!=='undefined'&&typeof SEA_ECONOMY_LAB!=='undefined'&&typeof location!=='undefined'&&SEA_NAVAL_DAMAGE.enabled(new URLSearchParams(location.search),SEA_ECONOMY_LAB,'sandbox',null)?(typeof SEA_ARSENAL!=='undefined'&&SEA_ARSENAL.enabled(new URLSearchParams(location.search),true)?(typeof SEA_REPAIR!=='undefined'&&SEA_REPAIR.enabled(new URLSearchParams(location.search),true)?(typeof SEA_PRIZE!=='undefined'&&SEA_PRIZE.enabled(new URLSearchParams(location.search),true)?'TESTAR PRESAS · V135':'TESTAR REPAROS · V134'):'TESTAR ARSENAL · V133'):'TESTAR AVARIAS · V132'):'MAR SEM FIM'),
             labActive?(labSettings.benchmark?'Navio de referência · save protegido':'Navio do capitão · save protegido'):
               'Saque integral · onda '+this.num(p.bestWave),'∞','')+
           (labActive?SEA_CT001_LAB.scenarios.map(stage=>
@@ -1145,7 +1145,7 @@ const SEA_PORT_UI = {
       (r.laboratory&&r.contractDiagnostics?
         this.button('export-ct001','EXPORTAR TESTE CT-001 (JSON)',
           'Distância, tempo, resultado e recompensa simulada · sem alterar o save','↓',''):'')+
-        (r.economyLab?this.button('export-economy-lab',r.economyLab.format==='mar-de-sangue-repair-lab'?'EXPORTAR TESTE DE REPAROS (JSON)':r.economyLab.format==='mar-de-sangue-arsenal-lab'?'EXPORTAR TESTE DE ARSENAL (JSON)':r.economyLab.format==='mar-de-sangue-damage-lab'?'EXPORTAR TESTE DE AVARIAS (JSON)':'EXPORTAR TESTE ECONÔMICO (JSON)','Créditos experimentais · campanha recebe zero','↓',''):'')+
+        (r.economyLab?this.button('export-economy-lab',r.economyLab.format==='mar-de-sangue-prize-lab'?'EXPORTAR TESTE DE PRESAS (JSON)':r.economyLab.format==='mar-de-sangue-repair-lab'?'EXPORTAR TESTE DE REPAROS (JSON)':r.economyLab.format==='mar-de-sangue-arsenal-lab'?'EXPORTAR TESTE DE ARSENAL (JSON)':r.economyLab.format==='mar-de-sangue-damage-lab'?'EXPORTAR TESTE DE AVARIAS (JSON)':'EXPORTAR TESTE ECONÔMICO (JSON)','Créditos experimentais · campanha recebe zero','↓',''):'')+
         (r.economyTelemetry?this.button('export-economy','EXPORTAR ECONOMIA (JSON)',
           'Tempo ativo, saque e ouro creditado · sem alterar o save','↓',''):'')+
         this.button('yard:armas','MELHORAR O NAVIO','Abrir estaleiro','⚒','')+
