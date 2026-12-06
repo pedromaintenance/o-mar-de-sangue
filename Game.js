@@ -599,6 +599,7 @@ class Game extends Phaser.Scene {
         }
         this.maxShipHP = this.shipStats.maxHP;
         this.shipHP = this.maxShipHP;
+        this.capturedVessels=0;
         this.playerVelocity = { x: 0, y: 0 }; this.hullRadius = 68;
         this.gold = 0; this.kills = 0; this.bossKills = 0; this.rammingSinks = 0; this.impactCount = 0; this.rockHits = 0;
         this.impactMessage = null; this.pauseElements = null; this.huntKills=0;
@@ -746,7 +747,7 @@ class Game extends Phaser.Scene {
         }
         this.prizeHitboxes=null;this.prizeTexts=null;this.prizePanels=null;
         if(this.prizeLab){
-            this.prizeHitboxes=[{x:525,y:660,w:300,h:68},{x:755,y:660,w:145,h:68}];
+            this.prizeHitboxes=[{x:520,y:650,w:350,h:84},{x:780,y:650,w:150,h:84}];
             this.prizePanels=[];this.prizeTexts=[];
             for(const h of this.prizeHitboxes){
                 this.prizePanels.push(this.add.rectangle(h.x,h.y,h.w,h.h,0x251b20,.97).setStrokeStyle(2,0xb98e72).setScrollFactor(0).setDepth(113).setVisible(false));
@@ -2635,7 +2636,10 @@ class Game extends Phaser.Scene {
             const p=this.prizeLab.pending,visible=!!p;
             this.prizePanels.forEach(o=>o.setVisible(visible));this.prizeTexts.forEach(o=>o.setVisible(visible));
             if(p){
-                const labels=[SEA_PRIZE.names[this.prizeLab.selected]+'\nJ / D↑ · TROCAR DESTINO','CONFIRMAR\nK / D↓'];
+                const quote=SEA_PRIZE.preview(this.prizeLab,this.prizeLab.selected);
+                const short={sobreviventes:'SOB',corte:'CORTE',culto:'CULTO'};
+                const terms=Object.entries(quote.delta).map(([k,v])=>short[k]+' '+(v>0?'+':'')+v).join(' / ');
+                const labels=[SEA_PRIZE.names[this.prizeLab.selected]+' · '+quote.gold+' OURO\n'+terms+'\nJ / D↑ · TROCAR DESTINO','CONFIRMAR\nK / D↓'];
                 this.prizeTexts.forEach((o,i)=>{if(o.text!==labels[i])o.setText(labels[i]);});
             }
         }
@@ -2709,7 +2713,12 @@ class Game extends Phaser.Scene {
         if(!this.prizeLab||this.ended||this.sinking||this.pausedByCaptain||this.atlasOpen||this.islandDocked)return false;
         const row=SEA_PRIZE.decide(this.prizeLab,this.prizeLab.selected);if(!row)return false;
         this.gold=SEA_MATH.safe(this.gold+row.gold);
-        for(const [k,v] of Object.entries(row.delta))this.alignment[k]=SEA_MATH.clamp((this.alignment[k]||0)+v,0,100);
+        row.appliedDelta={};
+        for(const [k,v] of Object.entries(row.delta)){
+            const before=this.alignment[k]||0;
+            this.alignment[k]=SEA_MATH.clamp(before+v,0,100);
+            row.appliedDelta[k]=this.alignment[k]-before;
+        }
         this.politicalEvents?.push({text:'DIREITO DE PRESA · '+SEA_PRIZE.names[row.route],terms:row.gold?'SAQUE +'+row.gold+' OURO':'SEM SAQUE · REPERCUSSÃO POLÍTICA'});
         this.announce(SEA_PRIZE.names[row.route]+' · '+(row.gold?'+'+row.gold+' OURO':'DECISÃO REGISTRADA'));this.updateHUD();return true;
     }
@@ -2862,7 +2871,7 @@ class Game extends Phaser.Scene {
             if(this.navalDamage){report.economyLab.format='mar-de-sangue-damage-lab';report.economyLab.components={...this.navalDamage};}
             if(this.arsenal){report.economyLab.format='mar-de-sangue-arsenal-lab';report.economyLab.arsenal=SEA_ARSENAL.report(this.arsenal);}
             if(this.repairLab){report.economyLab.format='mar-de-sangue-repair-lab';report.economyLab.repairs=SEA_REPAIR.report(this.repairLab);}
-            if(this.prizeLab){report.economyLab.format='mar-de-sangue-prize-lab';report.economyLab.prizes=SEA_PRIZE.report(this.prizeLab);}
+            if(this.prizeLab){report.economyLab.format='mar-de-sangue-prize-lab';report.economyLab.prizes=SEA_PRIZE.report(this.prizeLab);report.economyLab.build='v136';report.economyLab.finalWave=this.wave;report.economyLab.sampleKind='unclassified';}
             if(this.contractFlowOffer){
                 report.economyLab.contractInstance=this.contractFlowOffer.id;
                 report.economyLab.route=this.contract?.route||null;

@@ -647,3 +647,7 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-reso
 ### Ciclo 06-E — Direito de Presa (v135 candidata)
 
 [Regras e protocolo](docs/FERRO-POLVORA-SANGUE-V135.md). Rendição por avarias, abordagem F/A/toque, decisões de saque/libertação/manifesto, consequências políticas RAM e telemetria própria. 53 verificações puras; corrigido guard de impulso apontado pelo CI v134. Cinco marcos implementados, CI e playtests pendentes. Próximo: estabilização e homologação da expansão antes de Os Homens do Convés.
+
+### Ciclo 06-F — Batismo de Fogo (v136 candidata)
+
+[Auditoria e homologação](docs/BATISMO-DE-FOGO-V136.md). v135: 85/85 testes lógicos aprovados; browser pendente na auditoria. 72 cenários analíticos, acesso rápido ao laboratório, prévia política e telemetria revisada. 18 viagens humanas propostas, não executadas. Sem nova mecânica nem alteração de balanceamento. CI completo e homologação bloqueiam merge e próxima expansão.

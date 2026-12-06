@@ -34,18 +34,22 @@ const SEA_PRIZE=(function prizeModule(){
  }
  function options(s){return s?.pending?routes.filter(k=>k!=="free"||s.pending.captives):[];}
  function cycle(s){const a=options(s);if(!a.length)return false;s.selected=a[(a.indexOf(s.selected)+1)%a.length];return true;}
- function decide(s,route){
+ function preview(s,route){
   if(!options(s).includes(route))return null;
   const p=s.pending;
   const gold=route==="loot"?Math.floor(p.reward*.5):0;
   const delta=route==="free"?{sobreviventes:6,culto:-3}:route==="manifest"?{corte:4,culto:-2}:{sobreviventes:-2};
-  const row={...p,route,gold,delta:{...delta},freed:route==="free"};
+  return {...p,route,gold,delta:{...delta},freed:route==="free"};
+ }
+ function decide(s,route){
+  const row=preview(s,route);if(!row)return null;
+  const gold=row.gold;
   s.pending=null;s.stats.routes[route]++;s.stats.lootGold+=gold;if(row.freed)s.stats.freed++;
   s.history.push(row);return row;
  }
  function sink(s,e){if(!s||!e?.prizeSurrendered||e.captured||e.prizeSinkRecorded)return false;e.prizeSinkRecorded=true;s.stats.sunkAfterSurrender++;return true;}
  function finish(s){if(!s?.pending)return false;s.history.push({...s.pending,route:"unresolved",gold:0,delta:{},freed:false});s.pending=null;s.stats.unresolved++;return true;}
  function report(s){return JSON.parse(JSON.stringify(s));}
- return Object.freeze({routes,names,enabled,create,eligible,surrender,nearest,board,options,cycle,decide,sink,finish,report});
+ return Object.freeze({routes,names,enabled,create,eligible,surrender,nearest,board,options,cycle,preview,decide,sink,finish,report});
 })();
 if(typeof module!=='undefined')module.exports=SEA_PRIZE;
