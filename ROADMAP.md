@@ -109,16 +109,27 @@ A proposta não altera o runtime. Estágio visual 20 poderá significar especial
 - [ ] Playtests físicos M2/M10/M25 das três rotas; avaliar manobras, desempenho, cronômetro e retorno econômico.
 - [ ] Aprovação editorial/técnica do CT-001 antes de começar CT-002.
 
-### Ciclo 04-D — Homologação dirigida (candidato v129)
+### Ciclo 04-D — Homologação dirigida (v129 integrada)
 
 [Relatório do ciclo 10](docs/contratos/CT-001-CICLO-10.md). Cronômetro ativo em 25 simulações de percurso; nove combinações de missão/rota e seis fracassos controlados. Observatório com funil de lançamento, avaria, captura e conclusão, separado por versão e perfil observável.
 
 - [x] 805 asserções direcionadas aprovadas em execução JS simulada.
-- [ ] CI integrado v129 (108 arquivos previstos: 81 lógicos e 27 Chromium).
+- [x] [108/108 regressões e 33 workflows aprovados](https://github.com/pedromaintenance/o-mar-de-sangue/actions/runs/47218787058); [PR #107 integrado](https://github.com/pedromaintenance/o-mar-de-sangue/pull/107), commit `d366de5d`.
 - [ ] Protocolo de 27 tentativas humanas M2/M10/M25 e três sementes, incluindo fracassos.
 - [ ] Calibração com JSONs reais e aprovação editorial/técnica. Não iniciar CT-002 antes desse portão.
 
 Nenhum atributo, preço, prêmio ou save alterado. A resistência relativa do transporte na M25 é hipótese de balanceamento, não defeito confirmado.
+
+### Ciclo 04-E — Operação Mar de Provas (candidato v130)
+
+[Relatório do ciclo 11](docs/contratos/CT-001-CICLO-11.md). Matriz de 27 tentativas no Observatório, links parametrizados, rota pretendida separada da escolha real, identidade estável de expedição, deduplicação e cobertura sem aprovação automática.
+
+- [x] 318 asserções direcionadas em ambiente JS simulado.
+- [ ] CI integrado v130 (110 arquivos previstos: 82 lógicos e 28 Chromium).
+- [ ] Playtests humanos e calibração econômica; QA físico.
+- [ ] Aprovação CT-001 antes de CT-002.
+
+Não expandir novamente a infraestrutura sem evidência de necessidade. Frentes independentes podem ser estudadas enquanto aguardam os dados.
 
 ### Portão de integração
 
@@ -651,3 +662,7 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-reso
 ### Ciclo 06-F — Batismo de Fogo (v136 candidata)
 
 [Auditoria e homologação](docs/BATISMO-DE-FOGO-V136.md). v135: 85/85 testes lógicos aprovados; browser pendente na auditoria. 72 cenários analíticos, acesso rápido ao laboratório, prévia política e telemetria revisada. 18 viagens humanas propostas, não executadas. Sem nova mecânica nem alteração de balanceamento. CI completo e homologação bloqueiam merge e próxima expansão.
+
+### Ciclo 06-G — Prova de Mar (ensaio v137)
+
+[Protocolo e evidências](docs/PROVA-DE-MAR-V137.md). v136: 117/117 arquivos de regressão, 35 workflows verdes; v130: 33 workflows verdes. Ensaio de integração em branch separada, sem publicação. Aguardar 18 expedições navais e 27 CT-001, conforme respectivos protocolos. Nenhuma nova mecânica.
