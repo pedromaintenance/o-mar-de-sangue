@@ -1,0 +1,405 @@
+{
+  "kind": "deterministic-fixtures-not-playtests",
+  "rows": [
+    {
+      "plan": "balanced",
+      "share": 30,
+      "policy": "full",
+      "ready3": true,
+      "confidence": 95,
+      "treasury": 210,
+      "debt": 0,
+      "paid": 90
+    },
+    {
+      "plan": "balanced",
+      "share": 30,
+      "policy": "half",
+      "ready3": true,
+      "confidence": 20,
+      "treasury": 255,
+      "debt": 45,
+      "paid": 45
+    },
+    {
+      "plan": "balanced",
+      "share": 30,
+      "policy": "none",
+      "ready3": false,
+      "confidence": 0,
+      "treasury": 300,
+      "debt": 90,
+      "paid": 0
+    },
+    {
+      "plan": "balanced",
+      "share": 30,
+      "policy": "repay",
+      "ready3": false,
+      "confidence": 0,
+      "treasury": 240,
+      "debt": 30,
+      "paid": 60
+    },
+    {
+      "plan": "balanced",
+      "share": 50,
+      "policy": "full",
+      "ready3": true,
+      "confidence": 95,
+      "treasury": 150,
+      "debt": 0,
+      "paid": 150
+    },
+    {
+      "plan": "balanced",
+      "share": 50,
+      "policy": "half",
+      "ready3": true,
+      "confidence": 20,
+      "treasury": 225,
+      "debt": 75,
+      "paid": 75
+    },
+    {
+      "plan": "balanced",
+      "share": 50,
+      "policy": "none",
+      "ready3": false,
+      "confidence": 0,
+      "treasury": 300,
+      "debt": 150,
+      "paid": 0
+    },
+    {
+      "plan": "balanced",
+      "share": 50,
+      "policy": "repay",
+      "ready3": false,
+      "confidence": 0,
+      "treasury": 200,
+      "debt": 50,
+      "paid": 100
+    },
+    {
+      "plan": "rapid",
+      "share": 30,
+      "policy": "full",
+      "ready3": true,
+      "confidence": 95,
+      "treasury": 210,
+      "debt": 0,
+      "paid": 90
+    },
+    {
+      "plan": "rapid",
+      "share": 30,
+      "policy": "half",
+      "ready3": true,
+      "confidence": 20,
+      "treasury": 255,
+      "debt": 45,
+      "paid": 45
+    },
+    {
+      "plan": "rapid",
+      "share": 30,
+      "policy": "none",
+      "ready3": false,
+      "confidence": 0,
+      "treasury": 300,
+      "debt": 90,
+      "paid": 0
+    },
+    {
+      "plan": "rapid",
+      "share": 30,
+      "policy": "repay",
+      "ready3": false,
+      "confidence": 0,
+      "treasury": 240,
+      "debt": 30,
+      "paid": 60
+    },
+    {
+      "plan": "rapid",
+      "share": 50,
+      "policy": "full",
+      "ready3": true,
+      "confidence": 95,
+      "treasury": 150,
+      "debt": 0,
+      "paid": 150
+    },
+    {
+      "plan": "rapid",
+      "share": 50,
+      "policy": "half",
+      "ready3": true,
+      "confidence": 20,
+      "treasury": 225,
+      "debt": 75,
+      "paid": 75
+    },
+    {
+      "plan": "rapid",
+      "share": 50,
+      "policy": "none",
+      "ready3": false,
+      "confidence": 0,
+      "treasury": 300,
+      "debt": 150,
+      "paid": 0
+    },
+    {
+      "plan": "rapid",
+      "share": 50,
+      "policy": "repay",
+      "ready3": false,
+      "confidence": 0,
+      "treasury": 200,
+      "debt": 50,
+      "paid": 100
+    },
+    {
+      "plan": "fortified",
+      "share": 30,
+      "policy": "full",
+      "ready3": true,
+      "confidence": 95,
+      "treasury": 210,
+      "debt": 0,
+      "paid": 90
+    },
+    {
+      "plan": "fortified",
+      "share": 30,
+      "policy": "half",
+      "ready3": true,
+      "confidence": 20,
+      "treasury": 255,
+      "debt": 45,
+      "paid": 45
+    },
+    {
+      "plan": "fortified",
+      "share": 30,
+      "policy": "none",
+      "ready3": false,
+      "confidence": 0,
+      "treasury": 300,
+      "debt": 90,
+      "paid": 0
+    },
+    {
+      "plan": "fortified",
+      "share": 30,
+      "policy": "repay",
+      "ready3": false,
+      "confidence": 0,
+      "treasury": 240,
+      "debt": 30,
+      "paid": 60
+    },
+    {
+      "plan": "fortified",
+      "share": 50,
+      "policy": "full",
+      "ready3": true,
+      "confidence": 95,
+      "treasury": 150,
+      "debt": 0,
+      "paid": 150
+    },
+    {
+      "plan": "fortified",
+      "share": 50,
+      "policy": "half",
+      "ready3": true,
+      "confidence": 20,
+      "treasury": 225,
+      "debt": 75,
+      "paid": 75
+    },
+    {
+      "plan": "fortified",
+      "share": 50,
+      "policy": "none",
+      "ready3": false,
+      "confidence": 0,
+      "treasury": 300,
+      "debt": 150,
+      "paid": 0
+    },
+    {
+      "plan": "fortified",
+      "share": 50,
+      "policy": "repay",
+      "ready3": false,
+      "confidence": 0,
+      "treasury": 200,
+      "debt": 50,
+      "paid": 100
+    },
+    {
+      "plan": "raider",
+      "share": 30,
+      "policy": "full",
+      "ready3": true,
+      "confidence": 95,
+      "treasury": 210,
+      "debt": 0,
+      "paid": 90
+    },
+    {
+      "plan": "raider",
+      "share": 30,
+      "policy": "half",
+      "ready3": true,
+      "confidence": 20,
+      "treasury": 255,
+      "debt": 45,
+      "paid": 45
+    },
+    {
+      "plan": "raider",
+      "share": 30,
+      "policy": "none",
+      "ready3": false,
+      "confidence": 0,
+      "treasury": 300,
+      "debt": 90,
+      "paid": 0
+    },
+    {
+      "plan": "raider",
+      "share": 30,
+      "policy": "repay",
+      "ready3": false,
+      "confidence": 0,
+      "treasury": 240,
+      "debt": 30,
+      "paid": 60
+    },
+    {
+      "plan": "raider",
+      "share": 50,
+      "policy": "full",
+      "ready3": true,
+      "confidence": 95,
+      "treasury": 150,
+      "debt": 0,
+      "paid": 150
+    },
+    {
+      "plan": "raider",
+      "share": 50,
+      "policy": "half",
+      "ready3": true,
+      "confidence": 20,
+      "treasury": 225,
+      "debt": 75,
+      "paid": 75
+    },
+    {
+      "plan": "raider",
+      "share": 50,
+      "policy": "none",
+      "ready3": false,
+      "confidence": 0,
+      "treasury": 300,
+      "debt": 150,
+      "paid": 0
+    },
+    {
+      "plan": "raider",
+      "share": 50,
+      "policy": "repay",
+      "ready3": false,
+      "confidence": 0,
+      "treasury": 200,
+      "debt": 50,
+      "paid": 100
+    },
+    {
+      "plan": "expedition",
+      "share": 30,
+      "policy": "full",
+      "ready3": true,
+      "confidence": 95,
+      "treasury": 210,
+      "debt": 0,
+      "paid": 90
+    },
+    {
+      "plan": "expedition",
+      "share": 30,
+      "policy": "half",
+      "ready3": true,
+      "confidence": 20,
+      "treasury": 255,
+      "debt": 45,
+      "paid": 45
+    },
+    {
+      "plan": "expedition",
+      "share": 30,
+      "policy": "none",
+      "ready3": false,
+      "confidence": 0,
+      "treasury": 300,
+      "debt": 90,
+      "paid": 0
+    },
+    {
+      "plan": "expedition",
+      "share": 30,
+      "policy": "repay",
+      "ready3": false,
+      "confidence": 0,
+      "treasury": 240,
+      "debt": 30,
+      "paid": 60
+    },
+    {
+      "plan": "expedition",
+      "share": 50,
+      "policy": "full",
+      "ready3": true,
+      "confidence": 95,
+      "treasury": 150,
+      "debt": 0,
+      "paid": 150
+    },
+    {
+      "plan": "expedition",
+      "share": 50,
+      "policy": "half",
+      "ready3": true,
+      "confidence": 20,
+      "treasury": 225,
+      "debt": 75,
+      "paid": 75
+    },
+    {
+      "plan": "expedition",
+      "share": 50,
+      "policy": "none",
+      "ready3": false,
+      "confidence": 0,
+      "treasury": 300,
+      "debt": 150,
+      "paid": 0
+    },
+    {
+      "plan": "expedition",
+      "share": 50,
+      "policy": "repay",
+      "ready3": false,
+      "confidence": 0,
+      "treasury": 200,
+      "debt": 50,
+      "paid": 100
+    }
+  ]
+}

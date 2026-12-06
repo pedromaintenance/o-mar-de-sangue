@@ -666,3 +666,19 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-reso
 ### Ciclo 06-G — Prova de Mar (ensaio v137)
 
 [Protocolo e evidências](docs/PROVA-DE-MAR-V137.md). v136: 117/117 arquivos de regressão, 35 workflows verdes; v130: 33 workflows verdes. Ensaio de integração em branch separada, sem publicação. Aguardar 18 expedições navais e 27 CT-001, conforme respectivos protocolos. Nenhuma nova mecânica.
+
+### Ciclo 07-A — Os Homens do Convés / Oficiais (v138, estudo isolado)
+
+[Design e critérios](docs/HOMENS-DO-CONVES-V138.md) · [Protótipo](prototypes/homens-do-conves/index.html). Dois oficiais entre quatro, três ordens compartilhadas, guinada/fogo seletivo/mutirão/reconhecimento. 75 verificações puras executadas. Sem mudanças no runtime ou v137 congelada. Próximo: estudo de interesses materiais e moral (07-B), sem integração antes de homologação e aprovação.
+
+### Ciclo 07-B — Os Interesses do Convés (v139, estudo isolado)
+
+[Regras e critérios](docs/HOMENS-DO-CONVES-V139.md). Carta de partilha, fadiga/confiança/segurança/solidariedade independentes, descanso limitado, encontro único e liquidação com dívida registrada. 164 verificações puras executadas, inventário Node inclui ambos os protótipos. Sem alterações em runtime, economia, cache ou save. Próximo: 07-C especialização naval; integração bloqueada até homologação e aprovação.
+
+### Ciclo 07-C — Especialização Naval (v140, estudo isolado)
+
+[Design, matriz e critérios](docs/HOMENS-DO-CONVES-V140.md). Cinco preparações exclusivas, orçamento de sete espaços, custos de oportunidade, 90 cenários determinísticos, 195 verificações puras e novo fixture Chromium. v139 CI 120/120. Sem runtime, save, cache ou balanceamento canônico alterado. Próximo: 07-D estabilização e revisão, integração ainda bloqueada.
+
+### Ciclo 07-D — A Sociedade de Bordo (v141, estabilização isolada)
+
+[Regras e auditoria](docs/HOMENS-DO-CONVES-V141.md). v140 CI 121/121. Continuidade de até três viagens em RAM, confiança e dívida com consequências posteriores, restituição e contabilidade conservativa. 66 novas verificações, 40 sequências determinísticas. Sem persistência ou runtime alterado. Após CI, congelar estudo e homologar; integração depende dos portões anteriores.

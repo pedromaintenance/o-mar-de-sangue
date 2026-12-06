@@ -1,0 +1,1625 @@
+{
+  "kind": "deterministic-fixtures-not-playtests",
+  "rows": [
+    {
+      "plan": "balanced",
+      "officers": [
+        "helm",
+        "gunner"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 6,
+      "hull": 100,
+      "fatigue": 54,
+      "orders": 0,
+      "projectiles": 15,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 2
+    },
+    {
+      "plan": "balanced",
+      "officers": [
+        "helm",
+        "gunner"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 40,
+      "fatigue": 54,
+      "orders": 3,
+      "projectiles": 0,
+      "repairs": 2,
+      "rested": 0,
+      "remainingAmmo": 6,
+      "remainingKits": 0
+    },
+    {
+      "plan": "balanced",
+      "officers": [
+        "helm",
+        "gunner"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 100,
+      "fatigue": 36,
+      "orders": 3,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 2,
+      "remainingAmmo": 6,
+      "remainingKits": 2
+    },
+    {
+      "plan": "balanced",
+      "officers": [
+        "helm",
+        "carpenter"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 6,
+      "hull": 100,
+      "fatigue": 48,
+      "orders": 3,
+      "projectiles": 24,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 2
+    },
+    {
+      "plan": "balanced",
+      "officers": [
+        "helm",
+        "carpenter"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 40,
+      "fatigue": 66,
+      "orders": 1,
+      "projectiles": 0,
+      "repairs": 2,
+      "rested": 0,
+      "remainingAmmo": 6,
+      "remainingKits": 0
+    },
+    {
+      "plan": "balanced",
+      "officers": [
+        "helm",
+        "carpenter"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 100,
+      "fatigue": 36,
+      "orders": 3,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 2,
+      "remainingAmmo": 6,
+      "remainingKits": 2
+    },
+    {
+      "plan": "balanced",
+      "officers": [
+        "helm",
+        "navigator"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 6,
+      "hull": 100,
+      "fatigue": 48,
+      "orders": 3,
+      "projectiles": 24,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 2
+    },
+    {
+      "plan": "balanced",
+      "officers": [
+        "helm",
+        "navigator"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 40,
+      "fatigue": 54,
+      "orders": 3,
+      "projectiles": 0,
+      "repairs": 2,
+      "rested": 0,
+      "remainingAmmo": 6,
+      "remainingKits": 0
+    },
+    {
+      "plan": "balanced",
+      "officers": [
+        "helm",
+        "navigator"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 100,
+      "fatigue": 42,
+      "orders": 2,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 2,
+      "remainingAmmo": 6,
+      "remainingKits": 2
+    },
+    {
+      "plan": "balanced",
+      "officers": [
+        "gunner",
+        "carpenter"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 6,
+      "hull": 100,
+      "fatigue": 54,
+      "orders": 0,
+      "projectiles": 15,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 2
+    },
+    {
+      "plan": "balanced",
+      "officers": [
+        "gunner",
+        "carpenter"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 40,
+      "fatigue": 66,
+      "orders": 1,
+      "projectiles": 0,
+      "repairs": 2,
+      "rested": 0,
+      "remainingAmmo": 6,
+      "remainingKits": 0
+    },
+    {
+      "plan": "balanced",
+      "officers": [
+        "gunner",
+        "carpenter"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 100,
+      "fatigue": 36,
+      "orders": 3,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 2,
+      "remainingAmmo": 6,
+      "remainingKits": 2
+    },
+    {
+      "plan": "balanced",
+      "officers": [
+        "gunner",
+        "navigator"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 6,
+      "hull": 100,
+      "fatigue": 54,
+      "orders": 0,
+      "projectiles": 15,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 2
+    },
+    {
+      "plan": "balanced",
+      "officers": [
+        "gunner",
+        "navigator"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 40,
+      "fatigue": 54,
+      "orders": 3,
+      "projectiles": 0,
+      "repairs": 2,
+      "rested": 0,
+      "remainingAmmo": 6,
+      "remainingKits": 0
+    },
+    {
+      "plan": "balanced",
+      "officers": [
+        "gunner",
+        "navigator"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 100,
+      "fatigue": 42,
+      "orders": 2,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 2,
+      "remainingAmmo": 6,
+      "remainingKits": 2
+    },
+    {
+      "plan": "balanced",
+      "officers": [
+        "carpenter",
+        "navigator"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 6,
+      "hull": 100,
+      "fatigue": 48,
+      "orders": 3,
+      "projectiles": 24,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 2
+    },
+    {
+      "plan": "balanced",
+      "officers": [
+        "carpenter",
+        "navigator"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 40,
+      "fatigue": 66,
+      "orders": 1,
+      "projectiles": 0,
+      "repairs": 2,
+      "rested": 0,
+      "remainingAmmo": 6,
+      "remainingKits": 0
+    },
+    {
+      "plan": "balanced",
+      "officers": [
+        "carpenter",
+        "navigator"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 100,
+      "fatigue": 42,
+      "orders": 2,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 2,
+      "remainingAmmo": 6,
+      "remainingKits": 2
+    },
+    {
+      "plan": "rapid",
+      "officers": [
+        "helm",
+        "gunner"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 4,
+      "hull": 100,
+      "fatigue": 38,
+      "orders": 0,
+      "projectiles": 7,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 1
+    },
+    {
+      "plan": "rapid",
+      "officers": [
+        "helm",
+        "gunner"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 40,
+      "fatigue": 42,
+      "orders": 3,
+      "projectiles": 0,
+      "repairs": 1,
+      "rested": 0,
+      "remainingAmmo": 4,
+      "remainingKits": 0
+    },
+    {
+      "plan": "rapid",
+      "officers": [
+        "helm",
+        "gunner"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 100,
+      "fatigue": 36,
+      "orders": 3,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 2,
+      "remainingAmmo": 4,
+      "remainingKits": 1
+    },
+    {
+      "plan": "rapid",
+      "officers": [
+        "helm",
+        "carpenter"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 4,
+      "hull": 100,
+      "fatigue": 32,
+      "orders": 3,
+      "projectiles": 16,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 1
+    },
+    {
+      "plan": "rapid",
+      "officers": [
+        "helm",
+        "carpenter"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 40,
+      "fatigue": 48,
+      "orders": 2,
+      "projectiles": 0,
+      "repairs": 1,
+      "rested": 0,
+      "remainingAmmo": 4,
+      "remainingKits": 0
+    },
+    {
+      "plan": "rapid",
+      "officers": [
+        "helm",
+        "carpenter"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 100,
+      "fatigue": 36,
+      "orders": 3,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 2,
+      "remainingAmmo": 4,
+      "remainingKits": 1
+    },
+    {
+      "plan": "rapid",
+      "officers": [
+        "helm",
+        "navigator"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 4,
+      "hull": 100,
+      "fatigue": 32,
+      "orders": 3,
+      "projectiles": 16,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 1
+    },
+    {
+      "plan": "rapid",
+      "officers": [
+        "helm",
+        "navigator"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 40,
+      "fatigue": 42,
+      "orders": 3,
+      "projectiles": 0,
+      "repairs": 1,
+      "rested": 0,
+      "remainingAmmo": 4,
+      "remainingKits": 0
+    },
+    {
+      "plan": "rapid",
+      "officers": [
+        "helm",
+        "navigator"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 100,
+      "fatigue": 42,
+      "orders": 2,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 2,
+      "remainingAmmo": 4,
+      "remainingKits": 1
+    },
+    {
+      "plan": "rapid",
+      "officers": [
+        "gunner",
+        "carpenter"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 4,
+      "hull": 100,
+      "fatigue": 38,
+      "orders": 0,
+      "projectiles": 7,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 1
+    },
+    {
+      "plan": "rapid",
+      "officers": [
+        "gunner",
+        "carpenter"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 40,
+      "fatigue": 48,
+      "orders": 2,
+      "projectiles": 0,
+      "repairs": 1,
+      "rested": 0,
+      "remainingAmmo": 4,
+      "remainingKits": 0
+    },
+    {
+      "plan": "rapid",
+      "officers": [
+        "gunner",
+        "carpenter"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 100,
+      "fatigue": 36,
+      "orders": 3,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 2,
+      "remainingAmmo": 4,
+      "remainingKits": 1
+    },
+    {
+      "plan": "rapid",
+      "officers": [
+        "gunner",
+        "navigator"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 4,
+      "hull": 100,
+      "fatigue": 38,
+      "orders": 0,
+      "projectiles": 7,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 1
+    },
+    {
+      "plan": "rapid",
+      "officers": [
+        "gunner",
+        "navigator"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 40,
+      "fatigue": 42,
+      "orders": 3,
+      "projectiles": 0,
+      "repairs": 1,
+      "rested": 0,
+      "remainingAmmo": 4,
+      "remainingKits": 0
+    },
+    {
+      "plan": "rapid",
+      "officers": [
+        "gunner",
+        "navigator"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 100,
+      "fatigue": 42,
+      "orders": 2,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 2,
+      "remainingAmmo": 4,
+      "remainingKits": 1
+    },
+    {
+      "plan": "rapid",
+      "officers": [
+        "carpenter",
+        "navigator"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 4,
+      "hull": 100,
+      "fatigue": 32,
+      "orders": 3,
+      "projectiles": 16,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 1
+    },
+    {
+      "plan": "rapid",
+      "officers": [
+        "carpenter",
+        "navigator"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 40,
+      "fatigue": 48,
+      "orders": 2,
+      "projectiles": 0,
+      "repairs": 1,
+      "rested": 0,
+      "remainingAmmo": 4,
+      "remainingKits": 0
+    },
+    {
+      "plan": "rapid",
+      "officers": [
+        "carpenter",
+        "navigator"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 100,
+      "fatigue": 42,
+      "orders": 2,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 2,
+      "remainingAmmo": 4,
+      "remainingKits": 1
+    },
+    {
+      "plan": "fortified",
+      "officers": [
+        "helm",
+        "gunner"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 4,
+      "hull": 100,
+      "fatigue": 38,
+      "orders": 0,
+      "projectiles": 7,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 3
+    },
+    {
+      "plan": "fortified",
+      "officers": [
+        "helm",
+        "gunner"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 3,
+      "hull": 52,
+      "fatigue": 66,
+      "orders": 3,
+      "projectiles": 0,
+      "repairs": 3,
+      "rested": 0,
+      "remainingAmmo": 4,
+      "remainingKits": 0
+    },
+    {
+      "plan": "fortified",
+      "officers": [
+        "helm",
+        "gunner"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 100,
+      "fatigue": 66,
+      "orders": 3,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 1,
+      "remainingAmmo": 4,
+      "remainingKits": 3
+    },
+    {
+      "plan": "fortified",
+      "officers": [
+        "helm",
+        "carpenter"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 4,
+      "hull": 100,
+      "fatigue": 32,
+      "orders": 3,
+      "projectiles": 16,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 3
+    },
+    {
+      "plan": "fortified",
+      "officers": [
+        "helm",
+        "carpenter"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 3,
+      "hull": 52,
+      "fatigue": 84,
+      "orders": 0,
+      "projectiles": 0,
+      "repairs": 3,
+      "rested": 0,
+      "remainingAmmo": 4,
+      "remainingKits": 0
+    },
+    {
+      "plan": "fortified",
+      "officers": [
+        "helm",
+        "carpenter"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 100,
+      "fatigue": 66,
+      "orders": 3,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 1,
+      "remainingAmmo": 4,
+      "remainingKits": 3
+    },
+    {
+      "plan": "fortified",
+      "officers": [
+        "helm",
+        "navigator"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 4,
+      "hull": 100,
+      "fatigue": 32,
+      "orders": 3,
+      "projectiles": 16,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 3
+    },
+    {
+      "plan": "fortified",
+      "officers": [
+        "helm",
+        "navigator"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 3,
+      "hull": 52,
+      "fatigue": 66,
+      "orders": 3,
+      "projectiles": 0,
+      "repairs": 3,
+      "rested": 0,
+      "remainingAmmo": 4,
+      "remainingKits": 0
+    },
+    {
+      "plan": "fortified",
+      "officers": [
+        "helm",
+        "navigator"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 100,
+      "fatigue": 72,
+      "orders": 2,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 1,
+      "remainingAmmo": 4,
+      "remainingKits": 3
+    },
+    {
+      "plan": "fortified",
+      "officers": [
+        "gunner",
+        "carpenter"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 4,
+      "hull": 100,
+      "fatigue": 38,
+      "orders": 0,
+      "projectiles": 7,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 3
+    },
+    {
+      "plan": "fortified",
+      "officers": [
+        "gunner",
+        "carpenter"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 3,
+      "hull": 52,
+      "fatigue": 84,
+      "orders": 0,
+      "projectiles": 0,
+      "repairs": 3,
+      "rested": 0,
+      "remainingAmmo": 4,
+      "remainingKits": 0
+    },
+    {
+      "plan": "fortified",
+      "officers": [
+        "gunner",
+        "carpenter"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 100,
+      "fatigue": 66,
+      "orders": 3,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 1,
+      "remainingAmmo": 4,
+      "remainingKits": 3
+    },
+    {
+      "plan": "fortified",
+      "officers": [
+        "gunner",
+        "navigator"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 4,
+      "hull": 100,
+      "fatigue": 38,
+      "orders": 0,
+      "projectiles": 7,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 3
+    },
+    {
+      "plan": "fortified",
+      "officers": [
+        "gunner",
+        "navigator"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 3,
+      "hull": 52,
+      "fatigue": 66,
+      "orders": 3,
+      "projectiles": 0,
+      "repairs": 3,
+      "rested": 0,
+      "remainingAmmo": 4,
+      "remainingKits": 0
+    },
+    {
+      "plan": "fortified",
+      "officers": [
+        "gunner",
+        "navigator"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 100,
+      "fatigue": 72,
+      "orders": 2,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 1,
+      "remainingAmmo": 4,
+      "remainingKits": 3
+    },
+    {
+      "plan": "fortified",
+      "officers": [
+        "carpenter",
+        "navigator"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 4,
+      "hull": 100,
+      "fatigue": 32,
+      "orders": 3,
+      "projectiles": 16,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 3
+    },
+    {
+      "plan": "fortified",
+      "officers": [
+        "carpenter",
+        "navigator"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 3,
+      "hull": 52,
+      "fatigue": 84,
+      "orders": 0,
+      "projectiles": 0,
+      "repairs": 3,
+      "rested": 0,
+      "remainingAmmo": 4,
+      "remainingKits": 0
+    },
+    {
+      "plan": "fortified",
+      "officers": [
+        "carpenter",
+        "navigator"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 100,
+      "fatigue": 72,
+      "orders": 2,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 1,
+      "remainingAmmo": 4,
+      "remainingKits": 3
+    },
+    {
+      "plan": "raider",
+      "officers": [
+        "helm",
+        "gunner"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 8,
+      "hull": 100,
+      "fatigue": 70,
+      "orders": 0,
+      "projectiles": 23,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 2,
+      "remainingKits": 1
+    },
+    {
+      "plan": "raider",
+      "officers": [
+        "helm",
+        "gunner"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 40,
+      "fatigue": 42,
+      "orders": 3,
+      "projectiles": 0,
+      "repairs": 1,
+      "rested": 0,
+      "remainingAmmo": 10,
+      "remainingKits": 0
+    },
+    {
+      "plan": "raider",
+      "officers": [
+        "helm",
+        "gunner"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 100,
+      "fatigue": 66,
+      "orders": 3,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 1,
+      "remainingAmmo": 10,
+      "remainingKits": 1
+    },
+    {
+      "plan": "raider",
+      "officers": [
+        "helm",
+        "carpenter"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 8,
+      "hull": 100,
+      "fatigue": 64,
+      "orders": 3,
+      "projectiles": 32,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 2,
+      "remainingKits": 1
+    },
+    {
+      "plan": "raider",
+      "officers": [
+        "helm",
+        "carpenter"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 40,
+      "fatigue": 48,
+      "orders": 2,
+      "projectiles": 0,
+      "repairs": 1,
+      "rested": 0,
+      "remainingAmmo": 10,
+      "remainingKits": 0
+    },
+    {
+      "plan": "raider",
+      "officers": [
+        "helm",
+        "carpenter"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 100,
+      "fatigue": 66,
+      "orders": 3,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 1,
+      "remainingAmmo": 10,
+      "remainingKits": 1
+    },
+    {
+      "plan": "raider",
+      "officers": [
+        "helm",
+        "navigator"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 8,
+      "hull": 100,
+      "fatigue": 64,
+      "orders": 3,
+      "projectiles": 32,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 2,
+      "remainingKits": 1
+    },
+    {
+      "plan": "raider",
+      "officers": [
+        "helm",
+        "navigator"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 40,
+      "fatigue": 42,
+      "orders": 3,
+      "projectiles": 0,
+      "repairs": 1,
+      "rested": 0,
+      "remainingAmmo": 10,
+      "remainingKits": 0
+    },
+    {
+      "plan": "raider",
+      "officers": [
+        "helm",
+        "navigator"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 100,
+      "fatigue": 72,
+      "orders": 2,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 1,
+      "remainingAmmo": 10,
+      "remainingKits": 1
+    },
+    {
+      "plan": "raider",
+      "officers": [
+        "gunner",
+        "carpenter"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 8,
+      "hull": 100,
+      "fatigue": 70,
+      "orders": 0,
+      "projectiles": 23,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 2,
+      "remainingKits": 1
+    },
+    {
+      "plan": "raider",
+      "officers": [
+        "gunner",
+        "carpenter"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 40,
+      "fatigue": 48,
+      "orders": 2,
+      "projectiles": 0,
+      "repairs": 1,
+      "rested": 0,
+      "remainingAmmo": 10,
+      "remainingKits": 0
+    },
+    {
+      "plan": "raider",
+      "officers": [
+        "gunner",
+        "carpenter"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 100,
+      "fatigue": 66,
+      "orders": 3,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 1,
+      "remainingAmmo": 10,
+      "remainingKits": 1
+    },
+    {
+      "plan": "raider",
+      "officers": [
+        "gunner",
+        "navigator"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 8,
+      "hull": 100,
+      "fatigue": 70,
+      "orders": 0,
+      "projectiles": 23,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 2,
+      "remainingKits": 1
+    },
+    {
+      "plan": "raider",
+      "officers": [
+        "gunner",
+        "navigator"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 40,
+      "fatigue": 42,
+      "orders": 3,
+      "projectiles": 0,
+      "repairs": 1,
+      "rested": 0,
+      "remainingAmmo": 10,
+      "remainingKits": 0
+    },
+    {
+      "plan": "raider",
+      "officers": [
+        "gunner",
+        "navigator"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 100,
+      "fatigue": 72,
+      "orders": 2,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 1,
+      "remainingAmmo": 10,
+      "remainingKits": 1
+    },
+    {
+      "plan": "raider",
+      "officers": [
+        "carpenter",
+        "navigator"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 8,
+      "hull": 100,
+      "fatigue": 64,
+      "orders": 3,
+      "projectiles": 32,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 2,
+      "remainingKits": 1
+    },
+    {
+      "plan": "raider",
+      "officers": [
+        "carpenter",
+        "navigator"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 40,
+      "fatigue": 48,
+      "orders": 2,
+      "projectiles": 0,
+      "repairs": 1,
+      "rested": 0,
+      "remainingAmmo": 10,
+      "remainingKits": 0
+    },
+    {
+      "plan": "raider",
+      "officers": [
+        "carpenter",
+        "navigator"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 1,
+      "hull": 100,
+      "fatigue": 72,
+      "orders": 2,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 1,
+      "remainingAmmo": 10,
+      "remainingKits": 1
+    },
+    {
+      "plan": "expedition",
+      "officers": [
+        "helm",
+        "gunner"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 4,
+      "hull": 100,
+      "fatigue": 38,
+      "orders": 0,
+      "projectiles": 7,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 2
+    },
+    {
+      "plan": "expedition",
+      "officers": [
+        "helm",
+        "gunner"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 40,
+      "fatigue": 54,
+      "orders": 3,
+      "projectiles": 0,
+      "repairs": 2,
+      "rested": 0,
+      "remainingAmmo": 4,
+      "remainingKits": 0
+    },
+    {
+      "plan": "expedition",
+      "officers": [
+        "helm",
+        "gunner"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 3,
+      "hull": 100,
+      "fatigue": 6,
+      "orders": 3,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 3,
+      "remainingAmmo": 4,
+      "remainingKits": 2
+    },
+    {
+      "plan": "expedition",
+      "officers": [
+        "helm",
+        "carpenter"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 4,
+      "hull": 100,
+      "fatigue": 32,
+      "orders": 3,
+      "projectiles": 16,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 2
+    },
+    {
+      "plan": "expedition",
+      "officers": [
+        "helm",
+        "carpenter"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 40,
+      "fatigue": 66,
+      "orders": 1,
+      "projectiles": 0,
+      "repairs": 2,
+      "rested": 0,
+      "remainingAmmo": 4,
+      "remainingKits": 0
+    },
+    {
+      "plan": "expedition",
+      "officers": [
+        "helm",
+        "carpenter"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 3,
+      "hull": 100,
+      "fatigue": 6,
+      "orders": 3,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 3,
+      "remainingAmmo": 4,
+      "remainingKits": 2
+    },
+    {
+      "plan": "expedition",
+      "officers": [
+        "helm",
+        "navigator"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 4,
+      "hull": 100,
+      "fatigue": 32,
+      "orders": 3,
+      "projectiles": 16,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 2
+    },
+    {
+      "plan": "expedition",
+      "officers": [
+        "helm",
+        "navigator"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 40,
+      "fatigue": 54,
+      "orders": 3,
+      "projectiles": 0,
+      "repairs": 2,
+      "rested": 0,
+      "remainingAmmo": 4,
+      "remainingKits": 0
+    },
+    {
+      "plan": "expedition",
+      "officers": [
+        "helm",
+        "navigator"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 3,
+      "hull": 100,
+      "fatigue": 12,
+      "orders": 2,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 3,
+      "remainingAmmo": 4,
+      "remainingKits": 2
+    },
+    {
+      "plan": "expedition",
+      "officers": [
+        "gunner",
+        "carpenter"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 4,
+      "hull": 100,
+      "fatigue": 38,
+      "orders": 0,
+      "projectiles": 7,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 2
+    },
+    {
+      "plan": "expedition",
+      "officers": [
+        "gunner",
+        "carpenter"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 40,
+      "fatigue": 66,
+      "orders": 1,
+      "projectiles": 0,
+      "repairs": 2,
+      "rested": 0,
+      "remainingAmmo": 4,
+      "remainingKits": 0
+    },
+    {
+      "plan": "expedition",
+      "officers": [
+        "gunner",
+        "carpenter"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 3,
+      "hull": 100,
+      "fatigue": 6,
+      "orders": 3,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 3,
+      "remainingAmmo": 4,
+      "remainingKits": 2
+    },
+    {
+      "plan": "expedition",
+      "officers": [
+        "gunner",
+        "navigator"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 4,
+      "hull": 100,
+      "fatigue": 38,
+      "orders": 0,
+      "projectiles": 7,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 2
+    },
+    {
+      "plan": "expedition",
+      "officers": [
+        "gunner",
+        "navigator"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 40,
+      "fatigue": 54,
+      "orders": 3,
+      "projectiles": 0,
+      "repairs": 2,
+      "rested": 0,
+      "remainingAmmo": 4,
+      "remainingKits": 0
+    },
+    {
+      "plan": "expedition",
+      "officers": [
+        "gunner",
+        "navigator"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 3,
+      "hull": 100,
+      "fatigue": 12,
+      "orders": 2,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 3,
+      "remainingAmmo": 4,
+      "remainingKits": 2
+    },
+    {
+      "plan": "expedition",
+      "officers": [
+        "carpenter",
+        "navigator"
+      ],
+      "scenario": "battery",
+      "attempted": 8,
+      "successful": 4,
+      "hull": 100,
+      "fatigue": 32,
+      "orders": 3,
+      "projectiles": 16,
+      "repairs": 0,
+      "rested": 0,
+      "remainingAmmo": 0,
+      "remainingKits": 2
+    },
+    {
+      "plan": "expedition",
+      "officers": [
+        "carpenter",
+        "navigator"
+      ],
+      "scenario": "damage",
+      "attempted": 3,
+      "successful": 2,
+      "hull": 40,
+      "fatigue": 66,
+      "orders": 1,
+      "projectiles": 0,
+      "repairs": 2,
+      "rested": 0,
+      "remainingAmmo": 4,
+      "remainingKits": 0
+    },
+    {
+      "plan": "expedition",
+      "officers": [
+        "carpenter",
+        "navigator"
+      ],
+      "scenario": "watch",
+      "attempted": 3,
+      "successful": 3,
+      "hull": 100,
+      "fatigue": 12,
+      "orders": 2,
+      "projectiles": 48,
+      "repairs": 0,
+      "rested": 3,
+      "remainingAmmo": 4,
+      "remainingKits": 2
+    }
+  ]
+}
