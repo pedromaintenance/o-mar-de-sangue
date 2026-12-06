@@ -1145,7 +1145,7 @@ const SEA_PORT_UI = {
       (r.laboratory&&r.contractDiagnostics?
         this.button('export-ct001','EXPORTAR TESTE CT-001 (JSON)',
           'Distância, tempo, resultado e recompensa simulada · sem alterar o save','↓',''):'')+
-        (r.economyLab?this.button('export-economy-lab','EXPORTAR TESTE ECONÔMICO (JSON)','Créditos experimentais · campanha recebe zero','↓',''):'')+
+        (r.economyLab?this.button('export-economy-lab',r.economyLab.format==='mar-de-sangue-damage-lab'?'EXPORTAR TESTE DE AVARIAS (JSON)':'EXPORTAR TESTE ECONÔMICO (JSON)','Créditos experimentais · campanha recebe zero','↓',''):'')+
         (r.economyTelemetry?this.button('export-economy','EXPORTAR ECONOMIA (JSON)',
           'Tempo ativo, saque e ouro creditado · sem alterar o save','↓',''):'')+
         this.button('yard:armas','MELHORAR O NAVIO','Abrir estaleiro','⚒','')+

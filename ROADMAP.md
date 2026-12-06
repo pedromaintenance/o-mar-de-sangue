@@ -631,3 +631,7 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-reso
 ### Ciclo 06-A — Ferro, Pólvora e Sangue (v131, proposta isolada)
 
 [Projeto técnico e critérios](docs/FERRO-POLVORA-SANGUE-V131.md). [Protótipo de regras](prototypes/ferro-polvora-sangue/index.html): casco, velas, leme, baterias, munições, reparos e captura alternativa sem conexão com runtime. 49 verificações de lógica executadas separadamente. v130 e homologação empírica CT-001 permanecem independentes; CT-002 bloqueado. Próximo passo: avarias opt-in com hitboxes e feedback em expedição RAM; integração, CI e playtest ainda pendentes.
+
+### Ciclo 06-B — Anatomia do Navio (v132 candidata)
+
+[Arquitetura e protocolo](docs/FERRO-POLVORA-SANGUE-V132.md). Impactos reais em setores orientados, avarias temporárias, efeitos físicos e indicadores, apenas no sandbox RAM opt-in. 45 verificações puras executadas; testes de método real incluídos no CI. Sem alterações no CT-001, catálogo, atributos persistentes ou economia. CI integrado e playtest pendentes; próximo: 06-C Arsenal Naval.
