@@ -211,7 +211,8 @@ const SEA_ISLANDS = {
         if(!near)return false;
         if(near.boarding){
             if(!near.allowed){s.announce('REDUZA A VELOCIDADE PARA ABORDAR');return false;}
-            return near.prize?s.boardPrize(near.enemy):SEA_BOARDING.board(s,near.enemy);
+            if(near.prize)return s.boardPrize(near.enemy);
+            return SEA_BOARDING.board(s,near.enemy);
         }
         if(!near.allowed){
             s.announce(near.threatened?
