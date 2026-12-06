@@ -1,0 +1,11 @@
+# A Maré da História — 08-D / v145
+Base v144: 88/88 lógica confirmada; Chromium em execução na primeira auditoria. Esta proposta conclui a frente conceitual, não integra a campanha. A candidata v137 e v141 permanecem congeladas.
+
+## Crônica material
+A resolução de cada ciclo compara estado regional com o último estado resolvido (no primeiro ciclo, o inicial). Eventos únicos por ciclo, tipo e região/rota. Escassez: primeira falta; crise: segunda falta consecutiva; recuperação: primeiro ciclo sem falta após escassez; mudança de autoridade: dominante anterior difere do novo; bloqueio/fim do bloqueio: transição de estado da rota no despacho; retenção/captura: carga efetivamente devolvida. Não atribuir causa exclusiva ao capitão. Não implica guerra oficial ou mudança na lore. Registros não dão bônus automáticos. Resumo guarda falta acumulada por região.
+
+## Respostas pessoais
+Em planejamento, na região onde houve falta no ciclo anterior, uma ação pessoal pode financiar mutirão (4 ouro pagos à comunidade, +2 suprimentos de produção no próximo despacho) ou negociar acesso (2 ouro pagos, +5 relação com autoridade atual, limitada a 100, sem gerar suprimentos). Mutirão é hipótese de produção adicional explícita, não transferência ou criação contábil oculta; não garante abastecimento. Negociação exige autoridade e relação abaixo de 100; não substitui juramento nem garante permissão. Não há resposta fora do local, sem fundos, em trânsito ou após fim; ação pessoal compete com viagem/refúgio/proteção. Ouro inicial = tesouro + tributos + mutirões + negociação. Produção inclui mutirão. Sem recompensas ou persistência. Episódios e respostas são fixtures de quatro ciclos.
+
+## Comparação
+Seis trajetórias: passividade, apoio à Corte nas Ruínas, proteção/captura do primeiro comboio elegível, deslocamento e mutirão nas Ruínas, deslocamento e negociação no Altar. Não comparar como experimentos causalmente isolados (ações e perfis diferem); não são playtests. 228 verificações diretas, seis trajetórias reproduzíveis, arquivo matrix JSON. Chromium ampliado, ainda não confirmado. Após CI, congelar estudo e recolher feedback; homologação humana v137 e aprovação de design são condições para integração. Nenhum save, cache, runtime, contrato, lore ou economia canônica alterado. Não começar nova expansão automaticamente.
