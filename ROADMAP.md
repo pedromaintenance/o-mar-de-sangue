@@ -670,3 +670,7 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-reso
 ### Ciclo 08-A — A Guerra das Três Bandeiras / Territórios e Rotas (v142, estudo isolado)
 
 [Design e critérios](docs/GUERRA-TRES-BANDEIRAS-V142.md) · [Protótipo](prototypes/guerra-tres-bandeiras/index.html). Cinco regiões, seis rotas hipotéticas, poder regional independente, abastecimento, bloqueios, escolta e escassez. 366 verificações puras, cinco políticas simuladas. v141 congelada em PR #111 (121/121 CI); v137 e homologação humana intactas. Próximo 08-B relações/acesso; sem integração.
+
+### Ciclo 08-B — Bandeiras e Fronteiras (v143, estudo isolado)
+
+[Design e critérios](docs/GUERRA-TRES-BANDEIRAS-V143.md). Cinco perfis pessoais de teste, acesso, tributo, refúgio e travessia abstrata condicionada ao poder territorial. 173 verificações puras, 50 cotações, fixture Chromium acrescentado. Sem integração ou alterações canônicas. Próximo 08-C: comboios e disputas comerciais.
