@@ -13,5 +13,12 @@ let exposed=null;
 for(let i=0;i<4;i++){await btn('advance').click();assert.equal(await page.evaluate(()=>s.phase),'transit');exposed=await page.evaluate(()=>s.convoys.find(c=>m.actionQuote(s,c.convoyId,'capture').ok)?.convoyId);if(exposed)break;await btn('advance').click();}
 assert(exposed);await btn('capture:'+exposed).click();assert(await btn('capture:'+exposed).isDisabled());
 await btn('advance').click();assert(await page.evaluate(()=>s.convoyStats.captured>0));assert(await page.evaluate(()=>s.phase!=='transit'));
-assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.equal(await page.evaluate(()=>localStorage.length),0);assert.deepEqual(errors,[]);fs.mkdirSync('port-artifacts',{recursive:true});await page.screenshot({path:'port-artifacts/convoys-v144-'+viewport.width+'.png',fullPage:true});await ctx.close();
-}}finally{await browser.close()}console.log('PASS borders and convoys: profile, refusal, escort, toll, refuge, mobile and no storage');})().catch(e=>{console.error(e);process.exitCode=1});
+assert(await page.locator('#chronicle').innerText().then(t=>t.includes('Carga confiscada')));
+await btn('reset').click();await btn('profile:trusted').click();await btn('travel:pr').click();
+for(let i=0;i<3;i++){await btn('advance').click();await btn('advance').click();}
+assert(await btn('respond:relief').isEnabled());await btn('respond:relief').click();assert(await btn('respond:relief').isDisabled());
+assert.equal(await page.evaluate(()=>s.chronicle.aidPaid),4);
+await btn('advance').click();assert.equal(await page.evaluate(()=>s.chronicle.extraProduction),2);await btn('advance').click();
+assert(await page.locator('#chronicle').innerText().then(t=>t.includes('Mutirão comunitário')));assert.equal(await page.evaluate(()=>s.ended),true);
+assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.equal(await page.evaluate(()=>localStorage.length),0);assert.deepEqual(errors,[]);fs.mkdirSync('port-artifacts',{recursive:true});await page.screenshot({path:'port-artifacts/history-v145-'+viewport.width+'.png',fullPage:true});await ctx.close();
+}}finally{await browser.close()}console.log('PASS borders, convoys and history: profile, refusal, escort, toll, refuge, mobile and no storage');})().catch(e=>{console.error(e);process.exitCode=1});

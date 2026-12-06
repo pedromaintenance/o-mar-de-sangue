@@ -1,0 +1,347 @@
+{
+  "kind": "deterministic-trajectories-not-playtests",
+  "rows": [
+    {
+      "policy": "none",
+      "unmet": 5,
+      "events": {
+        "shortage": 2,
+        "crisis": 1,
+        "recovery": 1,
+        "authority": 1,
+        "blockade": 0,
+        "reopened": 0,
+        "capture": 0,
+        "detention": 1,
+        "relief": 0,
+        "negotiation": 0
+      },
+      "regions": {
+        "porto": {
+          "authority": "sobreviventes",
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 0
+        },
+        "demeter": {
+          "authority": "sobreviventes",
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 0
+        },
+        "ruin": {
+          "authority": null,
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 1
+        },
+        "reef": {
+          "authority": null,
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 0
+        },
+        "altar": {
+          "authority": "culto",
+          "streak": 2,
+          "shortage": 2,
+          "unmet": 4
+        }
+      },
+      "aid": 0,
+      "diplomacy": 0,
+      "extra": 0,
+      "gold": 24,
+      "alignment": {
+        "sobreviventes": 30,
+        "corte": 30,
+        "culto": 30
+      }
+    },
+    {
+      "policy": "support-corte",
+      "unmet": 7,
+      "events": {
+        "shortage": 2,
+        "crisis": 1,
+        "recovery": 0,
+        "authority": 0,
+        "blockade": 2,
+        "reopened": 0,
+        "capture": 0,
+        "detention": 0,
+        "relief": 0,
+        "negotiation": 0
+      },
+      "regions": {
+        "porto": {
+          "authority": "sobreviventes",
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 0
+        },
+        "demeter": {
+          "authority": "sobreviventes",
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 0
+        },
+        "ruin": {
+          "authority": "corte",
+          "streak": 1,
+          "shortage": 2,
+          "unmet": 2
+        },
+        "reef": {
+          "authority": null,
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 0
+        },
+        "altar": {
+          "authority": "culto",
+          "streak": 2,
+          "shortage": 3,
+          "unmet": 5
+        }
+      },
+      "aid": 0,
+      "diplomacy": 0,
+      "extra": 0,
+      "gold": 24,
+      "alignment": {
+        "sobreviventes": 30,
+        "corte": 30,
+        "culto": 30
+      }
+    },
+    {
+      "policy": "protect",
+      "unmet": 4,
+      "events": {
+        "shortage": 1,
+        "crisis": 1,
+        "recovery": 0,
+        "authority": 0,
+        "blockade": 0,
+        "reopened": 0,
+        "capture": 0,
+        "detention": 0,
+        "relief": 0,
+        "negotiation": 0
+      },
+      "regions": {
+        "porto": {
+          "authority": "sobreviventes",
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 0
+        },
+        "demeter": {
+          "authority": "sobreviventes",
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 0
+        },
+        "ruin": {
+          "authority": "corte",
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 0
+        },
+        "reef": {
+          "authority": null,
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 0
+        },
+        "altar": {
+          "authority": "culto",
+          "streak": 2,
+          "shortage": 2,
+          "unmet": 4
+        }
+      },
+      "aid": 0,
+      "diplomacy": 0,
+      "extra": 0,
+      "gold": 24,
+      "alignment": {
+        "sobreviventes": 30,
+        "corte": 30,
+        "culto": 30
+      }
+    },
+    {
+      "policy": "capture",
+      "unmet": 5,
+      "events": {
+        "shortage": 2,
+        "crisis": 1,
+        "recovery": 1,
+        "authority": 1,
+        "blockade": 0,
+        "reopened": 0,
+        "capture": 1,
+        "detention": 0,
+        "relief": 0,
+        "negotiation": 0
+      },
+      "regions": {
+        "porto": {
+          "authority": "sobreviventes",
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 0
+        },
+        "demeter": {
+          "authority": "sobreviventes",
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 0
+        },
+        "ruin": {
+          "authority": null,
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 1
+        },
+        "reef": {
+          "authority": null,
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 0
+        },
+        "altar": {
+          "authority": "culto",
+          "streak": 2,
+          "shortage": 2,
+          "unmet": 4
+        }
+      },
+      "aid": 0,
+      "diplomacy": 0,
+      "extra": 0,
+      "gold": 24,
+      "alignment": {
+        "sobreviventes": 30,
+        "corte": 20,
+        "culto": 30
+      }
+    },
+    {
+      "policy": "relief",
+      "unmet": 5,
+      "events": {
+        "shortage": 2,
+        "crisis": 1,
+        "recovery": 1,
+        "authority": 1,
+        "blockade": 0,
+        "reopened": 0,
+        "capture": 0,
+        "detention": 1,
+        "relief": 1,
+        "negotiation": 0
+      },
+      "regions": {
+        "porto": {
+          "authority": "sobreviventes",
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 0
+        },
+        "demeter": {
+          "authority": "sobreviventes",
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 0
+        },
+        "ruin": {
+          "authority": null,
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 1
+        },
+        "reef": {
+          "authority": null,
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 0
+        },
+        "altar": {
+          "authority": "culto",
+          "streak": 2,
+          "shortage": 2,
+          "unmet": 4
+        }
+      },
+      "aid": 4,
+      "diplomacy": 0,
+      "extra": 2,
+      "gold": 18,
+      "alignment": {
+        "sobreviventes": 50,
+        "corte": 50,
+        "culto": 50
+      }
+    },
+    {
+      "policy": "negotiation",
+      "unmet": 5,
+      "events": {
+        "shortage": 2,
+        "crisis": 1,
+        "recovery": 1,
+        "authority": 1,
+        "blockade": 0,
+        "reopened": 0,
+        "capture": 0,
+        "detention": 1,
+        "relief": 0,
+        "negotiation": 1
+      },
+      "regions": {
+        "porto": {
+          "authority": "sobreviventes",
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 0
+        },
+        "demeter": {
+          "authority": "sobreviventes",
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 0
+        },
+        "ruin": {
+          "authority": null,
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 1
+        },
+        "reef": {
+          "authority": null,
+          "streak": 0,
+          "shortage": 0,
+          "unmet": 0
+        },
+        "altar": {
+          "authority": "culto",
+          "streak": 2,
+          "shortage": 2,
+          "unmet": 4
+        }
+      },
+      "aid": 0,
+      "diplomacy": 2,
+      "extra": 0,
+      "gold": 18,
+      "alignment": {
+        "sobreviventes": 50,
+        "corte": 50,
+        "culto": 55
+      }
+    }
+  ]
+}

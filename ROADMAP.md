@@ -678,3 +678,7 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-reso
 ### Ciclo 08-C — A Guerra das Rotas (v144, estudo isolado)
 
 [Design e auditoria](docs/GUERRA-TRES-BANDEIRAS-V144.md). v143 CI 121/121. Comboios em duas fases, alocação rotativa, proteção, detenção e captura com conservação e custo político. 228 verificações, quatro políticas simuladas. Isolamento de tesouros no fixture naval, sem mudança de runtime; falha v142 não reproduzida na v143. Próximo 08-D consequências regionais. Sem integração.
+
+### Ciclo 08-D — A Maré da História (v145, estudo isolado)
+
+[Crônica e regras](docs/GUERRA-TRES-BANDEIRAS-V145.md). Episódios derivados da escassez, autoridade, bloqueios, retenção e captura; respostas locais com custo de ouro e ação. 228 verificações, seis trajetórias determinísticas. Após CI, congelar proposta 08; integração condicionada a homologação e aprovação. Sem runtime ou save alterado.
