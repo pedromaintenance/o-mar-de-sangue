@@ -23,10 +23,20 @@ const {chromium}=require('playwright-core');
    assert.equal(await page.evaluate(()=>s.crew.settlement.captain),28);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    assert.equal(await page.evaluate(()=>localStorage.length),0);assert.deepEqual(errors,[]);
-   fs.mkdirSync('port-artifacts',{recursive:true});await page.screenshot({path:'port-artifacts/crew-v140-'+viewport.width+'.png',fullPage:true});
+   fs.mkdirSync('port-artifacts',{recursive:true});await page.screenshot({path:'port-artifacts/crew-v141-'+viewport.width+'.png',fullPage:true});
+   await btn('next').click();assert.equal(await page.evaluate(()=>s.society.voyage),2);
+   assert.equal(await page.evaluate(()=>s.society.treasury),28);
+   await btn('select:helm').click();await btn('select:gunner').click();await btn('launch').click();
+   await btn('encounter:salvage').click();await btn('finish').click();await btn('settle:none').click();
+   assert.equal(await page.evaluate(()=>s.society.debt),30);
+   await btn('next').click();await btn('repay:all').click();
+   assert.equal(await page.evaluate(()=>s.society.debt),0);
+   assert.equal(await page.evaluate(()=>s.society.treasury),98);
+   assert.equal(await page.evaluate(()=>s.crew.confidence),55);
+   assert.equal(await page.evaluate(()=>localStorage.length),0);assert.deepEqual(errors,[]);
    await btn('reset').click();assert.equal(await page.evaluate(()=>s.plan),'balanced');
    await ctx.close();
   }
  }finally{await browser.close()}
- console.log('PASS crew prototype: desktop and mobile, fit lock, impact, repair, settlement, reset and no storage');
+ console.log('PASS crew prototype: desktop and mobile, fit lock, impact, repair, settlement, continuity, restitution, reset and no storage');
 })().catch(e=>{console.error(e);process.exitCode=1});

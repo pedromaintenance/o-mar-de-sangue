@@ -678,3 +678,7 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-reso
 ### Ciclo 07-C — Especialização Naval (v140, estudo isolado)
 
 [Design, matriz e critérios](docs/HOMENS-DO-CONVES-V140.md). Cinco preparações exclusivas, orçamento de sete espaços, custos de oportunidade, 90 cenários determinísticos, 195 verificações puras e novo fixture Chromium. v139 CI 120/120. Sem runtime, save, cache ou balanceamento canônico alterado. Próximo: 07-D estabilização e revisão, integração ainda bloqueada.
+
+### Ciclo 07-D — A Sociedade de Bordo (v141, estabilização isolada)
+
+[Regras e auditoria](docs/HOMENS-DO-CONVES-V141.md). v140 CI 121/121. Continuidade de até três viagens em RAM, confiança e dívida com consequências posteriores, restituição e contabilidade conservativa. 66 novas verificações, 40 sequências determinísticas. Sem persistência ou runtime alterado. Após CI, congelar estudo e homologar; integração depende dos portões anteriores.
