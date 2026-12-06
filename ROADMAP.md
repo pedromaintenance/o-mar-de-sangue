@@ -639,3 +639,7 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-reso
 ### Ciclo 06-C — Arsenal Naval (v133 candidata)
 
 [Regras e protocolo](docs/FERRO-POLVORA-SANGUE-V133.md). Munições especiais por salva, seleção T/Y/toque, dano localizado especializado e exportação própria no sandbox RAM opt-in. 46 verificações puras executadas, testes de integração acrescentados. CT-001 e campanha inalterados. CI e playtests pendentes; próximo 06-D — Controle de avarias.
+
+### Ciclo 06-D — Controle de Avarias (v134 candidata)
+
+[Regras e protocolo](docs/FERRO-POLVORA-SANGUE-V134.md). Reparo canalizado, dois kits, interrupção por dano, bloqueio de armas e arrancada, seleção G/H, direcional Xbox e toque. 45 verificações puras executadas; regressões de integração adicionadas. Sandbox RAM opt-in, CT-001 e campanha preservados. Próximo: 06-E Direito de Presa.
