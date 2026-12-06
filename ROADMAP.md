@@ -674,3 +674,7 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-reso
 ### Ciclo 08-B — Bandeiras e Fronteiras (v143, estudo isolado)
 
 [Design e critérios](docs/GUERRA-TRES-BANDEIRAS-V143.md). Cinco perfis pessoais de teste, acesso, tributo, refúgio e travessia abstrata condicionada ao poder territorial. 173 verificações puras, 50 cotações, fixture Chromium acrescentado. Sem integração ou alterações canônicas. Próximo 08-C: comboios e disputas comerciais.
+
+### Ciclo 08-C — A Guerra das Rotas (v144, estudo isolado)
+
+[Design e auditoria](docs/GUERRA-TRES-BANDEIRAS-V144.md). v143 CI 121/121. Comboios em duas fases, alocação rotativa, proteção, detenção e captura com conservação e custo político. 228 verificações, quatro políticas simuladas. Isolamento de tesouros no fixture naval, sem mudança de runtime; falha v142 não reproduzida na v143. Próximo 08-D consequências regionais. Sem integração.

@@ -1,0 +1,19 @@
+'use strict';
+const m=require('./convoys.js');
+const verify=function verify(m){
+ let n=0;const eq=(a,b,msg)=>{if(!Object.is(a,b))throw Error(msg+": "+a+" != "+b);n++;};
+ function ledger(s){eq(Object.values(s.nodes).reduce((a,v)=>a+v.stock,0)+s.convoys.reduce((a,v)=>a+v.amount,0)+s.totals.spent+s.totals.consumed,s.totals.initial+s.totals.produced,"stock plus transit");eq(s.convoyStats.loaded,s.convoyStats.delivered+s.convoyStats.returned+s.convoys.reduce((a,v)=>a+v.amount,0),"cargo");eq(s.captain.gold+Object.values(s.captain.tolls).reduce((a,b)=>a+b,0),24,"gold");}
+ const fixture=()=>{let s=m.create();s.totals.initial-=s.nodes.ruin.stock;s.nodes.ruin.stock=0;return s;};
+ let s=fixture();eq(m.resolve(s),null,"no resolve early");eq(m.dispatch(s).length>0,true,"dispatch");eq(s.phase,"transit","phase");eq(m.dispatch(s),null,"no replay");eq(m.chooseProfile(s,"trusted"),false,"locked");eq(m.support(s,"ruin","corte"),false,"no midround");eq(m.travel(s,"pr"),null,"no transit travel");eq(m.refuge(s),null,"no refuge");ledger(s);
+ let c=s.convoys.find(x=>x.id==="pr");eq(c.amount,2,"capacity");eq(m.actionQuote(s,c.convoyId,"protect").ok,true,"can protect");eq(m.intervene(s,c.convoyId,"protect").cost,2,"cost");eq(m.intervene(s,c.convoyId,"capture"),null,"once");ledger(s);
+ let h=m.resolve(s);eq(h.shipments.find(x=>x.id==="pr").amount,2,"protected delivers");eq(s.phase,"planning","planning");eq(s.round,1,"round");eq(m.resolve(s),null,"no double resolution");ledger(s);
+ let t=fixture();m.dispatch(t);c=t.convoys.find(x=>x.id==="pr");eq(m.intervene(t,c.convoyId,"capture").amount,2,"capture");eq(t.captain.alignment.corte,20,"political cost");ledger(t);h=m.resolve(t);eq(h.shipments.find(x=>x.id==="pr").captured,2,"captured");eq(h.shipments.find(x=>x.id==="pr").amount,0,"not delivered");eq(t.convoyStats.captured,2,"stat");ledger(t);
+ let u=fixture();m.dispatch(u);h=m.resolve(u);eq(h.shipments.find(x=>x.id==="pr").detained,1,"detained");eq(h.shipments.find(x=>x.id==="pr").amount,1,"partial delivery");ledger(u);
+ let z=fixture();eq(m.escort(z,"pr"),true,"preescort");m.dispatch(z);c=z.convoys.find(x=>x.id==="pr");eq(c.protected,true,"escort protects");eq(m.intervene(z,c.convoyId,"capture"),null,"not exposed");h=m.resolve(z);eq(h.shipments.find(x=>x.id==="pr").detained,0,"no detention");ledger(z);
+ let v=fixture();m.travel(v,"pd");m.dispatch(v);c=v.convoys.find(x=>x.id==="pr");eq(m.actionQuote(v,c.convoyId,"capture").ok,false,"personal spent");eq(m.intervene(v,"missing","capture"),null,"unknown");m.resolve(v);ledger(v);
+ for(const profile of m.profileIds){let a=m.create();m.chooseProfile(a,profile);for(let i=0;i<m.maxRounds;i++){m.dispatch(a);ledger(a);const entry=m.resolve(a);ledger(a);eq(entry.shipments.every(x=>x.loaded===x.amount+x.returned&&x.loaded<=x.capacity),true,"route balance");eq(entry.regions.every(x=>x.consumed+x.shortage===m.nodes.find(y=>y.id===x.id).demand),true,"demand");}eq(a.ended,true,"terminal");eq(m.advance(a),null,"terminal advance");eq(m.dispatch(a),null,"terminal dispatch");}return n;
+};
+const matrix=function matrix(m){const rows=[];for(const policy of ["none","escort","protect","capture"]){let s=m.create();for(let i=0;i<m.maxRounds;i++){if(policy==="escort")m.escort(s,"pr");m.dispatch(s);if(policy==="protect"||policy==="capture"){const c=s.convoys.find(c=>m.actionQuote(s,c.convoyId,policy).ok);if(c)m.intervene(s,c.convoyId,policy);}m.resolve(s);}rows.push({policy,loaded:s.convoyStats.loaded,delivered:s.convoyStats.delivered,returned:s.convoyStats.returned,captured:s.convoyStats.captured,detained:s.convoyStats.detained,spent:s.totals.spent,unmet:s.totals.unmet,alignment:s.captain.alignment.corte});}return rows;};
+console.log(verify(m)+' convoy checks passed');
+require('node:assert/strict').deepEqual(matrix(m),require('../../docs/guerra-tres-bandeiras-v144-matrix.json').rows);
+console.log('4 deterministic convoy policies reproduced');
