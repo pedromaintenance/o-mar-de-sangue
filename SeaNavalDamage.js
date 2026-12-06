@@ -31,11 +31,11 @@ const SEA_NAVAL_DAMAGE=(function navalModule(){
    if(forward<=-.62)return "rudder";
    return right<0?"port":"starboard";
  }
- function apply(state,shot,cx,cy,r,heading,damage,maxHP){
-   if(!state||!Number.isFinite(damage)||damage<=0||!Number.isFinite(maxHP)||maxHP<=0)return null;
+ function apply(state,shot,cx,cy,r,heading,damage,maxHP,factor=8/18){
+   if(!state||!Number.isFinite(damage)||damage<=0||!Number.isFinite(maxHP)||maxHP<=0||!Number.isFinite(factor)||factor<=0)return null;
    const part=component(shot,cx,cy,r,heading);
    if(!part)return null;
-   const before=state[part],after=clamp(before-damage/maxHP*100*(8/18),0,100);
+   const before=state[part],after=clamp(before-damage/maxHP*100*factor,0,100);
    if(after===before)return null;
    state[part]=after;
    return {part,before,after};

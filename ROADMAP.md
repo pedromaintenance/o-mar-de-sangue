@@ -635,3 +635,7 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-reso
 ### Ciclo 06-B — Anatomia do Navio (v132 candidata)
 
 [Arquitetura e protocolo](docs/FERRO-POLVORA-SANGUE-V132.md). Impactos reais em setores orientados, avarias temporárias, efeitos físicos e indicadores, apenas no sandbox RAM opt-in. 45 verificações puras executadas; testes de método real incluídos no CI. Sem alterações no CT-001, catálogo, atributos persistentes ou economia. CI integrado e playtest pendentes; próximo: 06-C Arsenal Naval.
+
+### Ciclo 06-C — Arsenal Naval (v133 candidata)
+
+[Regras e protocolo](docs/FERRO-POLVORA-SANGUE-V133.md). Munições especiais por salva, seleção T/Y/toque, dano localizado especializado e exportação própria no sandbox RAM opt-in. 46 verificações puras executadas, testes de integração acrescentados. CT-001 e campanha inalterados. CI e playtests pendentes; próximo 06-D — Controle de avarias.

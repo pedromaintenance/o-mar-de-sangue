@@ -1,0 +1,51 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const m=require('../SeaArsenal.js'),d=require('../SeaNavalDamage.js');
+const verify=function verify(m){
+ let n=0;const eq=(a,b,msg)=>{if(!Object.is(a,b))throw Error(msg+": "+a+" != "+b);n++;};
+ const s=m.create(),q={get:k=>k==="arsenalLab"?"1":null};
+ eq(m.enabled(q,{}),true,"explicit opt in");eq(m.enabled(q,null),false,"no damage lab");eq(m.enabled({get:()=>null},{}),false,"legacy damage lab");
+ eq(s.selected,"ball","default");eq(m.consume(s,2),"ball","unlimited");eq(s.stats.ball.salvos,1,"salvo");eq(s.stats.ball.projectiles,2,"projectile count");
+ eq(m.cycle(s,{port:1,starboard:0}),false,"charge lock");eq(s.selected,"ball","unchanged");
+ eq(m.cycle(s,{port:0,starboard:0}),true,"cycle");eq(s.selected,"chain","chain");
+ eq(m.consume(s,0),null,"zero count rejected");eq(s.stock.chain,6,"no debit");
+ for(let i=0;i<6;i++)eq(m.consume(s,3),"chain","special salvo "+i);
+ eq(s.stock.chain,0,"stock floor");eq(m.consume(s,3),null,"empty cannot fire");eq(s.stats.chain.projectiles,18,"stock per salvo");
+ eq(m.cycle(s,{}),true,"escape empty");eq(s.selected,"scatter","scatter");
+ eq(m.consume(s,1),"scatter","scatter shot");eq(s.stock.scatter,5,"independent stock");
+ eq(m.cycle(s,{}),true,"ball cycle");eq(s.selected,"ball","ball");eq(m.cycle(s,{}),true,"skip empty chain");eq(s.selected,"scatter","skip");
+ eq(m.hull("ball",18),18,"canonical hull");eq(m.hull("chain",18),6,"chain hull");eq(m.hull("scatter",18),5,"scatter hull");
+ eq(m.factor("chain","sails"),32/18,"chain sails");eq(m.factor("chain","rudder"),32/18,"chain rudder");eq(m.factor("chain","port"),0,"chain wrong sector");
+ eq(m.factor("scatter","starboard"),26/18,"scatter battery");eq(m.factor("scatter","sails"),0,"scatter wrong sector");
+ eq(m.factor("ball","port"),8/18,"ball component");eq(m.hull("bad",18),0,"invalid ammo");
+ m.hit(s,"chain",6,32);eq(s.stats.chain.enemyHits,1,"hit");eq(s.stats.chain.hullDamage,6,"hull metric");eq(s.stats.chain.componentDamage,32,"part metric");
+ const report=m.report(s);report.stock.scatter=999;report.stats.chain.salvos=999;eq(s.stock.scatter,5,"report isolated");eq(s.stats.chain.salvos,6,"stats isolated");
+ eq(m.create().stock.chain,6,"fresh voyage");
+ return n;
+};
+console.log(verify(m)+' arsenal model checks passed');
+const src=fs.readFileSync('Game.js','utf8');
+function method(name,next){const p=src.indexOf('    '+name+'('),q=src.indexOf('    '+next+'(',p);assert(p>=0&&q>p);return src.slice(p,q);}
+const c={SEA_ARSENAL:m,SEA_NAVAL_DAMAGE:d,SEA_GUNNERY:{chargeMs:()=>2000,counterbatteryReady:()=>false,recoil:()=>0},SEA_FACTION_POLITICS:{provoke(){}},SEA_BOARDING:{onDamage(){}},SEA_COMBAT:{hitEnemy(){}},SEA_MATH:{clamp:(v,a,b)=>Math.max(a,Math.min(b,v))},SEA_AUDIO:{play(){}}};
+vm.createContext(c);vm.runInContext('this.methods={'+method('fire','v15Burst')+','+method('updateShots','collectTreasures')+'};',c);
+const s=m.create();s.selected='chain';
+const shots=[];
+const ship={arsenal:s,navalDamage:d.create(),player:{x:0,y:0,rotation:0},playerVelocity:{x:0,y:0},shipStats:{balls:3,cannonDamage:18,shotSpeed:800,shotTTL:1,reload:100},time:{now:10000},lastPortShot:0,lastStarboardShot:0,makeShot(...args){shots.push(args)},splash(){},v15Burst(){},triggerCannonUiFx(){}};
+assert(c.methods.fire.call(ship,'both'));assert.equal(s.stock.chain,4);assert.equal(shots.length,6);assert(shots.every(x=>x[6]===1&&x[8]==='chain'));assert.equal(s.stats.chain.salvos,2);assert.equal(c.methods.fire.call(ship,'both'),false);assert.equal(s.stock.chain,4);
+ship.time.now+=200;ship.navalDamage.port=0;assert(c.methods.fire.call(ship,'both'));assert.equal(s.stock.chain,3);
+s.stock.chain=0;ship.time.now+=200;assert.equal(c.methods.fire.call(ship,'starboard'),false);assert.equal(s.stock.chain,0);assert(m.cycle(s,{}));assert.equal(s.selected,'scatter');
+function impact(ammo,x,y,eligible=true){
+ const e={type:'fragata',x:0,y:0,radius:10,heading:0,hp:100,maxhp:100,navalDamage:eligible?d.create():null};
+ const p={x,y,vx:-x*20,vy:-y*20,ttl:1,damage:18,ammo,friendly:true,object:{setPosition(){},destroy(){}}};
+ const w={arsenal:s,shots:[p],enemies:[e],islands:[],time:{now:10000},currentDifficulty:1,segmentNear(){return true},splash(){},sinkEnemy(){throw Error('unexpected sink')}};
+ c.methods.updateShots.call(w,.05);assert.equal(w.shots.length,0);return e;
+}
+let e=impact('chain',0,-30);assert.equal(e.hp,94);assert.equal(e.navalDamage.sails,68);
+e=impact('chain',30,0);assert.equal(e.hp,94);assert.equal(e.navalDamage.starboard,100);
+e=impact('scatter',-30,0);assert.equal(e.hp,95);assert.equal(e.navalDamage.port,74);
+e=impact('scatter',0,30);assert.equal(e.hp,95);assert.equal(e.navalDamage.rudder,100);
+e=impact('ball',0,30);assert.equal(e.hp,82);assert.equal(e.navalDamage.rudder,92);
+e=impact('chain',0,-30,false);assert.equal(e.hp,94);assert.equal(e.navalDamage,null);
+assert.equal(s.stats.chain.enemyHits,3);assert.equal(s.stats.chain.componentDamage,32);
+assert(fs.readFileSync('sw.js','utf8').includes('./SeaArsenal.js'));
+console.log('PASS live fire and collision methods: consumption, reload, disabled side, special impacts, excluded actors and telemetry');
