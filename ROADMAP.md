@@ -670,3 +670,7 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-reso
 ### Ciclo 07-A — Os Homens do Convés / Oficiais (v138, estudo isolado)
 
 [Design e critérios](docs/HOMENS-DO-CONVES-V138.md) · [Protótipo](prototypes/homens-do-conves/index.html). Dois oficiais entre quatro, três ordens compartilhadas, guinada/fogo seletivo/mutirão/reconhecimento. 75 verificações puras executadas. Sem mudanças no runtime ou v137 congelada. Próximo: estudo de interesses materiais e moral (07-B), sem integração antes de homologação e aprovação.
+
+### Ciclo 07-B — Os Interesses do Convés (v139, estudo isolado)
+
+[Regras e critérios](docs/HOMENS-DO-CONVES-V139.md). Carta de partilha, fadiga/confiança/segurança/solidariedade independentes, descanso limitado, encontro único e liquidação com dívida registrada. 164 verificações puras executadas, inventário Node inclui ambos os protótipos. Sem alterações em runtime, economia, cache ou save. Próximo: 07-C especialização naval; integração bloqueada até homologação e aprovação.

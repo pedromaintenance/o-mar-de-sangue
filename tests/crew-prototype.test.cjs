@@ -1,0 +1,3 @@
+'use strict';
+require('../prototypes/homens-do-conves/model.test.cjs');
+require('../prototypes/homens-do-conves/interests.test.cjs');
