@@ -6,6 +6,16 @@
 const SEA_CT001_LAB=Object.freeze({
   version:'0.8',
   seedDefault:20261110,
+  protocolSeeds:Object.freeze([20261110,1234,9876]),
+  protocolRoutes:Object.freeze(['free','loot','sell']),
+  plan(){return this.scenarios.flatMap(stage=>this.protocolSeeds.flatMap(seed=>this.protocolRoutes.map(route=>({id:`M${stage}-S${seed}-${route}`,stage,seed,route}))));},
+  slot(id,stage,seed){return this.plan().find(x=>x.id===id&&x.stage===stage&&x.seed===seed)||null;},
+  identity(){
+    const generatedAt=new Date().toISOString();
+    const runId=typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function'?crypto.randomUUID():
+      'ct001-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2);
+    return {generatedAt,runId};
+  },
   scenarios:Object.freeze([2,10,25]),
   presets:Object.freeze({
     2:Object.freeze({casco:1,blindagem:0,velas:1,leme:1,impulso:0,
@@ -29,8 +39,9 @@ const SEA_CT001_LAB=Object.freeze({
     const validSeed=/^(0|[1-9]\d{0,9})$/.test(rawSeed)&&
       Number(rawSeed)<=4294967295;
     const seed=validSeed?Number(rawSeed):this.seedDefault;
+    const slot=benchmark?this.slot(params?.get?.('ct001Trial'),stage,seed):null;
     return {stage,benchmark,seed,actualStage:Math.max(1,
-      Math.floor(Number(actualStage)||1))};
+      Math.floor(Number(actualStage)||1)),...(slot?{trialId:slot.id,intendedRoute:slot.route}:{})};
   },
   sceneProfile(real,config){
     if(!config?.benchmark)return real;

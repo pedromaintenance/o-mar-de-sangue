@@ -1,0 +1,16 @@
+# Prova de Mar — v137 / ensaio de integração
+
+## Evidência congelada
+- v136 Ferro, Pólvora e Sangue: dd594ad22f467c2a1ea48524f1540ab34ede3927. [Base Sólida](https://github.com/pedromaintenance/o-mar-de-sangue/actions/runs/47679788018): **86/86 lógica, 31/31 Chromium**, 117/117 arquivos, 35 execuções de workflows verdes na consulta. Logs confirmam os quatro fixtures reais SeaNavalDamage/Arsenal/Repair/Prize e Batismo. [Artefatos de screenshots](https://github.com/pedromaintenance/o-mar-de-sangue/actions/runs/47679788018#artifacts) produzidos; sem revisão manual de pixels ou dispositivos físicos neste ciclo.
+- v130 Operação Mar de Provas: b1cf526d9638a21a45cf270a5ed984e096095993. [Base Sólida](https://github.com/pedromaintenance/o-mar-de-sangue/actions/runs/47222007389) lógica e browser aprovados, 33 workflows verdes. CT-001 não homologado humanamente.
+- main v129 d366de5dcec365d0bba2bbca48f5d3ae08184ff4, intacta. PRs #108 e #109 permanecem independentes e em rascunho.
+
+## Ensaio combinado, não publicação
+Branch `qa/prova-de-mar-v137` combina as duas árvores com commit de dois pais; quatro arquivos compartilhados: Game.js, PortUI.js, ROADMAP.md, sw.js. Aplicados 8 hunks de #108 preservando a seleção de laboratório naval; cache único v137. Arquivos exclusivos #108 copiados sem alteração. Nenhuma nova mecânica ou ajuste de balanceamento. A versão de protocolo CT-001 permanece v130; telemetria de gameplay naval permanece build v136 porque ambos são os protocolos originais, não a versão do empacotamento. Registrar SHA exato na ficha humana. Esperados 87 testes lógicos e 32 browser antes de eventual integração; números previstos, não aprovação. Regressão combinada precisa ser executada. Não fazer merge automático.
+
+## Jogar agora com a versão já aprovada
+Baixar [ZIP imutável v136](https://github.com/pedromaintenance/o-mar-de-sangue/archive/dd594ad22f467c2a1ea48524f1540ab34ede3927.zip), extrair, abrir terminal na raiz com index.html e executar `python -m http.server 8765 --bind 127.0.0.1` (Windows também `py -m http.server 8765 --bind 127.0.0.1`). Abrir http://127.0.0.1:8765/economy-lab.html e escolher M2/M10/M25 no Batismo de Fogo. No porto TESTAR PRESAS · V136. Exportar JSON antes de sair e registrar CSV original conforme protocolo v136. Não abrir via file://. Perfil RAM, campanha não recebe créditos. Para mobile, servidor local na rede confiável com bind 0.0.0.0, permitir firewall local somente se necessário, abrir IP LAN do PC:8765 no telefone; offline PWA não é garantido em HTTP LAN. Não expor à Internet.
+CT-001: usar [ZIP imutável v130](https://github.com/pedromaintenance/o-mar-de-sangue/archive/b1cf526d9638a21a45cf270a5ed984e096095993.zip) em outra pasta e porta (8766), abrir ct001-playtests.html, preservar JSONs. O modo dedicado protege a partida, mas gestão de porto não é integralmente RAM; usar perfil/porta isolados e não alterar campanha.
+
+## Portão humano
+18 expedições do Batismo (M2/M10/M25 x PC/mobile/Xbox x controle/arsenal) e 27 CT-001. Zero amostras humanas recebidas nesta conversa; não afirmar cobertura. Guardar originais, registrar falhas, não fabricar dados nem ampliar infraestrutura. Os Homens do Convés e CT-002 permanecem bloqueados até evidência e aprovação respectivas. Decisão de merge depende de QA, comparação de branches e aprovação editorial.

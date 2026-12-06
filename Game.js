@@ -2832,6 +2832,11 @@ class Game extends Phaser.Scene {
         // The after-action chronicle is passed to Port in memory, not the save.
         if(laboratory){
             report.labElapsedSeconds=Math.max(0,Math.round(this.elapsed));
+            if(typeof SEA_CT001_LAB!=='undefined'&&typeof SEA_CT001_LAB.identity==='function'){
+                report.labIdentity=SEA_CT001_LAB.identity();
+                report.labTrialId=this.ct001LabConfig?.trialId||null;
+                report.labIntendedRoute=this.ct001LabConfig?.intendedRoute||null;
+            }
             report.labShip={maxHP:this.maxShipHP,remainingHP:Math.round(this.shipHP),
                 cannonDamage:Math.round(this.shipStats.cannonDamage),
                 balls:this.shipStats.balls};

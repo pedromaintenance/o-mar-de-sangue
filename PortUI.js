@@ -181,8 +181,13 @@ const SEA_PORT_UI = {
       }
       if(accepted){this.notify('Há um contrato aceito. Parta ou abandone-o no quadro de contratos.');return;}
     }
-    SeaProfile.selectMode(mode);
     const profile=SeaProfile.load();
+    const dedicatedLab=typeof location!=='undefined'&&new URLSearchParams(location.search).get('contractLab')==='ct001'&&
+      !(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active);
+    if(dedicatedLab&&SEA_CT001_LAB.config(location.search,profile.mission).trialId&&(mode!=='sandbox'||contract)){
+      this.notify('Cenário planejado: use TESTAR CT-001. Para jogar a campanha, saia do laboratório.');return;
+    }
+    if(!(dedicatedLab&&mode==='sandbox'&&!contract))SeaProfile.selectMode(mode);
     scene.scene.start('Game',mode==='mission'?
       {mode:'mission',stage:profile.mission}:
       {mode:'sandbox',...((['rescue','smuggle','hunt'].includes(contract)||Object.hasOwn(SEA_FACTION_POLITICS.commissions,contract||''))?{contract}:{})});
@@ -200,7 +205,8 @@ const SEA_PORT_UI = {
       Math.max(0,Math.round(value)):null;
     return {
       format:'mar-de-sangue-ct001-playtest',schema:2,
-      generatedAt:new Date().toISOString(),
+      generatedAt:report.labIdentity?.generatedAt||new Date().toISOString(),
+      ...(report.labIdentity?{runId:report.labIdentity.runId,release:'v130',trialId:report.labTrialId||null,intendedRoute:report.labIntendedRoute||null}:{}),
       contractId:'CT-001',version:'0.8',
       stage:n(d.stage),actualSaveMission:n(d.actualSaveMission),
       benchmark:!!d.benchmark,seed:n(d.seed),
@@ -236,7 +242,7 @@ const SEA_PORT_UI = {
       anchor=document.createElement('a');
       anchor.href=url;
       anchor.download='mar-de-sangue-ct001-teste-'+
-        payload.generatedAt.slice(0,10)+'.json';
+        (payload.trialId||'livre')+'-'+payload.generatedAt.replace(/[:.]/g,'-')+'.json';
       anchor.style.display='none';document.body.append(anchor);
       anchor.click();
       this.notify('Relatório CT-001 preparado. O save não foi alterado.');
@@ -356,6 +362,7 @@ const SEA_PORT_UI = {
         new URLSearchParams(location.search).get('contractLab')==='ct001'){
       const params=new URLSearchParams(location.search);
       params.set('ct001Stage',id);
+      params.delete('ct001Trial');
       if(!params.has('ct001Seed'))params.set('ct001Seed',String(SEA_CT001_LAB.seedDefault));
       location.assign(location.pathname+'?'+params.toString());return;
     }
@@ -765,9 +772,10 @@ const SEA_PORT_UI = {
           this.button('sandbox',labActive?'TESTAR CT-001 · M'+labSettings.stage:(typeof SEA_NAVAL_DAMAGE!=='undefined'&&typeof SEA_ECONOMY_LAB!=='undefined'&&typeof location!=='undefined'&&SEA_NAVAL_DAMAGE.enabled(new URLSearchParams(location.search),SEA_ECONOMY_LAB,'sandbox',null)?(typeof SEA_ARSENAL!=='undefined'&&SEA_ARSENAL.enabled(new URLSearchParams(location.search),true)?(typeof SEA_REPAIR!=='undefined'&&SEA_REPAIR.enabled(new URLSearchParams(location.search),true)?(typeof SEA_PRIZE!=='undefined'&&SEA_PRIZE.enabled(new URLSearchParams(location.search),true)?'TESTAR PRESAS · V136':'TESTAR REPAROS · V134'):'TESTAR ARSENAL · V133'):'TESTAR AVARIAS · V132'):'MAR SEM FIM'),
             labActive?(labSettings.benchmark?'Navio de referência · save protegido':'Navio do capitão · save protegido'):
               'Saque integral · onda '+this.num(p.bestWave),'∞','')+
+          (labSettings?.trialId?'<p class="port-contract-card__ledger" role="status">TENTATIVA '+this.text(labSettings.trialId)+' · ROTA PRETENDIDA: '+this.text(({free:'ABRIR OS PORÕES',loot:'TOMAR O COFRE',sell:'VENDER O MANIFESTO'})[labSettings.intendedRoute])+' · não obriga a escolha.</p>':'')+
           (labActive?SEA_CT001_LAB.scenarios.map(stage=>
             this.button('ct001-scenario:'+stage,'CENÁRIO M'+stage,
-              'Equipamento temporário · posição inicial reproduzível','⚑','')
+              'Equipamento temporário · semente de sorteios','⚑','')
           ).join(''):'')+
           this.button('yard:armas','ESTALEIRO','Reforce seu navio e sua tripulação','⚒','')+
           this.button('help','DIÁRIO DE BORDO','Comandos, regras e navegação','☷','')+
@@ -1110,6 +1118,7 @@ const SEA_PORT_UI = {
         ['CENÁRIO DE QA', 'MISSÃO '+r.contractDiagnostics.stage+
           (r.contractDiagnostics.benchmark?' · NAVIO SIMULADO':' · NAVIO REAL')],
         ['SEMENTE DO TESTE',r.contractDiagnostics.seed??'PADRÃO'],
+        ...(r.labTrialId?[['TENTATIVA PLANEJADA',r.labTrialId],['ROTA PRETENDIDA',({free:'ABRIR OS PORÕES',loot:'TOMAR O COFRE',sell:'VENDER O MANIFESTO'})[r.labIntendedRoute]||'—']]:[]),
         ['DURAÇÃO DA EXPEDIÇÃO', (r.labElapsedSeconds??0)+'s'],
         ['CASCO RESTANTE', (r.labShip?.remainingHP??0)+' / '+(r.labShip?.maxHP??0)],
         ['ROTA DO COMBOIO (UNIDADES)',r.contractDiagnostics.routeLength],
