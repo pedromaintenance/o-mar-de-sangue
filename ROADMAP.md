@@ -702,3 +702,7 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-reso
 ### v148 — Mares Conectados (ensaio independente)
 
 [Contrato de financiamento](docs/MARES-CONECTADOS-V148.md). 323 verificações diretas. Sem integração no runtime nem publicação; homologação humana continua pendente.
+
+### v149 — Um Único Convés (ensaio independente)
+
+[Estado compartilhado](docs/UM-UNICO-CONVES-V149.md). v148 CI 124/124; 183 verificações novas. Casco único, continuidade de avarias, refúgio e reparos com recursos; sem física real ou save. Próximo: oficiais no sandbox naval. Sem publicação.
