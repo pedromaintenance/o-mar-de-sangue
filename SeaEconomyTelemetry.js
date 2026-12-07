@@ -13,7 +13,7 @@ const SEA_ECONOMY_TELEMETRY=Object.freeze({
     const mode=laboratory?'laboratory':s.contract?'contract':s.mode==='mission'?'mission':'sandbox';
     return {
       format:this.format,schema:this.schema,generatedAt:new Date().toISOString(),
-      release:'v124',mode,objective:String(s.objective||'unknown'),
+      release:'v175',mode,objective:String(s.objective||'unknown'),
       stage:n(s.stage),activeMission:n(s.profile?.mission),
       wave:n(s.wave),contractId:s.contract?.id||null,
       contractRoute:s.contract?.id==='ct001'?s.contract.route||null:null,
@@ -23,7 +23,7 @@ const SEA_ECONOMY_TELEMETRY=Object.freeze({
       ship:{visualStage:SEA_PLAYER_SHIP.stage(s.profile?.levels),
         cofre:n(s.profile?.levels?.cofre),maxHP:n(s.maxShipHP),
         remainingHP:n(Math.max(0,s.shipHP))},
-      economy:{loot:n(s.gold),missionCommission:n(commission),
+      economy:{loot:n(s.gold),surveyGold:n(r.surveyGold||0),missionCommission:n(commission),
         contractBounty:n(contractBounty),collected:n(r.collected),
         retention:n(r.retention),gross:n(r.grossReward),
         campaignCost:n(r.campaignCost),credited:n(r.reward),
@@ -42,6 +42,7 @@ const SEA_ECONOMY_TELEMETRY=Object.freeze({
         ...['loot','missionCommission','contractBounty','collected','retention','gross','campaignCost','credited'].map(k=>o.economy[k])]){
       if(n(x)===null)throw Error('Invalid numeric metric');
     }
+    if(o.economy.surveyGold!==undefined&&n(o.economy.surveyGold)===null)throw Error('Invalid survey reward');
     if(o.stage<1||o.activeMission<1||o.economy.retention>1||
         o.economy.credited>o.economy.gross||
         (o.laboratory?(o.economy.credited!==0||n(o.economy.simulated)===null):o.economy.simulated!==null)||

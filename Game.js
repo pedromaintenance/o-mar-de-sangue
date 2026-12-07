@@ -2737,7 +2737,8 @@ class Game extends Phaser.Scene {
         if(won)SEA_FACTION_POLITICS.bonusAtSettlement(this);
         SEA_FACTIONS.recordContract(this,this.contract);
         const settlement={won,withdrawn,mode:this.mode,stage:this.stage,wave:this.wave,
-            collected:SEA_MATH.safe(this.gold+commission+contractBounty),kills:this.kills,
+            collected:SEA_MATH.safe(this.gold+commission+contractBounty+(this.surveyGold||0)),kills:this.kills,
+            surveyGold:this.surveyGold||0,surveyCount:this.surveyPaid?.size||0,
             rammings:this.rammingSinks,islands:this.islandVisits?.size||0,
             alignment:this.alignment,faction:this.faction};
         const laboratory=this.contract?.id==='ct001'&&this.contract.lab===true;

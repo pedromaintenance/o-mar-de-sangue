@@ -1040,6 +1040,7 @@ const SEA_PORT_UI = {
       ['MISSÕES','Escolta, caçada, sobrevivência e chefes. Avançam a campanha, mas 75% do ouro recuperável financia a guerra; 25% chega ao cofre.'],
       ['SANDBOX','Mar Sem Fim: ondas sucessivas, inimigos mais fortes e saque integral ao retornar vitorioso. Retirada conserva 75%; derrota, 40%.'],
       ['ATRACAÇÃO','Aproxime-se devagar e afaste inimigos. F, botão A ou toque para atracar.'],
+      ['CARTOGRAFIA','Cada novo marco descoberto navegando rende 30 ouro, até 10 por viagem. O prêmio entra na liquidação normal ao retornar, não conta como carga nem pode ser gasto nas ilhas. Locais iniciais e revelados por pistas não pagam.'],
       ['ESTALEIRO','Quinze melhorias sem limite artificial; custos triplicados e crescimento por nível mantido. LB/RB ou Q/E trocam as abas.'],
       ['ÁUDIO E PROGRESSO','ESC/P pausa. M abre a carta. N silencia. FLAC automático. O ouro só é consolidado ao retornar ao porto.'],
       ['SALVAR E RESTAURAR','Em CONFIGURAÇÕES, GUARDAR SAVE baixa o JSON; RESTAURAR compara o progresso e exige duas confirmações. ESC, Backspace ou B cancelam. DESFAZER recupera a última cópia local.'],
@@ -1189,6 +1190,7 @@ const SEA_PORT_UI = {
       ...((r.economyLab?.nextEffects||[]).map(e=>['PRÓXIMA EXPEDIÇÃO · TEMPORÁRIO',SEA_CONTRACT_EFFECTS.descriptions[e.id]||e.id])),
       ...((r.contractEffectsUsed||[]).map(x=>[
         'EFEITO DA EXPEDIÇÃO · '+(x.used?'ATIVADO':'EXPIRADO'),x.description||x.id])),
+      ...(r.surveyCount>0?[[ 'CARTOGRAFIA · '+this.num(r.surveyCount)+' MARCOS (INCLUSA NO TOTAL)',r.surveyGold||0 ]]:[]),
       ['OURO ENCONTRADO',r.collected],
       ...(r.mode==='mission'?[['CUSTO DA CAMPANHA',r.campaignCost??0]]:[]),
       [r.economyLab?'CRÉDITO EXPERIMENTAL':'OURO RECUPERADO',r.reward],

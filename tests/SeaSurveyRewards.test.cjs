@@ -1,0 +1,23 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const read=p=>fs.readFileSync(p,'utf8');
+const A=new Function('SEA_DESKTOP','SEA_VIEW',read('SeaAtlas.js')+'\nreturn SEA_ATLAS;')(true,{width:1280});
+let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++;};
+const s={player:{x:0,y:0},shipStats:{radar:100},gold:50,islands:Array.from({length:15},(_,i)=>({id:i,x:i*300,y:0,radius:30})),announce(msg){this.message=msg;}};
+A.init(s);eq([...s.chartDiscovered],[0]);eq(s.surveyGold,0);
+s.chartDiscovered.add(1);s.player.x=300;eq(A.discover(s),0);
+s.player.x=600;eq(A.discover(s),30);eq(s.surveyGold,30);eq(s.gold,50);eq(s.surveyPaid.size,1);
+eq(A.discover(s),0);s.chartDiscovered.delete(2);eq(A.discover(s),0);
+for(let i=3;i<15;i++){s.player.x=i*300;const prev=s.surveyGold;const gain=A.discover(s);eq(gain,Math.min(30,300-prev));eq(s.surveyGold,Math.min(300,prev+30));}
+eq(s.chartDiscovered.size,15);eq(s.surveyPaid.size,10);eq(s.gold,50);
+s.player.x=0;A.init(s);eq(s.surveyGold,0);eq(s.surveyPaid.size,0);eq([...s.chartDiscovered],[0]);
+s.player.x=300;s.ended=true;eq(A.discover(s),0);eq(s.surveyGold,0);
+const game=read('Game.js'),port=read('PortUI.js');
+assert(game.includes('this.gold+commission+contractBounty+(this.surveyGold||0)'));n++;
+assert(game.includes('this.gold >= this.targetGold'));n++;
+assert(port.includes('r.surveyCount>0')&&port.includes('INCLUSA NO TOTAL'));n++;
+const T=new Function('SEA_PLAYER_SHIP',read('SeaEconomyTelemetry.js')+'\nreturn SEA_ECONOMY_TELEMETRY;')({stage:()=>1});
+const sample=T.capture({mode:'sandbox',stage:1,wave:1,elapsed:30,gold:50,profile:{mission:1,levels:{cofre:0}},maxShipHP:100,shipHP:100},{withdrawn:true,surveyGold:300,collected:350,retention:.75,grossReward:262,campaignCost:0,reward:262},0,0);
+eq(sample.economy.surveyGold,300);eq(sample.economy.loot,50);eq(sample.economy.collected,350);
+eq(T.validate(sample),sample);delete sample.economy.surveyGold;eq(T.validate(sample),sample);
+console.log(n+' survey reward checks passed');

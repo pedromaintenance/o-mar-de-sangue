@@ -1,5 +1,5 @@
 /* O MAR DE SANGUE — Atlas 3.4: Carta dos Náufragos
- * Presentation-only voyage map. No profile writes, no fog-of-war spoilers,
+ * Voyage map and bounded survey rewards. No profile writes or fog-of-war spoilers,
  * no alteration of ship/radar physics or enemy AI. Uses Phaser objects
  * already available to the Game scene and its fixed world coordinates.
  */
@@ -81,18 +81,32 @@ const SEA_ATLAS = {
         if(s.atlasOpen)this.render(s);
         return true;
     },
-    discover(s) {
-        if(!s.chartDiscovered||!s.player||!s.islands)return;
-        // Sight radius is derived from the existing radar upgrade.
-        // Discovery is voyage-only and never modifies SeaProfile.
+    surveyReward:30,
+    surveyLimit:10,
+    discover(s,award=true) {
+        if(!s.chartDiscovered||!s.player||!s.islands)return 0;
         const range=Math.max(0,s.shipStats?.radar||0);
+        let earned=0;
         for(const isl of s.islands) {
-            if(Math.hypot(isl.x-s.player.x,isl.y-s.player.y)<=range+isl.radius)
-                s.chartDiscovered.add(isl.id);
+            if(s.chartDiscovered.has(isl.id)||Math.hypot(isl.x-s.player.x,isl.y-s.player.y)>range+isl.radius)continue;
+            s.chartDiscovered.add(isl.id);
+            // Only physical discoveries after initial charting, never clues or repeat visits.
+            if(award&&s.surveyPaid instanceof Set&&s.surveyPaid.size<this.surveyLimit&&
+               !s.surveyPaid.has(isl.id)&&!s.ended&&!s.sinking){
+                s.surveyPaid.add(isl.id);
+                earned+=this.surveyReward;
+            }
         }
+        if(earned){
+            s.surveyGold=(s.surveyGold||0)+earned;
+            s.announce?.('CARTOGRAFIA +'+earned+' OURO · PRÊMIO NO RETORNO');
+        }
+        return earned;
     },
     init(s) {
         s.chartDiscovered=new Set();
+        s.surveyPaid=new Set();
+        s.surveyGold=0;
         s.atlasOpen=false;
         s.atlasElements=null;
         s.chartWaypointId=null;
@@ -103,7 +117,7 @@ const SEA_ATLAS = {
             x:SEA_DESKTOP?SEA_VIEW.width-82:390,
             y:187,w:80,h:80
         };
-        this.discover(s);
+        this.discover(s,false);
     },
     close(s) {
         if(!s.atlasOpen)return false;
@@ -153,6 +167,8 @@ const SEA_ATLAS = {
             desktop?14:12,'#e1c9a7',{bold:!!focusInfo});
         if(focusInfo)txt(cx,top+102,(focusInfo.visited?'VISITADA':'NÃO VISITADA')+' · '+focusInfo.distance+'u '+focusInfo.cardinal+
             (focusInfo.marked?' · DESTINO MARCADO':''),desktop?12:10,'#b8ab99',{mono:true});
+        txt(cx,top+123,'CARTOGRAFIA '+(s.surveyPaid?.size||0)+'/'+this.surveyLimit+' · '+(s.surveyGold||0)+' OURO A LIQUIDAR',
+            desktop?12:10,'#e6c88b',{mono:true});
         add(s.add.rectangle(mapX,mapY,mapW+10,mapH+10,0x060b0e,1)
             .setStrokeStyle(1,0xb0926c,.9));
         add(s.add.rectangle(mapX,mapY,mapW,mapH,0x111e23,1)
