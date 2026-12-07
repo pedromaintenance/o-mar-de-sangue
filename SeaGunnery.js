@@ -41,6 +41,22 @@ const SEA_GUNNERY = Object.freeze({
       ? enemy.lastCounterbatteryAt : -Infinity;
     return now-last>=5000;
   },
+  // Visual threat state. Charging is flagged only by the actual firing branch.
+  threatStatus(enemy,now,requiredMs) {
+    if(!enemy||enemy.dead||enemy.captured||(enemy.type==='olho_dagon'&&enemy.eyeHidden))return null;
+    if(enemy.boardingDisabled)return {state:'disabled',progress:0};
+    if(enemy.neutral)return {state:'ally',progress:0};
+    if(!enemy.isMonster&&enemy.pattern!=='ram'&&Number.isFinite(now)&&enemy.counterbatteryNoticeUntil>now)
+      return {state:'interrupted',progress:0};
+    const duration=Number(requiredMs);
+    const held=Number(enemy.chargeMs);
+    if(!enemy.isMonster&&enemy.pattern!=='ram'&&enemy.threatCharging===true&&
+       Number.isFinite(duration)&&duration>0&&Number.isFinite(held)&&held>0){
+      const progress=Math.min(1,held/duration);
+      return {state:this.counterbatteryReady(enemy,now,duration)?'counterbattery':'charging',progress};
+    }
+    return {state:enemy.boss?'boss':'hostile',progress:0};
+  },
   // Read-only feedback for the same independent press/charge/fire/release rule.
   batteryStatus({heldMs=0,requiredMs=0,now=0,lastShot=-Infinity,reload=0,
     needsRelease=false,impulse=false}={}) {
