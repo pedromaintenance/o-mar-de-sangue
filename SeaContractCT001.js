@@ -20,9 +20,9 @@ const SEA_CT001 = Object.freeze({
     // Proxy de calibragem: comissão líquida + coleta da missão de carga.
     // Não há telemetria de loot real ainda; manter como valor PROVISÓRIO.
     const principal=(typeof SEA_ECONOMY!=='undefined'
-      ?SEA_ECONOMY.missionCommission(rank)*SEA_ECONOMY.missionPayoutMultiplier:40)+
+      ?SEA_ECONOMY.missionCommission(rank)/(SEA_ECONOMY.goldRewardMultiplier||1)*SEA_ECONOMY.missionPayoutMultiplier:40)+
       (70+rank*28)*.25;
-    return Math.max(240,Math.round(principal*6));
+    return 2*Math.max(240,Math.round(principal*6));
   },
   init(s){
     const stage=Math.max(2,Math.floor(Number(s.ct001LabConfig?.stage||s.profile?.mission)||2));

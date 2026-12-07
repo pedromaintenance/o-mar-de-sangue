@@ -56,7 +56,7 @@ const {chromium}=require('playwright-core');
    });
    assert(after.docked&&after.available>=2);
    assert.equal(after.phase,'chase');assert(after.prey);
-   assert.equal(after.present,1);assert.equal(after.bounty,240);
+   assert.equal(after.present,1);assert.equal(after.bounty,480);
    assert(after.known.includes(before.clue),'clue remains charted');
    // Navigation naturally discovers nearby islands; the contract cannot
    // disclose any remote island beyond the ship radar's ordinary reach.
@@ -92,7 +92,7 @@ const {chromium}=require('playwright-core');
      return {mode:s.mode,stage:s.stage,finished:s.contract.completed,
        bounty:s.contract.bounty,version:SeaProfile.load().version};
    });
-   assert(done.finished&&done.bounty===240&&done.version===4);
+   assert(done.finished&&done.bounty===480&&done.version===4);
    await page.locator('#sea-port-ui .port-page--result').waitFor({timeout:20000});
    const outcome=await page.locator('#sea-port-ui .port-page--result').innerText();
    assert(outcome.includes('CAÇADA CONCLUÍDA')&&outcome.includes('ALVO ABATIDO')&&

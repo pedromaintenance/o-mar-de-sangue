@@ -56,8 +56,10 @@ const boosted=SeaProfile.settle({won:true,withdrawn:false,mode:'mission',stage:2
 assert.equal(boosted.grossReward,520);
 assert.equal(boosted.reward,130,'Cofre multiplier retained');
 assert(SEA_ECONOMY.missionCommission(10)>SEA_ECONOMY.missionCommission(1));
-assert(SEA_ECONOMY.missionCommission(20)<200);
-assert(SEA_ECONOMY.missionCommission(90)<600);
+assert(SEA_ECONOMY.missionCommission(20)<400);
+assert(SEA_ECONOMY.missionCommission(90)<1200);
+assert.equal(SEA_ECONOMY.goldRewardMultiplier,2);
+for(const rank of [1,2,10,20,90,100])assert.equal(SEA_ECONOMY.missionCommission(rank),2*Math.round(24+4.5*rank+6*Math.sqrt(rank)));
 assert.equal(SEA_ECONOMY.missionCommission(1000),SEA_ECONOMY.missionCommission(100));
 assert(game.includes("this.gold >= this.targetGold"),'Cargo objective unchanged');
 assert(game.includes("commission = SEA_ECONOMY.missionCommission(this.stage)"));

@@ -4,11 +4,11 @@
  */
 const SEA_CONTRACTS = {
   offers:Object.freeze({
-    rescue:Object.freeze({title:'RESGATE DOS AFOGADOS',bounty:125,
+    rescue:Object.freeze({title:'RESGATE DOS AFOGADOS',bounty:250,
       description:'Um barco de refugiados foi abandonado pela frota. Quem fica para trás? Resgate o grupo e escolha entre uma evacuação segura ou levar todos sob perseguição.'}),
-    hunt:Object.freeze({title:'A CAÇADA DOS CONDENADOS',bounty:240,
+    hunt:Object.freeze({title:'A CAÇADA DOS CONDENADOS',bounty:480,
       description:'A Corte quer silenciar um capitão desertor. Siga o rastro ou compre tempo investigando as provas: menos ouro, mais chances de interceptação.'}),
-    smuggle:Object.freeze({title:'PÓLVORA SEM BANDEIRA',bounty:190,
+    smuggle:Object.freeze({title:'PÓLVORA SEM BANDEIRA',bounty:380,
       description:'Carregue pólvora sem registro. Fuja da inspeção, compre o silêncio dos fiscais ou denuncie a rede à Corte e aceite o preço político.'}),
     ct001:Object.freeze({title:'O DÍZIMO DOS AFOGADOS',bounty:0,
       description:'LABORATÓRIO · Intercepte um transporte de tributos e escolha entre resgate, saque e venda de provas.'})
@@ -139,20 +139,20 @@ const SEA_CONTRACTS = {
     if(c.id==='smuggle')return [
       {id:'smuggle-hidden',contractAction:'smuggle-hidden',
         name:'ENTREGAR SEM SER VISTO',
-        hint:'Suspeita abaixo de 60% · 190 ouro · +12 maldição'},
+        hint:'Suspeita abaixo de 60% · 380 ouro · +12 maldição'},
       {id:'smuggle-bribe',contractAction:'smuggle-bribe',
         name:'COMPRAR O SILÊNCIO DA CORTE',
-        hint:'Acordo corrupto · prêmio reduzido a 115 ouro'},
+        hint:'Acordo corrupto · prêmio reduzido a 230 ouro'},
       {id:'smuggle-inform',contractAction:'smuggle-inform',
         name:'ENTREGAR OS NOMES DOS COMPRADORES',
-        hint:'85 ouro · +8 confiança da Corte · −5 do Culto'}
+        hint:'170 ouro · +8 confiança da Corte · −5 do Culto'}
     ];
     return c.phase==='pickup'?
       [
         {id:'rescue-pickup',contractAction:'pickup',name:'PRIORIZAR OS FERIDOS',
           hint:'Evacuação controlada · pagamento normal · sem novo perseguidor'},
         {id:'rescue-all',contractAction:'rescue-all',name:'NÃO DEIXAR NINGUÉM PARA TRÁS',
-          hint:'+'+80+' ouro · um corsário hostil tentará impedir a travessia'}
+          hint:'+'+160+' ouro · um corsário hostil tentará impedir a travessia'}
       ]:
       [{id:'rescue-deliver',contractAction:'deliver',name:'DESEMBARCAR SOBREVIVENTES',
         hint:'Concluir o resgate · '+c.bounty+' ouro'}];
@@ -225,7 +225,7 @@ const SEA_CONTRACTS = {
     c.targetEnemyId=enemy.id;
     c.phase='chase';
     c.method=method;
-    if(method==='evidence')c.bounty=Math.round(c.bounty*.72);
+    if(method==='evidence')c.bounty=2*Math.round(c.bounty/2*.72);
     c.escapeAt=(s.elapsed||0)+(method==='evidence'?160:105);
     s.chartWaypointId=null;
     s.announce?.('A CARTA MARCOU A FRAGATA · '+(method==='evidence'?
@@ -310,8 +310,8 @@ const SEA_CONTRACTS = {
       c.route=hidden?'hidden':inform?'inform':'bribe';
       // The clandestine delivery is worth more than a Court bribe.
       c.bounty=c.commission?
-        (hidden?c.commissionBounty:Math.round(c.commissionBounty*(inform?.45:.61))):
-        (hidden?190:inform?85:115);
+        (hidden?c.commissionBounty:2*Math.round(c.commissionBounty/2*(inform?.45:.61))):
+        (hidden?380:inform?170:230);
       if(inform&&s.alignment){
         s.alignment.corte=Math.min(100,Math.max(0,(s.alignment.corte||0)+8));
         s.alignment.culto=Math.min(100,Math.max(0,(s.alignment.culto||0)-5));
@@ -340,7 +340,7 @@ const SEA_CONTRACTS = {
     if(c.phase==='pickup'){
       const all=choice.contractAction==='rescue-all';
       if(all){
-        // Extra risk is required for the bonus: no phantom +80 when spawn fails.
+        // Extra risk is required for the bonus: no phantom +160 when spawn fails.
         const pursuer=s.spawnEnemy?.('corsario',700,{forcedHostile:true});
         if(!pursuer){
           s.islandError='NÃO FOI POSSÍVEL MOBILIZAR O PERSEGUIDOR · TENTE OUTRA ROTA';
@@ -349,7 +349,7 @@ const SEA_CONTRACTS = {
         pursuer.contractPursuer=true;
         pursuer.label?.setText?.('☠ CORSÁRIO · NÃO DEIXE NINGUÉM ESCAPAR');
         c.pursuerId=pursuer.id;
-        c.bounty+=80;
+        c.bounty+=160;
         c.evacuation='all';
       }
       c.phase='deliver';

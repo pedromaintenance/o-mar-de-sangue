@@ -74,7 +74,7 @@ const {chromium}=require('playwright-core');
       visited:s.islandVisits.has(s.islandSelected.id),
       save:localStorage.getItem('carcaca.mar-de-sangue.v4')};
    });
-   assert.equal(after.deltaGold,30,'25% of the 120 on-board gold');
+   assert.equal(after.deltaGold,60,'50% of the 120 on-board gold');
    assert.equal(after.deltaCurse,20);
    assert.equal(after.ledger.corte,1);
    assert.equal(after.ledger.culto,0);assert.equal(after.ledger.sobreviventes,0);
@@ -109,7 +109,7 @@ const {chromium}=require('playwright-core');
      'Captain journal must keep three original actions');
    assert(journal.labels.some(t=>t.includes('CRÔNICA POLÍTICA · 1 DECISÃO')));
    assert(journal.labels.some(t=>t.includes('TRÊS BANDEIRAS: VENDER OS NOMES')));
-   assert(journal.labels.some(t=>t.includes('+30 ouro · +20 maldição')));
+   assert(journal.labels.some(t=>t.includes('+60 ouro · +20 maldição')));
    assert.equal(journal.choice,'parley_2','Diary cannot erase the political decision');
    assert.equal(journal.save,before.originalSave,'Diary must not alter save');
    await page.screenshot({path:path.join('port-artifacts',

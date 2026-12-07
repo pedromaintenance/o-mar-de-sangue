@@ -52,7 +52,7 @@ function scene(id=77){
 }
 for(const [faction,choiceId,expected] of [
  ['sobreviventes','refuge',{gold:50,hp:100,curse:2,cannon:9}],
- ['corte','tribute',{gold:110,hp:80,curse:25,cannon:9}],
+ ['corte','tribute',{gold:170,hp:80,curse:25,cannon:9}],
  ['culto','bloodpowder',{gold:50,hp:68,curse:28,cannon:15}]
 ]){
  const s=scene(),choice=events.choices.parley.find(c=>c.id===choiceId);

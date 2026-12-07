@@ -759,7 +759,7 @@ const SEA_PORT_UI = {
           '<div class="port-hero__haze" aria-hidden="true"></div>'+
           '<div class="port-hero__copy"><span class="port-eyebrow">UM ROGUELITE NAVAL EM CARCAÇA</span>'+
             '<h1 id="port-title">O MAR<br><em>DE SANGUE</em></h1>'+
-            '<p>O ouro compra aço.<br>O oceano cobra cada erro.</p>'+
+            '<p>RECOMPENSAS EM DOBRO.<br>O oceano cobra cada erro.</p>'+
           '</div>'+
           '<img class="port-hero__ship" src="'+
             (p.faction?.allegiance?('./'+SEA_FACTIONS.visualPreview(p.faction.allegiance,SEA_PLAYER_SHIP.stage(p.levels))):this.img('ship_flagship'))+
@@ -914,7 +914,7 @@ const SEA_PORT_UI = {
       '</section>'+
       '<section class="port-contracts__grid" aria-label="Dossiês disponíveis">'+
       dossier('rescue','01','⚓','REFUGIADOS',rescue,'DOIS PORTOS',rescue.bounty,
-        '<strong>QUEM GANHA:</strong> os náufragos e Deméter. <strong>O DILEMA:</strong> evacuação seletiva ou todos a bordo por +80 ouro, com corsário no encalço.',
+        '<strong>QUEM GANHA:</strong> os náufragos e Deméter. <strong>O DILEMA:</strong> evacuação seletiva ou todos a bordo por +160 ouro, com corsário no encalço.',
         this.button('contract:rescue','ACEITAR RESGATE','Salvar os feridos ou arriscar a nau por todos','⚓','port-choice--primary'))+
       dossier('smuggle','02','✥','CARGA PROIBIDA',smuggle,'FISCALIZAÇÃO',smuggle.bounty,
         '<strong>QUEM GANHA:</strong> compradores ocultos ou a Corte. <strong>O DILEMA:</strong> entregar na sombra (+12 maldição), subornar fiscais ou denunciar os compradores.',

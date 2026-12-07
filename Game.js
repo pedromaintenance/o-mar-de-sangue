@@ -92,6 +92,7 @@ const SEA_MATH = {
 };
 // Missões avançam a campanha; o mar aberto financia as melhorias.
 const SEA_ECONOMY = Object.freeze({
+    goldRewardMultiplier: 2,
     missionPayoutMultiplier: .25,
     upgradePriceMultiplier: 3,
     upgradePrice(base, factor, level) {
@@ -100,7 +101,7 @@ const SEA_ECONOMY = Object.freeze({
     missionCommission(stage) {
         // Prêmio limitado, em vez de crescimento exponencial por missão.
         const rank = SEA_MATH.clamp(Math.floor(Number(stage) || 1), 1, 100);
-        return SEA_MATH.safe(Math.round(24 + 4.5 * rank + 6 * Math.sqrt(rank)));
+        return SEA_MATH.safe(this.goldRewardMultiplier * Math.round(24 + 4.5 * rank + 6 * Math.sqrt(rank)));
     }
 });
 const SEA_UPGRADES = [
@@ -2413,7 +2414,8 @@ class Game extends Phaser.Scene {
             if (Math.hypot(this.player.x - t.x, this.player.y - t.y) < Math.max(96, range + 16)) {
                 t.taken = true;
                 const before=this.gold;
-                this.gold = SEA_MATH.safe(this.gold + SEA_FACTION_POLITICS.treasure(this,t.value));
+                // Double the actual recovered amount once, after the existing faction bonus.
+                this.gold = SEA_MATH.safe(this.gold + 2 * SEA_FACTION_POLITICS.treasure(this,t.value));
                 gained+=this.gold-before;count++;
                 t.coin.destroy(); this.burst(t.x,t.y,'gold',.75); this.splash(t.x,t.y,0xf9d77b,8);
                 SEA_AUDIO.play('gold', .65);

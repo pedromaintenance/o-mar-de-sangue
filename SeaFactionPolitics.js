@@ -21,7 +21,7 @@ const SEA_FACTION_POLITICS={
     if(!c||typeof SEA_CONTRACTS==='undefined')return 0;
     const base=SEA_CONTRACTS.offers[c.base].bounty;
     const sorties=Math.max(0,Number(p.sorties)||0);
-    return Math.round(base*(1.55+Math.min(3,Math.sqrt(sorties)*.15)));
+    return 2*Math.round(base/2*(1.55+Math.min(3,Math.sqrt(sorties)*.15)));
   },
   // Cosmetic identity has NO bearing on upgrade progression or hitbox.
   shipStats(s){

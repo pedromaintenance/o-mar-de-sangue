@@ -52,7 +52,7 @@
           "id": "demeter_5",
           "title": "Saquear o templo",
           "text": "Tome os tesouros dos fiéis e venda os símbolos sagrados à aristocracia feérica.",
-          "formula": "G:20,C:30,FC:10",
+          "formula": "G:40,C:30,FC:10",
           "kind": "violência",
           "faction": "corte",
           "alert": "A Corte aceita o saque; os devotos não esquecem"
@@ -109,7 +109,7 @@
           "id": "daegon_5",
           "title": "Assaltar o templo",
           "text": "Roube os tributos rituais e venda-os aos agentes feéricos.",
-          "formula": "G:50,C:50,FC:10",
+          "formula": "G:100,C:50,FC:10",
           "kind": "violência",
           "faction": "corte",
           "alert": "Recompensa proporcional ao ouro atual"
@@ -148,7 +148,7 @@
           "id": "reef_3",
           "title": "Mergulhar por pérolas",
           "text": "Arrisque o casco nas pedras para recuperar uma carga de joias.",
-          "formula": "H:-8,G:20",
+          "formula": "H:-8,G:40",
           "kind": "serviço",
           "faction": "",
           "alert": ""
@@ -157,7 +157,7 @@
           "id": "reef_4",
           "title": "Dinamitar os corais",
           "text": "Destrua o ecossistema para extrair os depósitos de pérolas.",
-          "formula": "G:30,H:-12,C:20,FC:10",
+          "formula": "G:60,H:-12,C:20,FC:10",
           "kind": "violência",
           "faction": "corte",
           "alert": "A agressão pode atrair os guardiões do recife"
@@ -187,7 +187,7 @@
           "id": "ruin_1",
           "title": "Escavação controlada",
           "text": "Trabalhe nos escombros para recuperar mercadorias antigas.",
-          "formula": "H:-8,G:20",
+          "formula": "H:-8,G:40",
           "kind": "serviço",
           "faction": "",
           "alert": ""
@@ -214,7 +214,7 @@
           "id": "ruin_4",
           "title": "Pilhar o memorial",
           "text": "Venda relíquias funerárias aos colecionadores da Corte.",
-          "formula": "G:35,C:25,FC:10",
+          "formula": "G:70,C:25,FC:10",
           "kind": "violência",
           "faction": "corte",
           "alert": ""
@@ -271,7 +271,7 @@
           "id": "monastery_4",
           "title": "Violentar o claustro",
           "text": "Tome doações e metais sagrados dos monges.",
-          "formula": "G:25,C:22,FC:10",
+          "formula": "G:50,C:22,FC:10",
           "kind": "violência",
           "faction": "corte",
           "alert": ""
@@ -301,7 +301,7 @@
           "id": "wreck_1",
           "title": "Resgate submerso",
           "text": "Arrisque sua integridade para recolher cofres ainda lacrados.",
-          "formula": "H:-5,G:18",
+          "formula": "H:-5,G:36",
           "kind": "serviço",
           "faction": "",
           "alert": ""
@@ -328,7 +328,7 @@
           "id": "wreck_4",
           "title": "Saquear os mortos",
           "text": "Recupere todos os bens dos naufragados e venda seus nomes.",
-          "formula": "G:40,C:25,FC:10",
+          "formula": "G:80,C:25,FC:10",
           "kind": "violência",
           "faction": "corte",
           "alert": ""
@@ -367,7 +367,7 @@
           "id": "parley_2",
           "title": "Vender os nomes à Corte",
           "text": "Entregue os náufragos aos cobradores feéricos e receba ouro.",
-          "formula": "G:25,C:20,FC:10",
+          "formula": "G:50,C:20,FC:10",
           "kind": "acordo",
           "faction": "corte",
           "alert": ""
@@ -394,7 +394,7 @@
           "id": "parley_5",
           "title": "Trair as três bandeiras",
           "text": "Roube simultaneamente os emissários e deixe testemunhas para trás.",
-          "formula": "G:40,C:35,FC:10",
+          "formula": "G:80,C:35,FC:10",
           "kind": "violência",
           "faction": "corte",
           "alert": "Perseguição de múltiplas forças"
@@ -424,7 +424,7 @@
           "id": "refugees_2",
           "title": "Entregar os nomes",
           "text": "Receba ouro pela delação dos passageiros.",
-          "formula": "G:25,C:15,FC:10",
+          "formula": "G:50,C:15,FC:10",
           "kind": "acordo",
           "faction": "corte",
           "alert": ""
@@ -451,7 +451,7 @@
           "id": "refugees_5",
           "title": "Assaltar o barco dos refugiados",
           "text": "Tome as posses das famílias e venda sua localização.",
-          "formula": "G:35,C:25,FC:10",
+          "formula": "G:70,C:25,FC:10",
           "kind": "violência",
           "faction": "corte",
           "alert": ""
@@ -472,7 +472,7 @@
           "id": "convoy_1",
           "title": "Esconder a carga",
           "text": "Participe do contrabando e aceite o risco de uma perseguição.",
-          "formula": "G:22,C:12,FS:5",
+          "formula": "G:44,C:12,FS:5",
           "kind": "acordo",
           "faction": "sobreviventes",
           "alert": "Patrulha após partir"
@@ -481,7 +481,7 @@
           "id": "convoy_2",
           "title": "Denunciar o comboio",
           "text": "Venda informações à Corte em troca de ouro.",
-          "formula": "G:18,C:8,FC:10",
+          "formula": "G:36,C:8,FC:10",
           "kind": "acordo",
           "faction": "corte",
           "alert": ""
@@ -499,7 +499,7 @@
           "id": "convoy_4",
           "title": "Interceptar o fiscal",
           "text": "Ataque a embarcação da fiscalização e entregue a carga aos rebeldes.",
-          "formula": "H:-15,G:20,FS:10",
+          "formula": "H:-15,G:40,FS:10",
           "kind": "violência",
           "faction": "sobreviventes",
           "alert": "Perseguição feérica"
@@ -508,7 +508,7 @@
           "id": "convoy_5",
           "title": "Tomar a pólvora à força",
           "text": "Roube comerciantes e fiscais enquanto destrói seus registros.",
-          "formula": "G:36,C:30,FC:10",
+          "formula": "G:72,C:30,FC:10",
           "kind": "violência",
           "faction": "corte",
           "alert": ""
@@ -565,7 +565,7 @@
           "id": "ritual_5",
           "title": "Vender os cativos à Corte",
           "text": "Aceite uma proposta de compra dos prisioneiros.",
-          "formula": "G:45,C:40,FC:10",
+          "formula": "G:90,C:40,FC:10",
           "kind": "violência",
           "faction": "corte",
           "alert": ""
@@ -613,7 +613,7 @@
           "id": "echo_ref_shelter_4",
           "title": "Confiscar os suprimentos",
           "text": "Tome os víveres destinados às famílias.",
-          "formula": "G:25,C:20,FC:10",
+          "formula": "G:50,C:20,FC:10",
           "kind": "violência",
           "faction": "corte",
           "alert": ""
@@ -622,7 +622,7 @@
           "id": "echo_ref_shelter_5",
           "title": "Queimar os registros",
           "text": "Destrua as evidências de que os refugiados existem.",
-          "formula": "G:15,C:25,FD:10",
+          "formula": "G:30,C:25,FD:10",
           "kind": "violência",
           "faction": "culto",
           "alert": ""
@@ -652,7 +652,7 @@
           "id": "echo_ref_inform_2",
           "title": "Cobrar pela segunda lista",
           "text": "Vender novamente os nomes restantes.",
-          "formula": "G:22,C:15,FC:10",
+          "formula": "G:44,C:15,FC:10",
           "kind": "serviço",
           "faction": "",
           "alert": ""
@@ -670,7 +670,7 @@
           "id": "echo_ref_inform_4",
           "title": "Prender o sacerdote",
           "text": "Entregue o último defensor da lista aos inquisidores.",
-          "formula": "G:20,C:25,FC:10",
+          "formula": "G:40,C:25,FC:10",
           "kind": "violência",
           "faction": "corte",
           "alert": ""
@@ -727,7 +727,7 @@
           "id": "echo_ref_pilot_4",
           "title": "Vender a navegação à Corte",
           "text": "Entregar todas as passagens secretas aos fiscais.",
-          "formula": "G:28,C:22,FC:10",
+          "formula": "G:56,C:22,FC:10",
           "kind": "violência",
           "faction": "corte",
           "alert": ""
@@ -757,7 +757,7 @@
           "id": "echo_convoy_hide_1",
           "title": "Entregar o restante",
           "text": "Conclua o negócio sob risco de perseguição.",
-          "formula": "G:20,C:10,FS:5",
+          "formula": "G:40,C:10,FS:5",
           "kind": "acordo",
           "faction": "sobreviventes",
           "alert": "Perseguição feérica"
@@ -784,7 +784,7 @@
           "id": "echo_convoy_hide_4",
           "title": "Abater a patrulha",
           "text": "Tome o carregamento e destrua os navios fiscais.",
-          "formula": "H:-15,G:28,FC:10",
+          "formula": "H:-15,G:56,FC:10",
           "kind": "violência",
           "faction": "corte",
           "alert": "Confronto direto"
@@ -793,7 +793,7 @@
           "id": "echo_convoy_hide_5",
           "title": "Afundar os contrabandistas",
           "text": "Venda os destroços e desapareça com a mercadoria.",
-          "formula": "G:36,C:25,FC:10",
+          "formula": "G:72,C:25,FC:10",
           "kind": "violência",
           "faction": "corte",
           "alert": ""
@@ -823,7 +823,7 @@
           "id": "echo_convoy_report_2",
           "title": "Apagar as marcas da Corte",
           "text": "Retire os cofres e esconda as ordens oficiais.",
-          "formula": "G:22,C:18,FC:10",
+          "formula": "G:44,C:18,FC:10",
           "kind": "serviço",
           "faction": "",
           "alert": ""
@@ -841,7 +841,7 @@
           "id": "echo_convoy_report_4",
           "title": "Saquear os restos",
           "text": "Retire dos mortos o que puder carregar.",
-          "formula": "G:34,C:22,FC:10",
+          "formula": "G:68,C:22,FC:10",
           "kind": "violência",
           "faction": "corte",
           "alert": ""
@@ -880,7 +880,7 @@
           "id": "echo_convoy_charts_2",
           "title": "Revender as cartas",
           "text": "Venda o conhecimento ao maior comprador.",
-          "formula": "G:24,FC:5",
+          "formula": "G:48,FC:5",
           "kind": "acordo",
           "faction": "corte",
           "alert": ""
@@ -898,7 +898,7 @@
           "id": "echo_convoy_charts_4",
           "title": "Roubar a nau cartográfica",
           "text": "Tome os mapas de uma comunidade de navegadores.",
-          "formula": "G:32,C:22,FC:10",
+          "formula": "G:64,C:22,FC:10",
           "kind": "violência",
           "faction": "corte",
           "alert": ""
@@ -955,7 +955,7 @@
           "id": "echo_ritual_free_4",
           "title": "Entregar os fugitivos",
           "text": "Venda a localização do mosteiro à Corte.",
-          "formula": "G:30,C:24,FC:10",
+          "formula": "G:60,C:24,FC:10",
           "kind": "violência",
           "faction": "corte",
           "alert": ""
@@ -1012,7 +1012,7 @@
           "id": "echo_ritual_powder_4",
           "title": "Roubar o acervo do mosteiro",
           "text": "Tome os manuscritos e cobre pelo silêncio dos monges.",
-          "formula": "G:25,C:25,FC:10",
+          "formula": "G:50,C:25,FC:10",
           "kind": "violência",
           "faction": "corte",
           "alert": ""
@@ -1069,7 +1069,7 @@
           "id": "echo_ritual_pact_4",
           "title": "Subjugar os monges",
           "text": "Tome o claustro e negocie as cartas com a Corte.",
-          "formula": "G:30,C:25,FC:10",
+          "formula": "G:60,C:25,FC:10",
           "kind": "violência",
           "faction": "corte",
           "alert": ""

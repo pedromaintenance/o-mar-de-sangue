@@ -14,8 +14,8 @@ const SEA_POLITICAL_EVENTS = {
                     heal:18,curse:-8,pursuit:'patrulha',
                     outcome:'Os refugiados se ocultam em seu navio. Sinais da Corte começam a surgir à distância.'},
                 {id:'inform',politicalEvent:'refugees',faction:'corte',
-                    name:'ENTREGAR OS NOMES À CORTE',hint:'+55 ouro · +12 maldição',
-                    gold:55,curse:12,
+                    name:'ENTREGAR OS NOMES À CORTE',hint:'+110 ouro · +12 maldição',
+                    gold:110,curse:12,
                     outcome:'A Corte compra seus nomes. Os tripulantes evitam falar sobre o destino das famílias.'},
                 {id:'pilot',politicalEvent:'refugees',faction:'sobreviventes',
                     name:'PEDIR UM GUIA PELA NEBLINA',hint:'+170 radar · +5 maldição',
@@ -28,12 +28,12 @@ const SEA_POLITICAL_EVENTS = {
             lore:'Nas ruínas de um antigo entreposto, mercadores sem insígnia repartem pólvora clandestina. Um fiscal feérico aproxima-se pelo canal. Os homens oferecem participação, delação ou uma carta de rotas proibidas.',
             label:'CONTRABANDO', choices:[
                 {id:'hide',politicalEvent:'convoy',faction:'sobreviventes',
-                    name:'ESCONDER A CARGA',hint:'+75 ouro · +12 maldição · patrulha após partir',
-                    gold:75,curse:12,pursuit:'patrulha',
+                    name:'ESCONDER A CARGA',hint:'+150 ouro · +12 maldição · patrulha após partir',
+                    gold:150,curse:12,pursuit:'patrulha',
                     outcome:'A pólvora passa sob seu convés. A fiscalização logo descobrirá que houve ajuda.'},
                 {id:'report',politicalEvent:'convoy',faction:'corte',
-                    name:'DENUNCIAR O COMBOIO',hint:'+48 ouro · +7 maldição',
-                    gold:48,curse:7,
+                    name:'DENUNCIAR O COMBOIO',hint:'+96 ouro · +7 maldição',
+                    gold:96,curse:7,
                     outcome:'Um recibo lacrado traz a recompensa da Corte. Os contrabandistas lembrarão da denúncia.'},
                 {id:'charts',politicalEvent:'convoy',faction:'sobreviventes',
                     name:'COMPRAR CARTAS CLANDESTINAS',hint:'-15 ouro · +210 radar',
@@ -83,7 +83,7 @@ const SEA_POLITICAL_EVENTS = {
                 choices:[
                     {id:'burn',name:'QUEIMAR A LISTA',hint:'-20 ouro · -13 maldição',cost:20,curse:-13,faction:'sobreviventes',
                         outcome:'Você compra o silêncio do mensageiro e destrói as cópias ao alcance.'},
-                    {id:'profit',name:'COBRAR PELA SEGUNDA LISTA',hint:'+35 ouro · +12 maldição',gold:35,curse:12,faction:'corte',
+                    {id:'profit',name:'COBRAR PELA SEGUNDA LISTA',hint:'+70 ouro · +12 maldição',gold:70,curse:12,faction:'corte',
                         outcome:'Mais uma lista é entregue à Corte. O templo fecha as portas à sua passagem.'}
                 ]
             },
@@ -104,7 +104,7 @@ const SEA_POLITICAL_EVENTS = {
                 title:'O PREÇO DA CARGA ESCONDIDA',
                 lore:'Um naufrágio guarda a segunda metade da carga que você protegeu. Os contrabandistas oferecem pagamento, mas a Corte patrulha a região.',
                 choices:[
-                    {id:'deliver',name:'ENTREGAR A CARGA RESTANTE',hint:'+45 ouro · +9 maldição · perseguição',gold:45,curse:9,pursuit:'patrulha',faction:'sobreviventes',
+                    {id:'deliver',name:'ENTREGAR A CARGA RESTANTE',hint:'+90 ouro · +9 maldição · perseguição',gold:90,curse:9,pursuit:'patrulha',faction:'sobreviventes',
                         outcome:'A carga muda de mãos. O farol da fiscalização se acende atrás da sua embarcação.'},
                     {id:'burn',name:'DESTRUIR AS PROVAS',hint:'-10 maldição · +12 casco',curse:-10,heal:12,faction:'sobreviventes',
                         outcome:'Você queima os barris e recolhe madeira aproveitável do navio.'}
@@ -116,7 +116,7 @@ const SEA_POLITICAL_EVENTS = {
                 choices:[
                     {id:'evidence',name:'RESGATAR AS PROVAS',hint:'+180 radar · -7 maldição',radar:180,curse:-7,faction:'sobreviventes',
                         outcome:'Os registros mostram rotas usadas pela fiscalização. Os sobreviventes terão como contar a história.'},
-                    {id:'erase',name:'APAGAR AS MARCAS DA CORTE',hint:'+38 ouro · +11 maldição',gold:38,curse:11,faction:'corte',
+                    {id:'erase',name:'APAGAR AS MARCAS DA CORTE',hint:'+76 ouro · +11 maldição',gold:76,curse:11,faction:'corte',
                         outcome:'Você recolhe os cofres e afunda os documentos. Os mortos permanecem anônimos.'}
                 ]
             },
@@ -126,7 +126,7 @@ const SEA_POLITICAL_EVENTS = {
                 choices:[
                     {id:'current',name:'DECIFRAR A PASSAGEM',hint:'+15 velocidade · +7 maldição',speed:15,curse:7,faction:'sobreviventes',
                         outcome:'As correntes obedecem ao novo rumo. Você compreende por que o caminho foi escondido.'},
-                    {id:'resell',name:'REVENDER AS CARTAS',hint:'+48 ouro',gold:48,faction:'corte',
+                    {id:'resell',name:'REVENDER AS CARTAS',hint:'+96 ouro',gold:96,faction:'corte',
                         outcome:'O comprador leva os mapas. Você prefere não descobrir quem financiará a próxima travessia.'}
                 ]
             }

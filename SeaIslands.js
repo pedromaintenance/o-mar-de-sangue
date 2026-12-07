@@ -20,12 +20,12 @@ const SEA_ISLANDS = {
     },
     choices: {
         reef: [
-            { id:'pearls', name:'MERGULHAR ENTRE OS CORAIS', hint:'+42 ouro · -9 casco', gold:42, hp:-9 },
+            { id:'pearls', name:'MERGULHAR ENTRE OS CORAIS', hint:'+84 ouro · -9 casco', gold:84, hp:-9 },
             { id:'channel', name:'TRAÇAR O CANAL ESCONDIDO', hint:'+12 velocidade nesta viagem', speed:12 },
             { id:'tide', name:'OUVIR OS PESCADORES', hint:'-12 maldição · +8 casco', curse:-12, heal:8 }
         ],
         ruin: [
-            { id:'relic', name:'ABRIR O COFRE DOS ANTIGOS', hint:'+54 ouro · +12 maldição', gold:54, curse:12 },
+            { id:'relic', name:'ABRIR O COFRE DOS ANTIGOS', hint:'+108 ouro · +12 maldição', gold:108, curse:12 },
             { id:'chart', name:'COPIAR CARTAS DESBOTADAS', hint:'+190 alcance de radar', radar:190 },
             { id:'timbers', name:'RECUPERAR MADEIRAS ANTIGAS', hint:'+25 casco · +8 maldição', heal:25, curse:8 }
         ],
@@ -35,7 +35,7 @@ const SEA_ISLANDS = {
             { id:'knowledge', name:'ESTUDAR AS CARTAS TORTLE', hint:'22 ouro · +230 alcance de radar', cost:22, radar:230 }
         ],
         daegon: [
-            { id:'blood', name:'OFERECER SANGUE AO ÍDOLO', hint:'-18 casco · +85 ouro · +26 maldição', hp:-18, gold:85, curse:26 },
+            { id:'blood', name:'OFERECER SANGUE AO ÍDOLO', hint:'-18 casco · +170 ouro · +26 maldição', hp:-18, gold:170, curse:26 },
             { id:'pact', name:'ACEITAR A PÓLVORA MALDITA', hint:'+8 dano por disparo · +25 maldição', cannon:8, curse:25 },
             { id:'votive', name:'QUEBRAR AS OFERENDAS', hint:'-18 maldição · -25 ouro', cost:25, curse:-18 }
         ],
@@ -45,7 +45,7 @@ const SEA_ISLANDS = {
             { id:'offering', name:'DEPOSITAR UMA OFERENDA', hint:'15 ouro · +20 casco · -12 maldição', cost:15, heal:20, curse:-12 }
         ],
         wreck: [
-            { id:'salvage', name:'RECOLHER OS COFRES PERDIDOS', hint:'+58 ouro · +7 maldição', gold:58, curse:7 },
+            { id:'salvage', name:'RECOLHER OS COFRES PERDIDOS', hint:'+116 ouro · +7 maldição', gold:116, curse:7 },
             { id:'patch', name:'COMPRAR MADEIRA E CORDAME', hint:'20 ouro · +32 casco', cost:20, heal:32 },
             { id:'funeral', name:'HONRAR OS AFOGADOS', hint:'-18 maldição · +12 casco', curse:-18, heal:12 }
         ],
@@ -59,8 +59,8 @@ const SEA_ISLANDS = {
               outcome:'Os náufragos seguem protegidos até a costa. Portomonte ganha testemunhas.' },
             { id:'tribute', faction:'corte',
               name:'VENDER OS NOMES À CORTE',
-              hint:'+60 ouro · +15 maldição',
-              gold:60, curse:15,
+              hint:'+120 ouro · +15 maldição',
+              gold:120, curse:15,
               outcome:'Um agente feérico recolhe a lista. A travessia ficou mais cara para outros.' },
             { id:'bloodpowder', faction:'culto',
               name:'ACEITAR A PÓLVORA DE DAEGON',
@@ -82,7 +82,7 @@ const SEA_ISLANDS = {
         },
         tribute: {
             title:'NOMES ENTREGUES · CORTE FEÉRICA',
-            detail:'Termos: ouro +60 · maldição +15'
+            detail:'Termos: ouro +120 · maldição +15'
         },
         bloodpowder: {
             title:'PÓLVORA RITUAL · CULTO DE DAEGON',

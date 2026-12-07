@@ -59,7 +59,7 @@ const option=c.options(s,s.islandSelected)[0];
 assert.equal(ui.apply(s,option),true);
 assert.equal(s.contract.phase,'chase');
 assert.equal(s.contract.escapeAt,117,'deadline starts at clue, not voyage start');
-assert.equal(s.contract.bounty,240);
+assert.equal(s.contract.bounty,480);
 assert.equal(s.chartWaypointId,null);
 assert.deepEqual([...s.chartDiscovered],[1],'hunted ship is not an island spoiler');
 assert.equal(s.spawnCalls.length,1);
@@ -84,7 +84,7 @@ assert.equal(c.onSink(s,prey),true);
 assert.equal(s.contract.completed,true);assert.equal(s.contract.phase,'complete');
 assert.deepEqual(s.finishCalls,[[true]]);
 assert.equal(c.onSink(s,prey),false,'exactly once');
-assert.equal(s.contract.bounty,240);
+assert.equal(s.contract.bounty,480);
 assert.equal(JSON.stringify({gold:s.gold,curse:s.curse}),state);
 // Escape by natural passage at world rim.
 const fled=newScene();c.init(fled,'hunt');
