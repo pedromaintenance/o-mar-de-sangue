@@ -1,0 +1,623 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>O Mundo que se Lembra</title><style>
+:root{color-scheme:dark}body{margin:0;background:#1d171d;color:#f1e6d4;font:16px/1.55 system-ui}main{max-width:1150px;margin:auto;padding:18px}h1,h2,h3{font-family:Georgia,serif;color:#e0bc8d;line-height:1.2}h1{font-size:2.7rem;margin:.3em 0}small{color:#d4c3b2}a{color:#e0bc8d}section,article{border:1px solid #80664e;border-radius:8px;padding:14px;margin:12px 0;background:#30232b}article{background:#251d24}button,select{font:inherit;background:#49353d;color:inherit;border:1px solid #ad9171;border-radius:5px;padding:8px;margin:4px;min-height:44px;max-width:100%}button:disabled,select:disabled{opacity:.5}button:focus-visible,select:focus-visible{outline:3px solid #dfbe90}blockquote{border-left:3px solid #a98d6b;margin:8px 0;padding-left:12px}.columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}.columns section{margin:0}.fact{border-left:4px solid #a8b4ba;padding-left:12px}.papers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px}.papers article{margin:0}.papers article:nth-child(1){border-top:3px solid #be9e68}.papers article:nth-child(2){border-top:3px solid #aa92cc}.papers article:nth-child(3){border-top:3px solid #a95760}.tabs{display:flex;flex-wrap:wrap;gap:4px}button[aria-pressed="true"]{background:#70534e;border-color:#edc99e}label{display:inline-block}p{overflow-wrap:anywhere}</style></head><body><main>
+<small>O MAR DE SANGUE · CICLO 164 · LABORATÓRIO INTEGRADO · PRÉ-ALFA PÚBLICA</small><p><small>Checkpoint imutável: <a href="https://github.com/pedromaintenance/o-mar-de-sangue/commit/ccdc9f4396f1c4f66b1ade1e9f61e81d74ded7aa">ccdc9f4396f1</a> · <a href="https://pedromaintenance.github.io/o-mar-de-sangue/">Campanha pública v129 (separada)</a></small></p><h1>O Mundo que se Lembra</h1><p>O território registra. As pessoas interpretam. O ambiente inquieta. A tripulação recorda. As instituições disputam o significado.</p><p><small>Uma sessão em RAM, dois relógios independentes. Selecionar localidade é consultar uma região, não navegar fisicamente. Não é campanha Phaser, nem save. Textos ficcionais são propostas autorais.</small></p>
+<section><div id="status" role="status"></div><label>Consultar região <select id="node"></select></label><button id="advance">Avançar território</button><button id="support">Apoiar Corte nas Ruínas (4 suprimentos)</button><button id="reset">Reiniciar tudo</button><p id="message" role="status"></p></section>
+<nav class="tabs" id="tabs" aria-label="Camadas narrativas"></nav><div id="panel"></div>
+<section><h2>Memória comum</h2><p><small>Ordem das observações nesta sessão, não cronologia física compartilhada. O ciclo territorial observado não data a viagem.</small></p><label>Origem <select id="filter"><option value="all">Todas</option><option value="territory">Território</option><option value="dialogue">Conversas</option><option value="nightmare">Ocorrências</option><option value="crew">Tripulação</option></select></label><div id="timeline"></div></section></main>
+<script>
+/* v142 territorial network, standalone; no campaign I/O. */
+const SEA_TERRITORY=(function territoryModule(){
+ const factions=Object.freeze(["sobreviventes","corte","culto"]),names=Object.freeze({sobreviventes:"Sobreviventes",corte:"Corte Feérica",culto:"Culto de Dagon"});
+ const nodes=Object.freeze([
+ ["porto","Portomonte",70,220,8,6,12,[65,30,10]],["demeter","Santuário de Deméter",260,85,5,7,8,[72,20,8]],["ruin","Ruínas da Costa Sul",260,355,3,6,6,[35,57,20]],["reef","Recifes Tabaxi",460,100,6,5,8,[35,33,22]],["altar","Altar de Dagon",465,330,2,6,7,[10,25,75]]
+ ].map(([id,name,x,y,production,demand,stock,power])=>Object.freeze({id,name,x,y,production,demand,stock,power:Object.freeze(power)})));
+ const routes=Object.freeze([["pd","porto","demeter",4],["pr","porto","ruin",4],["rd","reef","demeter",3],["rr","reef","ruin",3],["ra","ruin","altar",4],["ea","reef","altar",2]].map(([id,from,to,capacity])=>Object.freeze({id,from,to,capacity})));
+ const maxRounds=4,clamp=v=>Math.max(0,Math.min(100,v)),safe=n=>Number.isSafeInteger(n)&&n>=0;
+ function create(){return {round:0,action:null,ended:false,nodes:Object.fromEntries(nodes.map(n=>[n.id,{stock:n.stock,power:Object.fromEntries(factions.map((f,i)=>[f,n.power[i]])),shortage:0}])),history:[],totals:{initial:nodes.reduce((a,n)=>a+n.stock,0),produced:0,spent:0,consumed:0,unmet:0,moved:0}};}
+ function control(n){if(!n||!factions.every(f=>safe(n.power?.[f])&&n.power[f]<=100))return null;const order=factions.slice().sort((a,b)=>n.power[b]-n.power[a]);return n.power[order[0]]>=55&&n.power[order[0]]-n.power[order[1]]>=15?order[0]:null;}
+ function routeStatus(s,id){const r=routes.find(x=>x.id===id);if(!r)return null;const a=control(s.nodes[r.from]),b=control(s.nodes[r.to]),opposed=!!a&&!!b&&a!==b,blocked=opposed&&s.nodes[r.from].power[a]>=60&&s.nodes[r.to].power[b]>=60,state=blocked?"blocked":opposed?"disputed":a&&a===b?"secured":"open",base=blocked?0:opposed?Math.floor(r.capacity/2):r.capacity,escorted=s.action?.kind==="escort"&&s.action.route===id;return {id,from:r.from,to:r.to,fromControl:a,toControl:b,state,capacity:escorted?Math.min(r.capacity,base+2):base,escorted};}
+ function canAct(s){return !s.ended&&!s.action&&s.round<maxRounds;}
+ function support(s,node,faction){if(!canAct(s)||!nodes.some(n=>n.id===node)||!factions.includes(faction))return false;const n=s.nodes[node];if(n.stock<4||n.power[faction]>=100)return false;const old=n.power[faction];n.stock-=4;n.power[faction]=clamp(old+12);s.totals.spent+=4;s.action={kind:"support",node,faction,spent:4,gain:n.power[faction]-old};return true;}
+ function escort(s,id){if(!canAct(s))return false;const r=routes.find(x=>x.id===id);if(!r)return false;const q=routeStatus(s,id);if(q.capacity>=r.capacity||s.nodes[r.from].stock<3)return false;s.nodes[r.from].stock-=3;s.totals.spent+=3;s.action={kind:"escort",route:id,spent:3};return true;}
+ function advance(s){
+ if(s.ended||s.round>=maxRounds)return null;const entry={round:s.round+1,action:s.action?{...s.action}:null,shipments:[],regions:[]};
+ for(const n of nodes){s.nodes[n.id].stock+=n.production;s.totals.produced+=n.production;}
+ const available=Object.fromEntries(nodes.map(n=>[n.id,Math.max(0,s.nodes[n.id].stock-n.demand)])),incoming=Object.fromEntries(nodes.map(n=>[n.id,0]));
+ for(const r of routes){const q=routeStatus(s,r.id),dest=nodes.find(n=>n.id===r.to),need=Math.max(0,dest.demand-s.nodes[r.to].stock-incoming[r.to]),amount=Math.min(available[r.from],q.capacity,need);available[r.from]-=amount;s.nodes[r.from].stock-=amount;incoming[r.to]+=amount;s.totals.moved+=amount;entry.shipments.push({...q,amount});}
+ for(const n of nodes)s.nodes[n.id].stock+=incoming[n.id];
+ for(const n of nodes){const v=s.nodes[n.id],before=control(v),consumed=Math.min(v.stock,n.demand),shortage=n.demand-consumed;v.stock-=consumed;v.shortage=shortage;s.totals.consumed+=consumed;s.totals.unmet+=shortage;if(shortage&&before)v.power[before]=clamp(v.power[before]-5);entry.regions.push({id:n.id,consumed,shortage,stock:v.stock,before,after:control(v),power:{...v.power}});}
+ s.round++;s.action=null;s.ended=s.round>=maxRounds;s.history.push(entry);return JSON.parse(JSON.stringify(entry));}
+ function report(s){return JSON.parse(JSON.stringify(s));}
+ return Object.freeze({factions,names,nodes,routes,maxRounds,create,control,routeStatus,canAct,support,escort,advance,report});
+})();
+if(typeof module!=='undefined')module.exports=SEA_TERRITORY;
+
+</script><script>
+/* v143 — isolated captain access, no campaign I/O. */
+const SEA_BORDERS=(function bordersModule(m){
+ const profileIds=Object.freeze(["independent","trusted",...m.factions]);
+ const profiles=Object.freeze(Object.fromEntries(profileIds.map(id=>[id,Object.freeze({name:id==="independent"?"Sem bandeira":id==="trusted"?"Independente reconhecido":"Juramentado · "+m.names[id],allegiance:m.factions.includes(id)?id:null,alignment:Object.freeze(Object.fromEntries(m.factions.map(f=>[f,id==="independent"?30:id==="trusted"?50:id===f?65:10])))})])));
+ function create(){return {...m.create(),captain:{profile:"independent",allegiance:null,alignment:{...profiles.independent.alignment},location:"porto",gold:24,hull:60,acted:false,locked:false,history:[],tolls:Object.fromEntries(m.factions.map(f=>[f,0]))}};}
+ function chooseProfile(s,id){if(!profileIds.includes(id)||s.captain.locked||s.ended||s.round!==0||s.action)return false;const p=profiles[id];Object.assign(s.captain,{profile:id,allegiance:p.allegiance,alignment:{...p.alignment}});return true;}
+ function canCaptain(s){return !s.ended&&s.round<m.maxRounds&&!s.captain.acted;}
+ function portQuote(s,id){
+  if(!m.nodes.some(n=>n.id===id))return null;
+  const f=m.control(s.nodes[id]),c=s.captain,score=f?c.alignment[f]:null;
+  const sworn=!!f&&c.allegiance===f,allowed=!f||sworn||score>=20;
+  const toll=!allowed||!f||sworn?0:score>=40?2:6;
+  const refuge=allowed&&(!f||sworn||score>=40);
+  return {id,authority:f,score,sworn,allowed,toll,refuge,status:!allowed?"denied":sworn?"sworn":!f?"open":score>=40?"trusted":"taxed"};
+ }
+ function travelQuote(s,id){
+  const r=m.routes.find(r=>r.id===id);if(!r)return null;
+  const from=s.captain.location,to=r.from===from?r.to:r.to===from?r.from:null;
+  if(!to)return {id,from,to:null,ok:false,reason:"Rota não incidente",toll:0};
+  const route=m.routeStatus(s,id),port=portQuote(s,to);
+  const reason=!canCaptain(s)?"Ação do capitão indisponível":route.capacity===0?"Bloqueio marítimo":!port.allowed?"Entrada recusada":s.captain.gold<port.toll?"Ouro insuficiente":"";
+  return {id,from,to,ok:!reason,reason,route:route.state,capacity:route.capacity,toll:port.toll,authority:port.authority,portStatus:port.status};
+ }
+ function travel(s,id){
+  const q=travelQuote(s,id);if(!q?.ok)return null;
+  const c=s.captain;c.gold-=q.toll;if(q.authority)c.tolls[q.authority]+=q.toll;c.location=q.to;c.acted=true;c.locked=true;
+  const row={round:s.round+1,kind:"travel",...q};c.history.push({...row});return row;
+ }
+ function refugeQuote(s){
+  const id=s.captain.location,p=portQuote(s,id),v=s.nodes[id];
+  const reason=!canCaptain(s)?"Ação do capitão indisponível":!p?.refuge?"Sem direito de refúgio":s.captain.hull>=100?"Casco íntegro":v.stock<2?"Suprimentos insuficientes":"";
+  return {id,ok:!reason,reason,cost:2,heal:Math.min(20,100-s.captain.hull)};
+ }
+ function refuge(s){const q=refugeQuote(s);if(!q.ok)return null;const c=s.captain;s.nodes[q.id].stock-=q.cost;s.totals.spent+=q.cost;c.hull+=q.heal;c.acted=true;c.locked=true;const row={round:s.round+1,kind:"refuge",...q};c.history.push({...row});return row;}
+ function advance(s){const r=m.advance(s);if(r){s.captain.acted=false;s.captain.locked=true;}return r;}
+ return Object.freeze({...m,profileIds,profiles,create,chooseProfile,canCaptain,portQuote,travelQuote,travel,refugeQuote,refuge,advance});
+})(typeof module!=='undefined'?require('./model.js'):SEA_TERRITORY);
+if(typeof module!=='undefined')module.exports=SEA_BORDERS;
+
+</script><script>
+/* v144 — staged convoy logistics, isolated prototype. */
+const SEA_CONVOYS=(function convoyModule(m){
+ const clamp=v=>Math.max(0,Math.min(100,v));
+ function create(){return {...m.create(),phase:"planning",convoys:[],manifest:null,convoyStats:{loaded:0,delivered:0,returned:0,captured:0,protected:0,detained:0}};}
+ const planning=s=>s.phase==="planning"&&!s.ended;
+ const canAct=s=>planning(s)&&m.canAct(s),canCaptain=s=>planning(s)&&m.canCaptain(s);
+ function chooseProfile(s,id){return planning(s)&&m.chooseProfile(s,id);}
+ function support(s,id,f){return canAct(s)&&m.support(s,id,f);}
+ function escort(s,id){return canAct(s)&&m.escort(s,id);}
+ function travelQuote(s,id){const q=m.travelQuote(s,id);return q&&!planning(s)?{...q,ok:false,reason:"Aguarde a resolução dos comboios"}:q;}
+ function travel(s,id){return canCaptain(s)?m.travel(s,id):null;}
+ function refugeQuote(s){const q=m.refugeQuote(s);return !planning(s)?{...q,ok:false,reason:"Aguarde a resolução dos comboios"}:q;}
+ function refuge(s){return canCaptain(s)?m.refuge(s):null;}
+ function dispatch(s){
+  if(!planning(s)||s.round>=m.maxRounds)return null;
+  s.phase="transit";s.captain.locked=true;
+  for(const n of m.nodes){s.nodes[n.id].stock+=n.production;s.totals.produced+=n.production;}
+  const surplus=Object.fromEntries(m.nodes.map(n=>[n.id,Math.max(0,s.nodes[n.id].stock-n.demand)])),needs=Object.fromEntries(m.nodes.map(n=>[n.id,Math.max(0,n.demand-s.nodes[n.id].stock)]));
+  const routes=m.routes.map(r=>({...m.routeStatus(s,r.id),amount:0}));
+  const order=routes.slice(s.round%routes.length).concat(routes.slice(0,s.round%routes.length));
+  let progress=true;
+  while(progress){progress=false;for(const r of order){if(r.amount>=r.capacity||surplus[r.from]<=0||needs[r.to]<=0)continue;r.amount++;surplus[r.from]--;needs[r.to]--;progress=true;}}
+  s.manifest=routes;
+  s.convoys=routes.filter(r=>r.amount>0).map(r=>{s.nodes[r.from].stock-=r.amount;s.convoyStats.loaded+=r.amount;return {...r,convoyId:"C"+(s.round+1)+"-"+r.id,protected:r.escorted===true,decision:null};});
+  return m.report(s.convoys);
+ }
+ function actionQuote(s,id,kind){
+  const c=s.convoys.find(x=>x.convoyId===id);
+  if(!c||!["protect","capture"].includes(kind))return {ok:false,reason:"Comboio ou ação inválida"};
+  const captain=s.captain,local=captain.location===c.from;
+  const reason=s.phase!=="transit"||s.ended?"Não está em trânsito":captain.acted?"Ação pessoal já utilizada":!local?"Capitão deve estar na origem":c.decision||c.protected?"Comboio já protegido ou decidido":c.state!=="disputed"?"Comboio não exposto":kind==="protect"&&s.nodes[c.from].stock<2?"Suprimentos insuficientes":"";
+  return {ok:!reason,reason,cost:kind==="protect"?2:0,amount:c.amount};
+ }
+ function intervene(s,id,kind){
+  const q=actionQuote(s,id,kind);if(!q.ok)return null;
+  const c=s.convoys.find(x=>x.convoyId===id),captain=s.captain;captain.acted=true;c.decision=kind;
+  if(kind==="protect"){s.nodes[c.from].stock-=2;s.totals.spent+=2;c.protected=true;s.convoyStats.protected++;}
+  else if(c.toControl)captain.alignment[c.toControl]=clamp(captain.alignment[c.toControl]-10);
+  const row={round:s.round+1,kind:"convoy-"+kind,convoyId:id,from:c.from,to:c.to,amount:c.amount,cost:q.cost};captain.history.push({...row});return row;
+ }
+ function resolve(s){
+  if(s.phase!=="transit"||s.ended||!s.manifest)return null;
+  const entry={round:s.round+1,action:s.action?{...s.action}:null,shipments:[],regions:[]};
+  for(const r of s.manifest){
+   const c=s.convoys.find(x=>x.id===r.id),captured=c?.decision==="capture"?r.amount:0,detained=!captured&&c?.state==="disputed"&&!c.protected?Math.min(1,r.amount):0,returned=captured+detained,delivered=r.amount-returned;
+   s.nodes[r.from].stock+=returned;s.nodes[r.to].stock+=delivered;s.totals.moved+=delivered;s.convoyStats.delivered+=delivered;s.convoyStats.returned+=returned;s.convoyStats.captured+=captured;s.convoyStats.detained+=detained;
+   entry.shipments.push({...r,loaded:r.amount,amount:delivered,returned,captured,detained,protected:!!c?.protected,convoyId:c?.convoyId||null});
+  }
+  for(const n of m.nodes){const v=s.nodes[n.id],before=m.control(v),consumed=Math.min(v.stock,n.demand),shortage=n.demand-consumed;v.stock-=consumed;v.shortage=shortage;s.totals.consumed+=consumed;s.totals.unmet+=shortage;if(shortage&&before)v.power[before]=clamp(v.power[before]-5);entry.regions.push({id:n.id,consumed,shortage,stock:v.stock,before,after:m.control(v),power:{...v.power}});}
+  s.round++;s.action=null;s.captain.acted=false;s.ended=s.round>=m.maxRounds;s.phase=s.ended?"ended":"planning";s.convoys=[];s.manifest=null;s.history.push(entry);return m.report(entry);
+ }
+ function advance(s){return s.phase==="planning"?dispatch(s):resolve(s);}
+ return Object.freeze({...m,create,canAct,canCaptain,chooseProfile,support,escort,travelQuote,travel,refugeQuote,refuge,dispatch,actionQuote,intervene,resolve,advance});
+})(typeof module!=='undefined'?require('./borders.js'):SEA_BORDERS);
+if(typeof module!=='undefined')module.exports=SEA_CONVOYS;
+
+</script><script>
+/* v145 — material history and local responses, isolated RAM prototype. */
+const SEA_HISTORY=(function historyModule(m){
+ const titles=Object.freeze({shortage:"Primeiros sinais de escassez",crisis:"Crise de abastecimento",recovery:"Abastecimento restabelecido",authority:"Mudança de autoridade",blockade:"Rota bloqueada",reopened:"Fim do bloqueio",capture:"Carga confiscada",detention:"Carga retida",relief:"Mutirão comunitário",negotiation:"Negociação com a autoridade"});
+ const names=Object.freeze({relief:"Financiar mutirão",negotiation:"Negociar acesso"});
+ const clamp=v=>Math.max(0,Math.min(100,v));
+ function create(){const s=m.create();return {...s,chronicle:{events:[],regions:Object.fromEntries(m.nodes.map(n=>[n.id,{authority:m.control(s.nodes[n.id]),streak:0,shortage:0,unmet:0}])),routes:Object.fromEntries(m.routes.map(r=>[r.id,m.routeStatus(s,r.id).state])),aidPaid:0,diplomacyPaid:0,aidByNode:Object.fromEntries(m.nodes.map(n=>[n.id,0])),extraProduction:0,pending:null,responses:[]}};}
+ function event(s,kind,subject,detail,round=s.round){const e={id:round+":"+kind+":"+subject,round,kind,subject,...detail};if(s.chronicle.events.some(x=>x.id===e.id))return false;s.chronicle.events.push(e);return true;}
+ function responseQuote(s,kind){
+  const c=s.captain,h=s.chronicle,id=c.location,node=h.regions[id],authority=m.control(s.nodes[id]);
+  if(!Object.hasOwn(names,kind))return {ok:false,reason:"Resposta desconhecida"};
+  const cost=kind==="relief"?4:2;
+  const reason=!m.canCaptain(s)?"Ação pessoal indisponível":!node.shortage?"Não há escassez registrada aqui":kind==="negotiation"&&!authority?"Não há autoridade definida":kind==="negotiation"&&c.alignment[authority]>=100?"Relação já no limite":c.gold<cost?"Ouro insuficiente":"";
+  return {kind,id,authority,cost,production:kind==="relief"?2:0,gain:kind==="negotiation"&&authority?Math.min(5,100-c.alignment[authority]):0,ok:!reason,reason};
+ }
+ function respond(s,kind){
+  const q=responseQuote(s,kind);if(!q.ok)return null;
+  const c=s.captain,h=s.chronicle;c.gold-=q.cost;c.acted=true;c.locked=true;
+  if(kind==="relief"){h.aidPaid+=q.cost;h.aidByNode[q.id]+=q.cost;h.pending={node:q.id,amount:q.production};}
+  else{h.diplomacyPaid+=q.cost;c.alignment[q.authority]=clamp(c.alignment[q.authority]+q.gain);}
+  const r={round:s.round+1,kind,node:q.id,authority:q.authority,cost:q.cost,production:q.production,gain:q.gain};h.responses.push({...r});event(s,kind,q.id,{...r},s.round+1);return r;
+ }
+ function dispatch(s){
+  if(s.phase!=="planning"||s.ended||s.round>=m.maxRounds)return null;
+  const h=s.chronicle;
+  if(h.pending){const p=h.pending;s.nodes[p.node].stock+=p.amount;s.totals.produced+=p.amount;h.extraProduction+=p.amount;h.pending=null;}
+  return m.dispatch(s);
+ }
+ function resolve(s){
+  const e=m.resolve(s);if(!e)return null;
+  const h=s.chronicle;
+  for(const r of e.regions){
+   const old=h.regions[r.id],prev=old.authority,streak=r.shortage?old.streak+1:0;
+   if(r.shortage&&streak===1)event(s,"shortage",r.id,{amount:r.shortage});
+   if(streak===2)event(s,"crisis",r.id,{amount:r.shortage,streak});
+   if(!r.shortage&&old.streak>0)event(s,"recovery",r.id,{previousStreak:old.streak});
+   if(prev!==r.after)event(s,"authority",r.id,{from:prev,to:r.after});
+   h.regions[r.id]={authority:r.after,streak,shortage:r.shortage,unmet:old.unmet+r.shortage};
+  }
+  for(const r of e.shipments){
+   if(r.state==="blocked"&&h.routes[r.id]!=="blocked")event(s,"blockade",r.id,{from:r.from,to:r.to});
+   if(r.state!=="blocked"&&h.routes[r.id]==="blocked")event(s,"reopened",r.id,{from:r.from,to:r.to});
+   h.routes[r.id]=r.state;
+   if(r.captured)event(s,"capture",r.id,{amount:r.captured,from:r.from,to:r.to,convoyId:r.convoyId});
+   if(r.detained)event(s,"detention",r.id,{amount:r.detained,from:r.from,to:r.to,convoyId:r.convoyId});
+  }
+  return e;
+ }
+ function advance(s){return s.phase==="planning"?dispatch(s):resolve(s);}
+ function summary(s){const h=s.chronicle;return {round:s.round,ended:s.ended,regions:Object.fromEntries(Object.entries(h.regions).map(([k,v])=>[k,{...v}])),events:h.events.map(e=>({...e})),responses:h.responses.map(r=>({...r})),unmet:s.totals.unmet,aidPaid:h.aidPaid,diplomacyPaid:h.diplomacyPaid,extraProduction:h.extraProduction};}
+ return Object.freeze({...m,titles,responseNames:names,create,responseQuote,respond,dispatch,resolve,advance,summary});
+})(typeof module!=='undefined'?require('./convoys.js'):SEA_CONVOYS);
+if(typeof module!=='undefined')module.exports=SEA_HISTORY;
+
+</script><script>
+/* v138 isolated officers prototype; no runtime, storage or network access. */
+const SEA_CREW=(function crewModule(){
+ const officers=Object.freeze({helm:{name:"Timoneiro",action:"Guinada de emergência"},gunner:{name:"Artilheiro",action:"Fogo seletivo"},carpenter:{name:"Carpinteiro",action:"Mutirão de reparo"},navigator:{name:"Navegador",action:"Reconhecimento"}});
+ const ids=Object.freeze(Object.keys(officers)),parts=Object.freeze(["sails","rudder","port","starboard"]);
+ const finite=(v)=>Number.isFinite(v),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+ function create(){return {phase:"port",officers:[],orders:3,active:null,heading:0,speed:80,hull:100,components:{sails:55,rudder:70,port:20,starboard:100},kits:2,ammo:{chain:6,scatter:6},battery:4,contacts:[{id:"a",type:"corsario",bearing:38,distance:410},{id:"b",type:"fragata",bearing:214,distance:630}],intel:null,stats:{orders:0,turns:0,selectiveSalvos:0,projectiles:0,repairs:0,interrupted:0,recon:0},last:"Escolha dois oficiais."};}
+ function select(s,id){if(s.phase!=="port"||!ids.includes(id))return false;if(s.officers.includes(id)){s.officers=s.officers.filter(x=>x!==id);return true;}if(s.officers.length>=2)return false;s.officers.push(id);return true;}
+ function launch(s){if(s.phase!=="port"||s.officers.length!==2)return false;s.phase="sea";s.last="Expedição iniciada.";return true;}
+ function ready(s,id){return s.phase==="sea"&&s.officers.includes(id)&&s.orders>0&&!s.active;}
+ function spend(s){s.orders--;s.stats.orders++;}
+ function helm(s,dir){if(!ready(s,"helm")||![-1,1].includes(dir)||s.components.rudder<=0)return false;spend(s);s.heading=(s.heading+dir*45+360)%360;s.speed*=.8;s.stats.turns++;s.last="Guinada executada; velocidade reduzida.";return true;}
+ function arm(s){if(!ready(s,"gunner")||s.battery<=1)return false;s.active={kind:"selective"};s.last="Fogo seletivo preparado. Ordem será gasta ao disparar.";return true;}
+ function shoot(s,ammo,side){
+  if(s.phase!=="sea"||!["ball","chain","scatter"].includes(ammo)||!["port","starboard"].includes(side)||s.components[side]<=0||s.active?.kind==="repair"||(ammo!=="ball"&&s.ammo[ammo]<=0))return null;
+  const selective=s.active?.kind==="selective";
+  if(selective&&s.orders<=0)return null;
+  const projectiles=selective?1:s.battery;
+  if(ammo!=="ball")s.ammo[ammo]--;
+  if(selective){spend(s);s.stats.selectiveSalvos++;s.active=null;}
+  s.stats.projectiles+=projectiles;s.last=`Salva ${selective?"seletiva":"normal"}: ${projectiles} projétil(is).`;
+  return {ammo,side,projectiles,selective};
+ }
+ function repair(s,part,assisted=false){
+  if(s.phase!=="sea"||s.active||!parts.includes(part)||!finite(s.components[part])||s.components[part]>=100||s.kits<=0)return false;
+  if(assisted&&!ready(s,"carpenter"))return false;
+  s.active={kind:"repair",part,elapsed:0,duration:assisted?1.5:3,assisted};
+  s.last=assisted?"Mutirão iniciado; ordem e kit serão gastos na conclusão.":"Reparo normal iniciado.";return true;
+ }
+ function tick(s,dt){
+  if(s.phase!=="sea"||s.active?.kind!=="repair"||!finite(dt)||dt<=0)return false;
+  const a=s.active;a.elapsed=Math.min(a.duration,a.elapsed+Math.min(dt,.25));
+  if(a.elapsed<a.duration)return false;
+  if(a.assisted){if(s.orders<=0)return cancel(s);spend(s);}
+  s.kits--;s.components[a.part]=clamp(s.components[a.part]+25,0,100);s.active=null;s.stats.repairs++;s.last="Reparo concluído.";return true;
+ }
+ function cancel(s){if(s.phase!=="sea"||!s.active)return false;s.active=null;s.last="Ordem cancelada; recursos preservados.";return true;}
+ function impact(s,amount){if(s.phase!=="sea"||!finite(amount)||amount<=0)return false;s.hull=clamp(s.hull-amount,0,100);if(s.active?.kind==="repair"){s.active=null;s.stats.interrupted++;}if(s.hull===0){s.phase="ended";s.active=null;}s.last="Impacto recebido.";return true;}
+ function recon(s){if(!ready(s,"navigator"))return false;spend(s);s.intel=s.contacts.map(x=>({...x})).sort((a,b)=>a.distance-b.distance);s.stats.recon++;s.last="Contatos revelados no diário.";return true;}
+ function finish(s){if(s.phase!=="sea")return false;s.phase="ended";s.active=null;s.last="Expedição encerrada.";return true;}
+ return Object.freeze({officers,ids,parts,create,select,launch,ready,helm,arm,shoot,repair,tick,cancel,impact,recon,finish});
+})();
+if(typeof module!=='undefined')module.exports=SEA_CREW;
+
+</script><script>
+/* v139 — material interests prototype, composed with v138; no game runtime. */
+const SEA_CREW_INTERESTS=(function interestsModule(m){
+ const choices=Object.freeze({salvage:Object.freeze({name:"Recuperar toda a carga",gold:100,fatigue:20,safety:-10,solidarity:0}),rescue:Object.freeze({name:"Priorizar o resgate",gold:40,fatigue:15,safety:-5,solidarity:12}),withdraw:Object.freeze({name:"Abandonar o destroço",gold:0,fatigue:0,safety:8,solidarity:-5})});
+ const shares=Object.freeze([30,50]), clamp=(n)=>Math.max(0,Math.min(100,n));
+ function create(){return Object.assign(m.create(),{crew:{fatigue:0,confidence:65,safety:65,solidarity:50,rests:2,share:30,gross:0,encounter:false,settlement:null,watch:0,history:[],stats:{rested:0,refused:0}}});}
+ function record(s,event,detail){s.crew.history.push({event,...detail});}
+ function work(s,amount){s.crew.fatigue=clamp(s.crew.fatigue+amount);}
+ function charter(s,share){if(s.phase!=="port"||!shares.includes(share))return false;s.crew.share=share;return true;}
+ function reason(s){if(s.crew.fatigue>=80)return "Tripulação exausta";if(s.crew.confidence<=25)return "Confiança insuficiente";return "";}
+ function ready(s,id){return m.ready(s,id)&&!reason(s);}
+ function authorize(s,id){if(!m.ready(s,id))return false;const why=reason(s);if(!why)return true;s.crew.stats.refused++;s.last=why+" · ordem extraordinária indisponível.";record(s,"refusal",{officer:id,reason:why});return false;}
+ function helm(s,dir){if(![-1,1].includes(dir)||s.components.rudder<=0||!authorize(s,"helm"))return false;const ok=m.helm(s,dir);if(ok)work(s,12);return ok;}
+ function arm(s){if(s.battery<=1||!authorize(s,"gunner"))return false;return m.arm(s);}
+ function shoot(s,ammo,side){const r=m.shoot(s,ammo,side);if(r)work(s,r.selective?10:8);return r;}
+ function repair(s,part,assisted=false){if(assisted&&(!m.parts.includes(part)||s.components[part]>=100||s.kits<=0||!authorize(s,"carpenter")))return false;return m.repair(s,part,assisted);}
+ function tick(s,dt){const a=s.active;const ok=m.tick(s,dt);if(ok&&a?.kind==="repair"&&!s.active)work(s,a.assisted?18:12);return ok;}
+ function recon(s){if(!authorize(s,"navigator"))return false;const ok=m.recon(s);if(ok)work(s,6);return ok;}
+ function impact(s,amount){const ok=m.impact(s,amount);if(ok){work(s,10);s.crew.safety=clamp(s.crew.safety-5);if(s.active?.kind==="selective"&&reason(s)){m.cancel(s);record(s,"cancel",{task:"selective",reason:reason(s)});}if(s.hull===0)settle(s,"full");}return ok;}
+ function rest(s){const c=s.crew;if(s.phase!=="sea"||s.active||c.rests<=0||c.fatigue<20)return false;c.rests--;c.watch++;c.stats.rested++;c.fatigue=clamp(c.fatigue-30);c.confidence=clamp(c.confidence+5);c.safety=clamp(c.safety+3);record(s,"rest",{watch:c.watch});s.last="Uma janela segura consumida. A tripulação descansou.";return true;}
+ function encounter(s,id){const c=s.crew;if(s.phase!=="sea"||s.active||c.encounter||!Object.hasOwn(choices,id))return false;const e=choices[id];c.encounter=true;c.gross+=e.gold;work(s,e.fatigue);c.safety=clamp(c.safety+e.safety);c.solidarity=clamp(c.solidarity+e.solidarity);record(s,"encounter",{choice:id,gold:e.gold,fatigue:e.fatigue,safety:e.safety,solidarity:e.solidarity});s.last=e.name+" · decisão registrada.";return true;}
+ function preview(s,mode){if(!["full","half","none"].includes(mode))return null;const c=s.crew,recovered=s.hull>0?c.gross:0,owed=Math.floor(recovered*c.share/100),paid=mode==="full"?owed:mode==="half"?Math.floor(owed/2):0;return {mode,gross:c.gross,lost:c.gross-recovered,recovered,share:c.share,owed,paid,arrears:owed-paid,captain:recovered-paid,confidenceDelta:owed===0?0:paid===owed?10:paid>0?-15:-30};}
+ function settle(s,mode){const c=s.crew;if(s.phase!=="ended"||c.settlement)return null;const row=preview(s,mode);if(!row)return null;const before=c.confidence;c.confidence=clamp(c.confidence+row.confidenceDelta);row.appliedConfidence=c.confidence-before;c.settlement=row;record(s,"settlement",{...row});s.last=row.lost?"O naufrágio consumiu a carga; não houve saque recuperado.":row.arrears?"Partilha descumprida: dívida com a tripulação registrada.":"Partilha encerrada.";return {...row};}
+ function finish(s){return m.finish(s);}
+ return Object.freeze({...m,choices,shares,create,charter,reason,ready,helm,arm,shoot,repair,tick,recon,impact,rest,encounter,preview,settle,finish});
+})(typeof module!=='undefined'?require('./model.js'):SEA_CREW);
+if(typeof module!=='undefined')module.exports=SEA_CREW_INTERESTS;
+
+</script><script>
+/* v140 — exclusive predeparture fits, isolated prototype. */
+const SEA_CREW_SPECIALIZATION=(function specializationModule(m){
+ const budget=7;
+ const plans=Object.freeze(Object.fromEntries(Object.entries({
+ balanced:{name:"Convés equilibrado",kits:2,ammoSlots:3,rests:2,rig:0,armor:0,speed:80,damageFactor:1},
+ rapid:{name:"Nau de manobra",kits:1,ammoSlots:2,rests:2,rig:2,armor:0,speed:96,damageFactor:1},
+ fortified:{name:"Fortaleza naval",kits:3,ammoSlots:2,rests:1,rig:0,armor:1,speed:64,damageFactor:.8},
+ raider:{name:"Caçadora de presas",kits:1,ammoSlots:5,rests:1,rig:0,armor:0,speed:80,damageFactor:1},
+ expedition:{name:"Nau expedicionária",kits:2,ammoSlots:2,rests:3,rig:0,armor:0,speed:80,damageFactor:1}
+ }).map(([id,p])=>[id,Object.freeze(p)])));
+ const ids=Object.freeze(Object.keys(plans));
+ const cost=p=>p.kits+p.ammoSlots+p.rests+p.rig+p.armor;
+ function previewPlan(id){if(!ids.includes(id))return null;const p=plans[id];return {...p,chain:p.ammoSlots*2,scatter:p.ammoSlots*2,budget:cost(p)};}
+ function create(){return {...m.create(),plan:"balanced",fit:null,fitStats:{rawImpact:0,absorbed:0}};}
+ function choosePlan(s,id){if(s.phase!=="port"||!ids.includes(id))return false;s.plan=id;return true;}
+ function launch(s){
+  const p=previewPlan(s.plan);
+  if(!p||p.budget!==budget||!m.launch(s))return false;
+  s.fit=Object.freeze({...p});s.kits=p.kits;s.ammo={chain:p.chain,scatter:p.scatter};s.crew.rests=p.rests;s.speed=p.speed;
+  s.last=p.name+" · preparação concluída.";return true;
+ }
+ function impact(s,amount){
+  if(s.phase!=="sea"||!s.fit||!Number.isFinite(amount)||amount<=0)return false;
+  const actual=amount*s.fit.damageFactor;
+  if(!m.impact(s,actual))return false;
+  s.fitStats.rawImpact+=amount;s.fitStats.absorbed+=amount-actual;return true;
+ }
+ function report(s){return {plan:s.plan,fit:s.fit?{...s.fit}:null,officers:[...s.officers],phase:s.phase,hull:s.hull,speed:s.speed,kits:s.kits,ammo:{...s.ammo},rests:s.crew.rests,fatigue:s.crew.fatigue,orders:s.orders,stats:{...s.stats},fitStats:{...s.fitStats},settlement:s.crew.settlement?{...s.crew.settlement}:null};}
+ return Object.freeze({...m,budget,plans,planIds:ids,cost,previewPlan,create,choosePlan,launch,impact,report});
+})(typeof module!=='undefined'?require('./interests.js'):SEA_CREW_INTERESTS);
+if(typeof module!=='undefined')module.exports=SEA_CREW_SPECIALIZATION;
+
+</script><script>
+/* v141 — three voyages in RAM; no runtime or persistent storage. */
+const SEA_CREW_SOCIETY=(function societyModule(m){
+ const maxVoyages=3;
+ function create(){return {...m.create(),society:{voyage:1,treasury:0,debt:0,paidDebt:0,totalRecovered:0,totalSharePaid:0,history:[],repayments:[],closed:false,advanced:false}};}
+ function close(s){
+  const c=s.society,z=s.crew.settlement;
+  if(c.closed||!z)return false;
+  c.treasury+=z.captain;c.debt+=z.arrears;c.totalRecovered+=z.recovered;c.totalSharePaid+=z.paid;
+  c.history.push({voyage:c.voyage,plan:s.plan,officers:[...s.officers],...z,confidence:s.crew.confidence,safety:s.crew.safety,solidarity:s.crew.solidarity});
+  c.closed=true;return true;
+ }
+ function settle(s,mode){const r=m.settle(s,mode);if(r)close(s);return r;}
+ function impact(s,amount){const ok=m.impact(s,amount);if(ok&&s.crew.settlement)close(s);return ok;}
+ function canPay(s){return s.phase==="port"&&s.society.debt>0&&s.society.treasury>0;}
+ function repay(s,mode){
+  if(!canPay(s)||!["all","half"].includes(mode))return null;
+  const c=s.society,amount=Math.min(c.treasury,mode==="all"?c.debt:Math.ceil(c.debt/2));
+  c.treasury-=amount;c.debt-=amount;c.paidDebt+=amount;
+  const before=s.crew.confidence;
+  if(c.debt===0)s.crew.confidence=Math.min(100,before+10);
+  const row={voyage:c.voyage,amount,debt:c.debt,confidence:s.crew.confidence-before};
+  c.repayments.push({...row});s.last="Dívida anterior amortizada: "+amount+" ouro.";return row;
+ }
+ function next(s){
+  const c=s.society;
+  if(s.phase!=="ended"||!c.closed||c.advanced||!s.crew.settlement||c.voyage>=maxVoyages||s.hull<=0)return null;
+  const fresh=create();
+  fresh.society={...JSON.parse(JSON.stringify(c)),voyage:c.voyage+1,closed:false,advanced:false};
+  fresh.crew.confidence=s.crew.confidence;fresh.crew.solidarity=s.crew.solidarity;fresh.crew.safety=s.crew.safety;
+  fresh.crew.share=s.crew.share;fresh.plan=s.plan;c.advanced=true;
+  fresh.last="Nova viagem: compromissos anteriores preservados; fadiga recuperada no porto.";
+  return fresh;
+ }
+ function report(s){return {...m.report(s),society:JSON.parse(JSON.stringify(s.society)),crew:{confidence:s.crew.confidence,safety:s.crew.safety,solidarity:s.crew.solidarity}};}
+ return Object.freeze({...m,maxVoyages,create,settle,impact,canPay,repay,next,report});
+})(typeof module!=='undefined'?require('./specialization.js'):SEA_CREW_SPECIALIZATION);
+if(typeof module!=='undefined')module.exports=SEA_CREW_SOCIETY;
+
+</script><script>
+/* Cycle 159 — narrative read-only prototype. */
+const SEA_ECHOES=(function echoes(W){
+ const voices=Object.freeze({sobreviventes:"Sobreviventes",corte:"Corte Feérica",culto:"Culto de Dagon"});
+ const table=[
+ ["porto","sobreviventes","Feirante humana","A bênção não carrega sacos. Se a próxima barca não chegar, vamos repartir o que sobrou antes de vender."],
+ ["porto","corte","Escrivão itinerante","As colheitas de Portomonte prosperam. Seria sensato reconhecer em contrato quem pode garantir sua circulação."],
+ ["porto","culto","Marinheiro de passagem","Chamam de milagre a água limpa junto ao templo. Pergunto-me o que o mar recebe em troca."],
+ ["demeter","sobreviventes","Jardineira do santuário","A pedra dá alimento, mas precisa de mãos. Há mais gente pedindo abrigo do que gente para cuidar dos canteiros."],
+ ["demeter","corte","Mercador licenciado","A devoção tem seu lugar. As despesas de transportar grão precisam de garantias menos misteriosas."],
+ ["demeter","culto","Peregrino anônimo","Há quem diga que a maré não esquece a água que lhe tiram. Eu não ficaria sozinho na praia."],
+ ["ruin","sobreviventes","Carregador orc","Os homens da Caatinga e os da costa já lutaram juntos. Hoje discutem até quem tem direito ao último barril."],
+ ["ruin","corte","Agente de cobrança","Uma estrada sem dono é uma estrada que qualquer saqueador pode fechar. Oferecemos ordem, mediante condições."],
+ ["ruin","culto","Catador de destroços","Encontrei uma corda sem nó, mas presa por dentro da pedra. Joguei de volta. Não quero saber quem puxava."],
+ ["reef","sobreviventes","Marinheira tabaxi","Meus parentes voltam das viagens com histórias. Desta vez trouxeram uma lista de barcos que não regressaram."],
+ ["reef","corte","Intermediário estrangeiro","As ilhas guardam suas próprias tradições. Um tratado de passagem nos serviria melhor que uma bandeira fincada à força."],
+ ["reef","culto","Passageiro encapuzado","Os monges contam as horas pelo silêncio. Ouvi um sino debaixo d'água entre duas dessas horas."],
+ ["altar","sobreviventes","Sobrevivente de um ataque","Não procurem apenas ouro nos barcos perdidos. Quem nos levou queria gente viva."],
+ ["altar","corte","Informante costeiro","Os ataques não seguem a contabilidade de um pirata. Quem compra passagem não compra necessariamente segurança."],
+ ["altar","culto","Devoto do deus-peixe","O que chamam de perda pode ser oferenda. O que chamam de salvação pode ser apenas adiamento."]
+ ];
+ const rumors=Object.freeze(table.map(([node,faction,speaker,text],i)=>Object.freeze({id:"EC-"+String(i+1).padStart(2,"0"),node,faction,speaker,text,classification:"rumor-ficcional"})));
+ const nodes=Object.fromEntries(W.nodes.map(n=>[n.id,n.name])),routes=Object.fromEntries(W.routes.map(r=>[r.id,r]));
+ const label=id=>voices[id]||"sem autoridade definida";
+ function narrate(e){if(!e||!Number.isSafeInteger(e.round)||e.round<1||e.round>W.maxRounds||typeof e.id!=="string")return null;const n=nodes[e.subject],r=routes[e.subject],route=r?nodes[r.from]+" → "+nodes[r.to]:null;let title,body;
+ switch(e.kind){
+ case "shortage":case "crisis":if(!n||!Number.isSafeInteger(e.amount)||e.amount<=0)return null;title=e.kind==="crisis"?"O segundo ciclo de escassez":"Falta no cais";body=n+": faltaram "+e.amount+" unidades de suprimentos"+(e.kind==="crisis"?" após dois ciclos consecutivos de escassez.":".")+" A crônica não identifica quem passou fome.";break;
+ case "recovery":if(!n||!Number.isSafeInteger(e.previousStreak)||e.previousStreak<1)return null;title="Os armazéns respiram";body=n+": o abastecimento voltou a atender a demanda registrada após "+e.previousStreak+" ciclo(s) de escassez.";break;
+ case "authority":if(!n||![null,...W.factions].includes(e.from)||![null,...W.factions].includes(e.to)||e.from===e.to)return null;title="A bandeira muda";body=n+": "+label(e.from)+" → "+label(e.to)+". A autoridade do modelo mudou; isso não prova conquista militar.";break;
+ case "blockade":case "reopened":if(!route)return null;title=e.kind==="blockade"?"Passagem interditada":"Passagem reaberta";body=route+": "+(e.kind==="blockade"?"o despacho registrou bloqueio.":"o despacho já não registra bloqueio.")+" A crônica não descreve uma batalha.";break;
+ case "capture":case "detention":if(!route||!Number.isSafeInteger(e.amount)||e.amount<=0)return null;title=e.kind==="capture"?"Carga confiscada":"Carga retida";body=route+": "+e.amount+" unidade(s) retornaram à origem por "+(e.kind==="capture"?"captura":"retenção")+". Nenhuma morte é inferida.";break;
+ case "relief":if(!n||e.cost!==4||e.production!==2)return null;title="Mãos nos armazéns";body=n+": foram pagos 4 de ouro para financiar produção adicional de 2 suprimentos no próximo despacho.";break;
+ case "negotiation":if(!n||e.cost!==2||!W.factions.includes(e.authority)||!Number.isSafeInteger(e.gain)||e.gain<1||e.gain>5)return null;title="Uma audiência comprada";body=n+": negociação com "+label(e.authority)+", custo 2 de ouro, relação +"+e.gain+". Não equivale a juramento.";break;
+ default:return null;
+ }return {id:e.id,round:e.round,kind:e.kind,subject:e.subject,title,body,classification:"registro-do-modelo"};}
+ function read(s,node){if(!nodes[node])return null;const region=s?.nodes?.[node];if(!region||!Array.isArray(s.chronicle?.events))return null;const rows=s.chronicle.events.map(narrate).filter(Boolean).filter(e=>e.subject===node||routes[e.subject]?.from===node||routes[e.subject]?.to===node);return {node,name:nodes[node],round:s.round,authority:W.control(region),stock:region.stock,shortage:region.shortage,rumors:rumors.filter(r=>r.node===node).map(r=>({...r})),chronicle:rows};}
+ return Object.freeze({rumors,narrate,read,voices});
+})(typeof module!=='undefined'?require('../guerra-tres-bandeiras/history.js'):SEA_HISTORY);
+if(typeof module!=='undefined')module.exports=SEA_ECHOES;
+
+</script><script>
+/* Cycle 160 — local dialogue memory, read-only territorial access. */
+const SEA_VOICES=(function voices(E,W){
+ const profiles=[
+ ["Mara das Cestas","Humana da Costa Sul","Rebelde silenciosa","Vender o excedente sem deixar as famílias sem alimento","Que a dívida a obrigue a vender sua última semente","Tenho duas medidas escondidas para o dia em que o celeiro público não abrir. Não diga de quem são."],
+ ["Iriel Voss","Elfo itinerante","Colaborador oportunista","Receber comissão por contratos de passagem","Perder o patrono e ficar sujeito aos próprios credores","As cláusulas que ofereço aos capitães não são as mesmas que assinei com meu senhor."],
+ ["Nuno Sal","Humano da Costa Sul","Pactuado com o mar","Comprar uma passagem para fora da costa","Ouvir novamente a voz que atribui às águas","Uma vez prometi devolver ao mar tudo que ele me desse. Hoje não consigo contar o que ainda lhe devo."],
+ ["Lídia Raiz","Humana da Costa Sul","Devota de Deméter","Manter sementes, irrigação e abrigo funcionando","Que a escassez transforme hóspedes em mão de obra cativa","Anoto em separado as famílias que não conseguem pagar. É a minha maneira de não deixar que desapareçam da conta."],
+ ["Serel Âmbar","Meio-elfo","Mercador licenciado","Recuperar o investimento nas cargas","Que uma rota fechada leve consigo seu crédito","O preço que cobro inclui uma dívida antiga. Nem toda a margem vai para mim."],
+ ["O Peregrino de Linho","Humano","Devoto de uma ordem não identificada","Conseguir alimento e pouso sem apresentar documentos","Ser reconhecido pelo nome que abandonou","Não sei se sonhei com o sino ou se o ouvi. Prefiro não chamar isso de revelação."],
+ ["Brag d'Areia","Orc da Caatinga","Trabalhador autônomo","Receber por descarregar barris sem ser roubado","Que a hostilidade entre costa e sertão lhe tire o trabalho","Meu irmão está do outro lado da costa. Não quero escolher uma bandeira para poder procurá-lo."],
+ ["Vesra Tinta","Humana","Informante da Corte","Manter o posto de cobrança e pagar seus subordinados","Ser responsabilizada pela perda de autoridade","Meu superior quer nomes, não explicações. Alguns nomes nos relatórios são inventados por mim."],
+ ["Téo da Rede","Humano da Costa Sul","Contrabandista neutro","Vender metal e madeira recuperados","Que os destroços o levem aonde não quer ir","Aquela corda? Guardei um pedaço. É uma péssima ideia, eu sei."],
+ ["Nima Sete-Ventos","Tabaxi das ilhas","Rebelde silenciosa","Sustentar sua tripulação e levar notícias às ilhas","Voltar para casa sem seus companheiros","Tenho vergonha de admitir que já deixei um barco para trás para salvar o meu."],
+ ["Talun das Contas","Tortle das ilhas monásticas","Intermediário pragmático","Manter as travessias abertas sem entregar a autonomia das ilhas","Que um tratado vire obrigação perpétua","Faço negócios com a Corte, mas guardo uma cópia das contas longe dela."],
+ ["Sibil","Viajante de origem não declarada","Devoto de uma ordem antiga","Obter passagem sem revelar a própria rota","Que suas experiências sejam tomadas por confissão de culto","Se alguém perguntar pelo sino, não diga que fui eu quem ouviu. Nem sei se o som veio do mar."],
+ ["Ema do Casco Partido","Humana da Costa Sul","Refugiada traumatizada","Encontrar desaparecidos e sair das águas perigosas","Ser capturada novamente","O nome que dei ao barqueiro não é o meu. Preciso que continue assim."],
+ ["Rovan Cinza","Meio-orc","Informante remunerado","Ser pago por notícias verificáveis de rotas","Vender uma informação falsa e perder a proteção","Meu contratante não quer saber se os desaparecidos voltam. Só quer saber quanto custa perder um navio."],
+ ["O Vigia das Marés","Kuo-Toa","Devoto de Daegon","Sustentar sua comunidade e cumprir seus ritos","Que sua própria fé seja julgada insuficiente","Não confunda meu medo de falhar com uma prova de que o deus me respondeu."]
+ ];
+ const npcs=Object.freeze(E.rumors.map((r,i)=>{const [name,people,position,interest,fear,secret]=profiles[i];return Object.freeze({id:"VC-"+String(i+1).padStart(2,"0"),rumorId:r.id,node:r.node,voice:r.faction,occupation:r.speaker,name,people,position,interest,fear,secret,rumor:r.text});}));
+ const byId=Object.fromEntries(npcs.map(x=>[x.id,x]));
+ const topics=Object.freeze(["work","fear","news","secret"]),approaches=Object.freeze(["listen","press"]);
+ const viewpoints=Object.freeze({
+ shortage:["Quem depende desse carregamento vai sentir a falta. Não sabemos quem ficou sem comer.","Sem regularidade não há contrato que sobreviva. Quero garantias, não promessas.","Os armazéns vazios fazem alguns escutar o mar. Isso não demonstra a vontade de um deus."],
+ crisis:["Duas rodadas de falta não se resolvem com discursos. Precisamos de gente e mantimentos.","O risco de continuar fornecendo subiu. Quem vai assumir a próxima perda?","Há quem procure um sentido ritual para a falta. Eu não posso demonstrá-lo."],
+ recovery:["Que o abastecimento continue, antes de celebrar.","A rota voltou a ter valor. Resta saber por quanto tempo.","O retorno da carga não me diz o que as águas desejam."],
+ authority:["Mudar a bandeira não garante que a vida melhore.","Quem assina os próximos documentos? É a pergunta que importa para meu ofício.","A autoridade dos homens não encerra a questão do sagrado."],
+ blockade:["Se a passagem fecha, a gente precisa encontrar outro caminho para abastecer a costa.","Uma rota interditada muda o risco de cada contrato.","Uma passagem fechada alimenta presságios; não prova sua causa."],
+ reopened:["Tomara que agora os carregamentos cheguem.","Podemos voltar a discutir o preço da travessia.","Passagem aberta não significa mar seguro."],
+ capture:["A carga voltou à origem. O destino ainda precisa de mantimentos.","Confisco é risco comercial, mesmo sem perda da carga.","Uma carga devolvida não é, por si só, um sinal dos deuses."],
+ detention:["A carga não chegou a quem a esperava. Precisamos saber o que acontece a seguir.","Retenção e entrega não são a mesma coisa nos livros.","Um atraso nas águas não me autoriza a anunciar um milagre."],
+ relief:["O dinheiro foi comprometido; veremos a produção no próximo despacho.","Quero conferir a produção adicional, não só o pagamento.","Quem oferece recursos pode ter muitas razões; não conheço a vontade divina."],
+ negotiation:["A relação melhorou, mas os compromissos de cada lado ainda importam.","Uma audiência tem preço. Uma aliança é outra questão.","Uma negociação entre autoridades não constitui um pacto com o mar."]
+ });
+ const publicNPC=n=>({id:n.id,node:n.node,voice:n.voice,occupation:n.occupation,name:n.name,people:n.people,position:n.position});
+ function create(){return {relations:Object.fromEntries(npcs.map(n=>[n.id,{trust:0,credited:[],pressured:false,revealed:false}])),log:[]};}
+ function list(node){return npcs.filter(n=>n.node===node).map(publicNPC);}
+ function view(d,id){const n=Object.hasOwn(byId,id)?byId[id]:null,r=d?.relations?.[id];return n&&r?{...publicNPC(n),trust:r.trust,revealed:r.revealed}:null;}
+ function talk(d,s,node,id,topic,approach,eventId=null){
+  const n=Object.hasOwn(byId,id)?byId[id]:null,r=d?.relations?.[id];if(!n||n.node!==node||!r||!topics.includes(topic)||!approaches.includes(approach)||!E.read(s,node))return null;
+  const local=E.read(s,node),event=eventId===null?local.chronicle.at(-1):local.chronicle.find(e=>e.id===eventId);if(topic==="news"&&eventId!==null&&!event)return null;if(topic!=="news"&&eventId!==null)return null;
+  let text,kind="testemunho-ficcional",evidence=null;const before=r.trust;
+  if(topic==="secret"){if(r.trust<2||approach==="press"){text="Não vou falar disso com você.";kind="recusa";}else{text=n.secret;kind="confidencia-ficcional";r.revealed=true;}}
+  else if(topic==="work")text="O que eu preciso? "+n.interest+".";
+  else if(topic==="fear")text="O que eu temo? "+n.fear+".";
+  else if(!event){text=n.rumor;kind="rumor-ficcional";}
+  else{const i=W.factions.indexOf(n.voice);text=viewpoints[event.kind][i];kind="interpretacao-ficcional";evidence={...event};}
+  if(approach==="press"&&!r.pressured){r.trust=Math.max(-1,r.trust-1);r.pressured=true;}
+  if(approach==="listen"&&topic!=="secret"&&!r.credited.includes(topic)){r.trust=Math.min(3,r.trust+1);r.credited.push(topic);}
+  const row={npc:id,node,round:s.round,topic,approach,kind,text,evidence,trustBefore:before,trustAfter:r.trust};d.log.push(row);return {...row,evidence:evidence?{...evidence}:null};
+ }
+ return Object.freeze({create,list,view,talk,topics,approaches});
+})(typeof module!=='undefined'?require('./echoes.js'):SEA_ECHOES,typeof module!=='undefined'?require('../guerra-tres-bandeiras/history.js'):SEA_HISTORY);
+if(typeof module!=='undefined')module.exports=SEA_VOICES;
+
+</script><script>
+/* Cycle 161 — fictional environmental encounters; no mechanical effects. */
+const SEA_NIGHTMARES=(function nightmares(E,W){
+ const raw=[
+ ["PM-01","porto",0,null,"A Nau sem Reflexo","Uma nau passa diante dos penhascos. Seu casco recorta a neblina; na água, onde deveria estar a imagem, há apenas a ondulação vermelha.","No vidro de uma vigia, a silhueta da nau parece inteira. Na superfície da água continua ausente.","Mara das Cestas","Não sei se era uma nau. Sei que não ouvi ninguém pedir lugar no cais."],
+ ["PM-02","demeter",1,null,"As Raízes da Maré","Junto à água purificada, raízes crescem sobre a pedra. Uma delas termina numa gota vermelha que permanece suspensa.","A gota não cai enquanto você observa. A raiz continua imóvel quando o vento muda.","Lídia Raiz","Não plantei essa raiz. Também não vou arrancá-la só porque alguém tem medo dela."],
+ ["PM-03","ruin",1,null,"A Corda que Respira","Uma corda emerge de uma fenda nas ruínas. Ela se distende e relaxa sem que suas extremidades se movam.","O movimento tem intervalos irregulares. Não é possível enxergar o interior da fenda.","Téo da Rede","Foi aqui que achei aquele pedaço. Não me pergunte o que havia na outra ponta."],
+ ["PM-04","reef",1,null,"O Sino entre as Horas","Quando o vento cessa, três notas graves atravessam o convés. Não há sino à vista.","A última nota continua audível mesmo depois que as velas voltam a estalar. A direção do som permanece incerta.","Sibil","Ouvi duas notas. Se você ouviu três, não sei dizer qual de nós perdeu alguma coisa."],
+ ["PM-05","altar",2,null,"A Procissão Invertida","Luzes pálidas formam uma fileira abaixo da superfície. As primeiras parecem seguir as últimas.","As luzes se cruzam sem mudar de posição aparente. A profundidade não pode ser estimada pela observação.","O Vigia das Marés","Uma procissão é um caminho que se repete. Isso não me diz quem caminha ali."],
+ ["PM-06","ruin",0,"detention","O Manifesto que Não Seca","Um fragmento de manifesto repousa sobre o cais. A tinta escorre para cima sempre que uma linha fica legível.","O fragmento não permite identificar o navio nem o responsável pela retenção. Há espaços onde deveriam estar os nomes.","Vesra Tinta","Já vi documentos falsos. Nunca vi um que se recusasse a permanecer escrito."],
+ ["PM-07","altar",0,"crisis","A Mesa sob a Água","Sob a superfície, uma mesa comprida aparece posta para convidados. Os pratos estão vazios; as cadeiras voltadas para a costa.","Não se vê ninguém sentado. A figura desaparece quando se tenta observá-la por outro ângulo.","Ema do Casco Partido","Não quero descobrir se estão esperando alguém. Quero voltar para terra."],
+ ["PM-08","ruin",0,"authority","A Bandeira sem Nome","Um pedaço de tecido pendurado numa pedra muda de desenho sem que o vento o mova.","Nenhum dos desenhos permanece tempo suficiente para ser copiado. Não há inscrição legível.","Brag d'Areia","Já vi bandeiras mudarem. Não achei que uma bandeira pudesse esquecer o que era."]
+ ];
+ const catalog=Object.freeze(raw.map(([id,node,minRound,eventKind,title,sighting,inspection,speaker,testimony])=>Object.freeze({id,node,minRound,eventKind,title,sighting,inspection,speaker,testimony})));
+ const byId=Object.fromEntries(catalog.map(x=>[x.id,x]));
+ const clone=x=>JSON.parse(JSON.stringify(x));
+ function create(){return {active:null,history:[]};}
+ function context(s,c){const local=E.read(s,c.node);if(!local||s.round<c.minRound)return null;if(!c.eventKind)return {event:null};const e=local.chronicle.find(x=>x.kind===c.eventKind);return e?{event:{...e}}:null;}
+ function list(d,s,node){if(!E.read(s,node))return [];return catalog.filter(c=>c.node===node).map(c=>{const ctx=context(s,c),done=d.history.some(x=>x.id===c.id);return {id:c.id,title:done?c.title:ctx?"Fenômeno nas proximidades":"Sem ocorrência",status:done?"closed":d.active?.id===c.id?"active":ctx?"available":"locked",available:!!ctx&&!done&&!d.active};});}
+ function enter(d,s,node,id){const c=Object.hasOwn(byId,id)?byId[id]:null;if(!c||c.node!==node||d.active||d.history.some(x=>x.id===id))return null;const ctx=context(s,c);if(!ctx)return null;d.active={id,node,round:s.round,title:c.title,observation:c.sighting,evidence:ctx.event,inspection:null,testimony:null};return clone(d.active);}
+ function investigate(d,kind){const a=d.active;if(!a||!["inspect","ask"].includes(kind))return null;const c=byId[a.id];if(kind==="inspect"){if(a.inspection!==null)return null;a.inspection=c.inspection;return {classification:"observacao-ficcional",text:a.inspection};}if(a.testimony!==null)return null;a.testimony={speaker:c.speaker,text:c.testimony};return {classification:"testemunho-ficcional",...a.testimony};}
+ function leave(d){if(!d.active)return null;const row={...clone(d.active),outcome:"withdrawn",cause:"unresolved"};d.history.push(row);d.active=null;return clone(row);}
+ function current(d){return d.active?clone(d.active):null;}
+ function journal(d){return clone(d.history);}
+ return Object.freeze({create,list,enter,investigate,leave,current,journal,total:catalog.length});
+})(typeof module!=='undefined'?require('./echoes.js'):SEA_ECHOES,typeof module!=='undefined'?require('../guerra-tres-bandeiras/history.js'):SEA_HISTORY);
+if(typeof module!=='undefined')module.exports=SEA_NIGHTMARES;
+
+</script><script>
+/* Cycle 162 — narrative adapter around original crew society. */
+const SEA_MEMORIES=(function memories(C){
+ const roster=Object.freeze([
+ ["helm","Dara dos Penhascos","Humana de Portomonte","Aprendeu a governar barcas entre os penhascos. Sua mãe vende grão no cais.","Pagar o aluguel da mãe e comprar uma barca própria.","Perder o controle do navio diante da costa.","Uma vez abandonei uma amarra para salvar o casco. Ainda sonho com a mão que ficou nela."],
+ ["gunner","Karg Barro-Seco","Orc da Caatinga","Deixou o sertão depois de perder trabalho nas guerras do sul. Aprendeu artilharia em escoltas comerciais.","Juntar dinheiro para reunir os irmãos.","Voltar a trabalhar para quem lhe retém o pagamento.","Já guardei pólvora para uma tripulação que não recebia havia meses. Nunca contei ao patrão."],
+ ["carpenter","Boro Casca-Larga","Tortle das ilhas monásticas","Aprendeu a conservar barcos em sua comunidade. Veio à costa em busca de madeira e ferramentas.","Levar ferramentas ao mosteiro e ensinar aprendizes.","Ver reparos adiados até que alguém pague com a vida.","O primeiro barco que construí não voltou. Nunca soube se a falha era minha."],
+ ["navigator","Isha das Sete Rotas","Tabaxi das ilhas","Viaja para reunir histórias e cartas marítimas. Mantém correspondência com parentes nas ilhas.","Construir um mapa que possa ser compartilhado entre comunidades.","Que seus mapas sejam usados para perseguir refugiados.","Há uma passagem que nunca desenhei. Não é minha para entregar."]
+ ].map(([id,name,people,past,goal,fear,secret])=>Object.freeze({id,name,people,role:C.officers[id].name,past,goal,fear,secret})));
+ const copy=x=>JSON.parse(JSON.stringify(x));
+ const lines={
+ helm:{salvage:"Uma carga inteira pesa no leme. Quero todos de volta ao cais.",rescue:"Há viagens em que voltar com gente vale mais do que voltar com o porão cheio.",withdraw:"Não há vergonha em trazer o navio de volta.",impact:"Senti o golpe no leme. Ainda temos de achar a saída.",repair:"Cada reparo compra um pouco mais de margem para manobrar.",rest:"Até quem governa o leme precisa fechar os olhos.",full:"Posso voltar para casa com a palavra do capitão intacta.",debt:"Minha mãe não paga aluguel com promessas.",lost:"O mar levou o que esperávamos levar para casa.",zero:"Não há partilha a cobrar desta carga."},
+ gunner:{salvage:"Se recuperamos a carga, quero ver a conta inteira no porto.",rescue:"Quarenta moedas ou cem, não se mede uma pessoa pelo peso do saque.",withdraw:"Guarde a pólvora. Ainda vamos precisar dela.",impact:"Confiram as baterias. Não quero outra salva às cegas.",repair:"Prefiro esperar um reparo a disparar de um convés que se desfaz.",rest:"As mãos cansadas erram a carga. Foi bom parar.",full:"A palavra foi cumprida. É assim que uma tripulação permanece junta.",debt:"Prometeram uma parte. Não foi favor, foi trabalho.",lost:"Nenhuma moeda vale um navio perdido.",zero:"Desta vez o porão não rendeu nada para repartir."},
+ carpenter:{salvage:"Espero que haja madeira e ferro nessa carga. O barco não se conserva sozinho.",rescue:"Há coisas que nenhuma bancada conserta. Fizemos o que podíamos.",withdraw:"O casco agradece quando sabemos a hora de desistir.",impact:"Quero olhar as juntas antes que outra pancada nos surpreenda.",repair:"Uma junta refeita é trabalho, não milagre.",rest:"Também se conserva um barco conservando as mãos que trabalham nele.",full:"Já posso pensar nas ferramentas que prometi levar.",debt:"Sem nossa parte, o aprendizado dos que ficaram em terra espera.",lost:"Não há reparo para o que o mar já tomou.",zero:"Nada entrou para repartir; resta cuidar dos vivos."},
+ navigator:{salvage:"Vou anotar a rota, não apenas o preço do que encontramos.",rescue:"Quero registrar de onde vieram os resgatados, se quiserem contar.",withdraw:"Um mapa também precisa marcar o lugar de onde decidimos voltar.",impact:"A posição mudou. Precisamos conferir o rumo.",repair:"A próxima travessia depende dessas mãos.",rest:"O mapa pode esperar uma vigília.",full:"Posso comprar papel e continuar as cartas.",debt:"Uma dívida não desaparece porque o porto ficou para trás.",lost:"Há rotas que terminam sem retorno.",zero:"Não há saque a repartir; ainda há o que registrar."}
+ };
+ function create(){return {ship:C.create(),journal:[],nextId:1};}
+ function log(s,kind,detail,selected=s.ship.officers){const e={id:s.nextId++,voyage:s.ship.society.voyage,kind,detail:copy(detail),voices:selected.map(id=>{const p=roster.find(x=>x.id===id),v=lines[id];let text=kind==="encounter"?v[detail.choice]:kind==="settlement"?v[detail.lost>0?"lost":detail.owed===0?"zero":detail.arrears>0?"debt":"full"]:kind==="refusal"?detail.officer===id?"Não posso cumprir essa ordem nestas condições.":null:v[kind];return text?{officer:id,name:p.name,text,classification:"reacao-ficcional"}:null;}).filter(Boolean)};s.journal.push(e);}
+ function act(s,action,...args){const ship=s.ship,old=ship.crew.history.length,repairs=ship.stats.repairs,oldHull=ship.hull;let result;
+ switch(action){case "select":case "charter":case "choosePlan":case "launch":case "helm":case "arm":case "shoot":case "repair":case "tick":case "cancel":case "impact":case "recon":case "rest":case "encounter":case "finish":case "settle":case "repay":result=C[action](ship,...args);break;case "next":result=C.next(ship);if(!result)return false;s.ship=result;return true;default:return false;}
+ if(action==="impact"&&result)log(s,"impact",{before:oldHull,after:ship.hull,damage:oldHull-ship.hull});
+ if(action==="tick"&&ship.stats.repairs>repairs)log(s,"repair",{completed:ship.stats.repairs-repairs,kits:ship.kits});
+ for(const e of ship.crew.history.slice(old)){if(["encounter","rest","settlement","refusal"].includes(e.event))log(s,e.event,e);}
+ if(action==="repay"&&result){const row={id:s.nextId++,voyage:ship.society.voyage,kind:"repay",detail:copy(result),voices:[]};s.journal.push(row);}
+ return result;
+ }
+ function journal(s){return copy(s.journal);}
+ function profile(id){const p=roster.find(x=>x.id===id);return p?{...p}:null;}
+ return Object.freeze({create,act,journal,profile,roster});
+})(typeof module!=='undefined'?require('../homens-do-conves/society.js'):SEA_CREW_SOCIETY);
+if(typeof module!=='undefined')module.exports=SEA_MEMORIES;
+
+</script><script>
+/* Cycle 163 — faction publications, read-only projection of v145 material history. */
+const SEA_TRUTHS=(function truths(W,E){
+ const factions=Object.freeze([
+  Object.freeze({id:"sobreviventes",name:E.voices.sobreviventes,genre:"Manifesto popular",publisher:"Folha dos Cais",interest:"Abastecimento, autonomia local e trabalho coletivo."}),
+  Object.freeze({id:"corte",name:E.voices.corte,genre:"Boletim comercial / proclamação",publisher:"Chancelaria das Rotas",interest:"Licenças, previsibilidade tributária e autoridade sobre as rotas."}),
+  Object.freeze({id:"culto",name:E.voices.culto,genre:"Sermão / folha devocional",publisher:"Vigília da Maré",interest:"Conversão religiosa e interpretação ritual das adversidades."})
+ ]);
+ // Each row is a proposed fictional argument, not a report or a new historical fact.
+ const texts={
+ shortage:[
+ ["O pão não é privilégio","Se falta suprimento, que se abram as contas e se discutam as reservas. Quem trabalha no cais deve ter voz na distribuição."],
+ ["Pela regularidade do abastecimento","A falta registrada exige compromissos de entrega verificáveis. Recomendamos contratos de passagem e inspeção sob uma autoridade reconhecida."],
+ ["A primeira advertência","Irmãos, lede a falta como chamado à vigília. Não confundais um armazém abastecido com a salvação da alma."]],
+ crisis:[
+ ["Duas marés de falta","Uma falta que se repete não pode ser tratada como mero azar. Reivindicamos contagem pública de reservas e distribuição segundo as necessidades."],
+ ["Medidas extraordinárias de circulação","A persistência da escassez recomenda supervisão temporária dos despachos. Nenhuma concessão deve escapar à disciplina dos contratos."],
+ ["Quando a segunda onda chega","Duas voltas da falta: para nós, um sinal que pede exame da fé. Que a comunidade se reúna e escute os sacerdotes da maré."]],
+ recovery:[
+ ["O direito de respirar","O abastecimento voltou a atender a demanda registrada. Defendamos o acesso conquistado e não entreguemos a distribuição a novos senhores."],
+ ["Restabelecida a regularidade","A normalização é ocasião para renovar garantias comerciais. Propomos que a circulação regular se torne obrigação contratual."],
+ ["A calmaria também prova","A cessação da falta não dispensa a vigília. Agradeçamos a maré sem presumir que entendemos seus desígnios."]],
+ authority:[
+ ["Bandeiras não alimentam","Mudou a autoridade registrada. Perguntemos a quem cabe decidir sobre o trabalho, a circulação e o pão, seja qual for o estandarte."],
+ ["Comunicado de jurisdição","A mudança de autoridade requer que sejam esclarecidos os direitos de passagem e os deveres de cada contratante. A continuidade dos negócios é prioridade."],
+ ["O trono e a corrente","As autoridades mudam; nossa fé afirma que nenhuma bandeira possui o fundo do mar. Julguemos a nova situação à luz dos ritos."]],
+ blockade:[
+ ["O cais não pode viver fechado","A passagem está bloqueada no despacho. Reivindicamos sua reabertura por meios que protejam marinheiros e abasteçam as comunidades."],
+ ["Aviso de interdição","Enquanto perdurar o bloqueio registrado, recomendamos suspender compromissos de entrega nessa rota e negociar condições formais de passagem."],
+ ["A porta fechada","Uma rota fechada lembra aos fiéis os limites do domínio mortal. Que ninguém confunda o mapa com a vontade das profundezas."]],
+ reopened:[
+ ["Que a passagem sirva a todos","O despacho já não registra bloqueio. Exigimos que a circulação reaberta não seja convertida em privilégio dos que podem pagar."],
+ ["Retomada das operações","A rota deixou de constar como bloqueada. Sugerimos revisar contratos e condições de acesso antes de restabelecer os despachos."],
+ ["O caminho concedido","A abertura da passagem é ocasião para oração, não certificado de proteção divina. Nossa vigília prossegue."]],
+ capture:[
+ ["O porão não é de quem manda","O registro aponta carga retornada à origem por captura. Defendemos a publicidade das contas e a voz dos trabalhadores nas decisões sobre a carga."],
+ ["Nota sobre confisco","A captura registrada exige conferência documental e avaliação dos compromissos de entrega. Reivindicamos instâncias reconhecidas de arbitragem."],
+ ["O que retorna","Uma carga que retorna por captura pode ser lida como advertência contra a soberba. Essa é nossa leitura, não prova de intervenção da maré."]],
+ detention:[
+ ["Quem paga pela espera?","A carga retida retornou à origem no registro. Reivindicamos que as perdas e os riscos da espera não sejam transferidos a quem trabalha."],
+ ["Circular sobre retenções","A retenção registrada requer revisão das condições de passagem. Solicitamos esclarecimento formal antes de assumir novas obrigações."],
+ ["O tempo não pertence aos mercadores","A retenção nos convida a pensar na paciência e na dependência dos mortais. Que os fiéis não tomem o atraso por revelação comprovada."]],
+ relief:[
+ ["O trabalho sustenta o cais","Há financiamento registrado para produção adicional no próximo despacho. Defendemos que quem realiza o mutirão decida como repartir seus frutos."],
+ ["Registro de aporte produtivo","O aporte registrado deve ser acompanhado da produção prevista e de sua prestação de contas. Defendemos compromissos claros para proteger o investimento."],
+ ["Mãos e promessa","A contribuição ao mutirão pode ser recebida como gesto de devoção. Que o fruto ainda esperado não seja anunciado como milagre já consumado."]],
+ negotiation:[
+ ["Quem tem acesso à audiência?","O pagamento e a melhora de relação estão registrados. Queremos que a possibilidade de negociar não seja reservada a quem dispõe de ouro."],
+ ["Boletim de entendimento","A negociação registrada melhorou uma relação com a autoridade. Consideramos o diálogo formal útil, sem confundi-lo com juramento ou garantia de acesso."],
+ ["O preço da palavra","A audiência negociada lembra a fragilidade dos acordos terrenos. Para nossa vigília, a fidelidade espiritual não se compra com ouro."]]
+ };
+ function issue(event){
+  const fact=E.narrate(event);
+  if(!fact||!Object.hasOwn(texts,fact.kind)||fact.id!==fact.round+":"+fact.kind+":"+fact.subject)return null;
+  return {fact:{...fact},publications:factions.map((f,i)=>({id:fact.id+":"+f.id,eventId:fact.id,round:fact.round,subject:fact.subject,kind:fact.kind,faction:f.id,publisher:f.publisher,genre:f.genre,title:texts[fact.kind][i][0],body:texts[fact.kind][i][1],classification:"interpretacao-faccional",canonical:false}))};
+ }
+ function read(state,node="all",faction="all",kind="all"){
+  if(node!=="all"&&!W.nodes.some(n=>n.id===node))return null;
+  if(faction!=="all"&&!factions.some(f=>f.id===faction))return null;
+  if(kind!=="all"&&!Object.hasOwn(texts,kind))return null;
+  if(!Array.isArray(state?.chronicle?.events))return null;
+  const seen=new Set(),items=[];
+  for(const event of state.chronicle.events){
+   const bundle=issue(event);if(!bundle||seen.has(bundle.fact.id))continue;
+   const f=bundle.fact,route=W.routes.find(r=>r.id===f.subject);
+   if(node!=="all"&&f.subject!==node&&route?.from!==node&&route?.to!==node)continue;
+   if(kind!=="all"&&f.kind!==kind)continue;
+   seen.add(f.id);
+   items.push({fact:f,publications:bundle.publications.filter(p=>faction==="all"||p.faction===faction)});
+  }
+  return items;
+ }
+ return Object.freeze({factions,kinds:Object.freeze(Object.keys(texts)),issue,read});
+})(typeof module!=="undefined"?require("../guerra-tres-bandeiras/history.js"):SEA_HISTORY,typeof module!=="undefined"?require("./echoes.js"):SEA_ECHOES);
+if(typeof module!=="undefined")module.exports=SEA_TRUTHS;
+
+</script><script>
+/* Cycle 164 — integrated narrative session; independent model clocks. */
+const SEA_REMEMBER=(function remember(W,E,V,N,M,T){
+ const copy=x=>JSON.parse(JSON.stringify(x));
+ const names=Object.freeze({territory:"Crônica territorial",dialogue:"Vozes do Cais",nightmare:"Pesadelos da Maré",crew:"Memórias de Sangue"});
+ const crewActions=Object.freeze(["select","charter","choosePlan","launch","helm","arm","shoot","repair","tick","cancel","impact","recon","rest","encounter","finish","settle","repay","next"]);
+ function create(){return {world:W.create(),dialogue:V.create(),nightmares:N.create(),crew:M.create(),node:"porto",timeline:[],nextSeq:1};}
+ function add(s,source,kind,detail,link=null){const row={seq:s.nextSeq++,source,kind,observedRound:s.world.round,voyage:s.crew.ship.society.voyage,detail:copy(detail),territoryEventId:link};s.timeline.push(row);}
+ function captureTerritory(s,old){for(const raw of s.world.chronicle.events.slice(old)){const fact=E.narrate(raw);if(fact)add(s,"territory",fact.kind,fact,fact.id);}}
+ function territory(s,action,...args){
+  if(N.current(s.nightmares)||!["advance","support","escort","respond","travel","chooseProfile","refuge"].includes(action))return null;
+  const old=s.world.chronicle.events.length,r=W[action](s.world,...args);captureTerritory(s,old);return r;
+ }
+ function selectNode(s,id){if(N.current(s.nightmares)||!W.nodes.some(n=>n.id===id))return false;s.node=id;return true;}
+ function talk(s,id,topic,approach,eventId=null){if(N.current(s.nightmares))return null;const row=V.talk(s.dialogue,s.world,s.node,id,topic,approach,eventId);if(row)add(s,"dialogue",row.kind,row,row.evidence?.id??null);return row;}
+ function enter(s,id){return N.enter(s.nightmares,s.world,s.node,id);}
+ function investigate(s,kind){return N.investigate(s.nightmares,kind);}
+ function leave(s){const row=N.leave(s.nightmares);if(row)add(s,"nightmare","withdrawn",row,row.evidence?.id??null);return row;}
+ function crew(s,action,...args){
+  if(N.current(s.nightmares)||!crewActions.includes(action))return null;
+  const old=s.crew.journal.length,result=M.act(s.crew,action,...args);
+  // Refused orders can legitimately produce a journal entry; read the journal, not truthiness.
+  for(const row of M.journal(s.crew).slice(old))add(s,"crew",row.kind,row);
+  if(action==="next"&&result)add(s,"crew","new-voyage",{voyage:s.crew.ship.society.voyage,debt:s.crew.ship.society.debt});
+  return result;
+ }
+ function archive(s,source="all"){if(source!=="all"&&!Object.hasOwn(names,source))return null;return copy(s.timeline.filter(row=>source==="all"||row.source===source));}
+ function trace(s,eventId){const event=s.world.chronicle.events.find(x=>x.id===eventId),bundle=event?T.issue(event):null;if(!bundle)return null;
+  return {fact:bundle.fact,publications:bundle.publications,related:archive(s).filter(x=>x.territoryEventId===eventId&&x.source!=="territory")};
+ }
+ function view(s){return {region:E.read(s.world,s.node),npcs:V.list(s.node).map(n=>V.view(s.dialogue,n.id)),occurrences:N.list(s.nightmares,s.world,s.node),active:N.current(s.nightmares),publications:T.read(s.world,s.node),crewJournal:M.journal(s.crew),timeline:archive(s)};}
+ return Object.freeze({create,selectNode,territory,talk,enter,investigate,leave,crew,archive,trace,view,names});
+})(typeof module!=="undefined"?require("../guerra-tres-bandeiras/history.js"):SEA_HISTORY,typeof module!=="undefined"?require("./echoes.js"):SEA_ECHOES,typeof module!=="undefined"?require("./voices.js"):SEA_VOICES,typeof module!=="undefined"?require("./nightmares.js"):SEA_NIGHTMARES,typeof module!=="undefined"?require("./memories.js"):SEA_MEMORIES,typeof module!=="undefined"?require("./truths.js"):SEA_TRUTHS);
+if(typeof module!=="undefined")module.exports=SEA_REMEMBER;
+
+</script><script>
+const R=SEA_REMEMBER,W=SEA_HISTORY,E=SEA_ECHOES,M=SEA_MEMORIES,T=SEA_TRUTHS,$=id=>document.getElementById(id);
+let s=R.create(),tab='echoes',npc='',topic='work',eventId='',traceId='',last=null,message='';
+function el(tag,text,parent){const x=document.createElement(tag);x.textContent=text;if(parent)parent.appendChild(x);return x;}
+function btn(parent,text,id,fn,disabled=false){const b=el('button',text,parent);b.dataset.action=id;b.disabled=disabled;b.addEventListener('click',()=>{fn();render();});return b;}
+function opts(sel,items,preferred){sel.replaceChildren();for(const [id,label] of items){const o=el('option',label,sel);o.value=id;}sel.value=items.some(x=>x[0]===preferred)?preferred:items[0]?.[0]||'';}
+function select(parent,label,items,preferred,change,disabled=false){const l=el('label',label+' ',parent),x=el('select','',l);opts(x,items,preferred);x.disabled=disabled;x.addEventListener('change',()=>{change(x.value);render();});return x;}
+function evidence(parent,f){const b=el('div','',parent);b.className='fact';el('small','REGISTRO DO MODELO · '+f.id,b);el('h3',f.title,b);el('p',f.body,b);}
+function papers(parent,items){const row=el('div','',parent);row.className='papers';for(const p of items){const a=el('article','',row);el('small',p.publisher+' · interpretação ficcional',a);el('h3',p.title,a);el('p',p.body,a);}}
+function action(name,...args){const r=R.crew(s,name,...args);message=r?'Ação do convés aceita.':'Ação indisponível ou recusada.';}
+function render(){const v=R.view(s),locked=!!v.active,c=s.crew.ship,b=c.society,k=c.crew,root=$('panel');root.replaceChildren();$('message').textContent=message;
+ $('status').textContent='Território '+s.world.round+'/'+W.maxRounds+' · '+s.world.phase+' | Viagem '+b.voyage+'/3 · '+c.phase+' · dívida '+b.debt+' | '+v.timeline.length+' registros';
+ $('node').value=s.node;$('node').disabled=locked;$('advance').disabled=locked||s.world.ended;$('advance').textContent=s.world.phase==='planning'?'Despachar comboios':'Resolver comboios';$('support').disabled=locked||s.world.phase!=='planning'||!W.canAct(s.world)||s.world.nodes.ruin.stock<4||s.world.nodes.ruin.power.corte>=100;
+ $('tabs').replaceChildren();for(const [id,label] of [['echoes','Ecos'],['voices','Vozes'],['nightmares','Pesadelos'],['crew','Tripulação'],['truths','Três Verdades']]){const x=btn($('tabs'),label,id,()=>{tab=id;},locked&&id!=='nightmares');x.setAttribute('aria-pressed',String(tab===id));}
+ const a=el('section','',root);
+ if(tab==='echoes'){el('h2',v.region.name,a);el('p','Estoque '+v.region.stock+' · escassez '+v.region.shortage+' · autoridade '+(E.voices[v.region.authority]||'indefinida'),a);for(const q of v.region.rumors){el('small',q.speaker+' · rumor ficcional',a);el('blockquote',q.text,a);}for(const f of v.region.chronicle){evidence(a,f);btn(a,'Examinar três versões','trace:'+f.id,()=>{traceId=f.id;tab='truths';});}}
+ if(tab==='voices'){el('h2','Vozes do Cais',a);npc=select(a,'Personagem',v.npcs.map(n=>[n.id,n.name]),npc,x=>{npc=x;last=null;}).value;const p=v.npcs.find(n=>n.id===npc);el('p',p.people+' · '+p.position+' · confiança '+p.trust,a);select(a,'Tópico',[['work','Trabalho'],['fear','Medos'],['news','Notícias'],['secret','Confidência']],topic,x=>{topic=x;last=null;});eventId=select(a,'Notícia',[['','Mais recente / rumor'],...v.region.chronicle.map(f=>[f.id,f.title+' · C'+f.round])],eventId,x=>{eventId=x;},topic!=='news').value;for(const [id,label] of [['listen','Escutar'],['press','Pressionar']])btn(a,label,id,()=>{last=R.talk(s,npc,topic,id,topic==='news'?eventId||null:null);});if(last){el('small',last.kind+' · confiança '+last.trustBefore+' → '+last.trustAfter,a);el('blockquote',last.text,a);if(last.evidence)evidence(a,last.evidence);}}
+ if(tab==='nightmares'){el('h2','Os Pesadelos da Maré',a);if(v.active){const n=v.active;el('h3',n.title,a);el('p',n.observation,a);if(n.evidence){evidence(a,n.evidence);el('small','Contexto, não causa comprovada.',a);}if(n.inspection)el('p',n.inspection,a);if(n.testimony)el('blockquote',n.testimony.speaker+': '+n.testimony.text,a);btn(a,'Examinar','inspect',()=>R.investigate(s,'inspect'),n.inspection!==null);btn(a,'Ouvir testemunha','ask',()=>R.investigate(s,'ask'),n.testimony!==null);btn(a,'Afastar-se e registrar','leave',()=>R.leave(s));}else for(const n of v.occurrences)btn(a,n.title+' · '+n.status,n.id,()=>R.enter(s,n.id),!n.available);}
+ if(tab==='crew'){el('h2','Memórias de Sangue',a);el('p','Casco '+c.hull+' · fadiga '+k.fatigue+' · confiança '+k.confidence+' · partilha '+k.share+'% · tesouro '+b.treasury+' · dívida '+b.debt,a);for(const p of M.roster){const row=el('article','',a);el('h3',p.name+' · '+p.role,row);el('p',p.past,row);el('small','Objetivo: '+p.goal,row);btn(row,c.officers.includes(p.id)?'Retirar':'Selecionar','select:'+p.id,()=>action('select',p.id),c.phase!=='port'||(!c.officers.includes(p.id)&&c.officers.length>=2));}
+ if(c.phase==='port'){for(const n of [30,50])btn(a,'Partilha '+n+'%','share:'+n,()=>action('charter',n));btn(a,'Amortizar dívida','repay',()=>action('repay','all'),!b.debt||!b.treasury);btn(a,'Partir','launch',()=>action('launch'),c.officers.length!==2);}
+ if(c.phase==='sea'){for(const [id,label] of [['salvage','Recuperar carga'],['rescue','Priorizar resgate'],['withdraw','Abandonar destroço']])btn(a,label,id,()=>action('encounter',id),k.encounter);btn(a,'Impacto 20 (fixture)','impact',()=>action('impact',20));btn(a,'Mutirão de velas (fixture)','repair',()=>{if(R.crew(s,'repair','sails',true))for(let i=0;i<6;i++)R.crew(s,'tick',.25);},!c.officers.includes('carpenter')||!c.kits||c.components.sails>=100);btn(a,'Descansar','rest',()=>action('rest'),k.fatigue<20||!k.rests);btn(a,'Encerrar viagem','finish',()=>action('finish'));}
+ if(c.phase==='ended'){for(const [id,label] of [['full','Pagar integral'],['half','Pagar metade'],['none','Não pagar']])btn(a,label,id,()=>action('settle',id),!!k.settlement);btn(a,'Nova viagem','next',()=>action('next'),!b.closed||b.voyage>=3||c.hull<=0);}}
+ if(tab==='truths'){el('h2','As Três Verdades',a);const all=T.read(s.world);traceId=select(a,'Acontecimento',[['','Todas as notícias locais'],...all.map(x=>[x.fact.id,'C'+x.fact.round+' · '+x.fact.title+' · '+x.fact.subject])],traceId,x=>{traceId=x;}).value;if(traceId){const t=R.trace(s,traceId);evidence(a,t.fact);papers(a,t.publications);el('h3','Conversas e ocorrências relacionadas',a);for(const row of t.related)el('p','#'+row.seq+' · '+R.names[row.source]+' · '+(row.detail.text||row.detail.title),a);if(!t.related.length)el('p','Nenhuma observação relacionada nesta sessão.',a);}else{for(const x of v.publications){evidence(a,x.fact);papers(a,x.publications);}if(!v.publications.length)el('p','Nenhum registro local.',a);}}
+ const list=$('timeline');list.replaceChildren();const rows=R.archive(s,$('filter').value||'all');if(!rows.length)el('p','Ainda não há registros.',list);for(const row of rows.slice().reverse()){const t=el('article','',list);el('small','#'+row.seq+' · '+R.names[row.source]+' · '+(row.source==='crew'?'Viagem '+row.voyage:'ciclo observado '+row.observedRound),t);const d=row.detail;el('h3',d.title||row.kind,t);if(row.source==='territory')el('p',d.body,t);if(row.source==='dialogue')el('blockquote',d.text,t);if(row.source==='nightmare'){el('p',d.observation,t);if(d.inspection)el('p',d.inspection,t);if(d.testimony)el('blockquote',d.testimony.speaker+': '+d.testimony.text,t);el('small','Causa indeterminada.',t);}if(row.source==='crew'){el('p',JSON.stringify(d.detail||d),t);for(const x of d.voices||[])el('blockquote',x.name+': '+x.text,t);}if(row.territoryEventId)btn(t,'Ver registro e versões','trace:'+row.territoryEventId,()=>{traceId=row.territoryEventId;tab='truths';},locked);}
+}
+opts($('node'),W.nodes.map(n=>[n.id,n.name]),s.node);$('node').addEventListener('change',()=>{if(R.selectNode(s,$('node').value)){npc='';eventId='';traceId='';last=null;}render();});$('advance').addEventListener('click',()=>{R.territory(s,'advance');last=null;render();});$('support').addEventListener('click',()=>{R.territory(s,'support','ruin','corte');render();});$('filter').value='all';$('filter').addEventListener('change',render);$('reset').addEventListener('click',()=>{s=R.create();tab='echoes';npc='';topic='work';eventId='';traceId='';last=null;message='';$('filter').value='all';render();});render();
+</script></body></html>
