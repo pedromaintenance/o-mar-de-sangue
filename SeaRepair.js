@@ -18,8 +18,9 @@ const SEA_REPAIR=(function repairModule(){
  function tick(s,components,dt,blocked=false){
   if(!s?.active||blocked||!Number.isFinite(dt)||dt<=0)return null;
   const a=s.active;
-  const step=Math.min(dt,.05,Math.max(0,duration-a.elapsed));a.elapsed+=step;s.stats.workSeconds+=step;
-  if(a.elapsed<duration-1e-9)return null;
+  const target=a.assisted===true?duration/2:duration;
+  const step=Math.min(dt,.05,Math.max(0,target-a.elapsed));a.elapsed+=step;s.stats.workSeconds+=step;
+  if(a.elapsed<target-1e-9)return null;
   const before=components?.[a.part];
   if(!Number.isFinite(before)||before<0||before>=100||s.kits<=0){cancel(s,"end");return null;}
   const restored=Math.min(amount,100-before);

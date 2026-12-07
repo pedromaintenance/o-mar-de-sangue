@@ -706,3 +706,7 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-reso
 ### v149 — Um Único Convés (ensaio independente)
 
 [Estado compartilhado](docs/UM-UNICO-CONVES-V149.md). v148 CI 124/124; 183 verificações novas. Casco único, continuidade de avarias, refúgio e reparos com recursos; sem física real ou save. Próximo: oficiais no sandbox naval. Sem publicação.
+
+### v150 — Oficiais de Combate (sandbox opt-in)
+
+[Regras e limites](docs/OFICIAIS-DE-COMBATE-V150.md). 51 verificações do módulo; guinada, tiro seletivo, reparo assistido e alcance de radar ligados à cena real somente no laboratório. CI pendente. Sem integração de campanha.
