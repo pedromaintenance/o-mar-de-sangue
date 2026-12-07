@@ -585,6 +585,10 @@ class Game extends Phaser.Scene {
         this.arsenal=typeof SEA_ARSENAL!=='undefined'&&typeof location!=='undefined'&&SEA_ARSENAL.enabled(new URLSearchParams(location.search),this.navalDamage)?SEA_ARSENAL.create():null;
         this.repairLab=typeof SEA_REPAIR!=='undefined'&&typeof location!=='undefined'&&SEA_REPAIR.enabled(new URLSearchParams(location.search),this.arsenal)?SEA_REPAIR.create():null;
         this.prizeLab=typeof SEA_PRIZE!=='undefined'&&typeof location!=='undefined'&&SEA_PRIZE.enabled(new URLSearchParams(location.search),this.repairLab)?SEA_PRIZE.create():null;
+        const officerConfig=typeof SEA_OFFICERS!=='undefined'&&typeof location!=='undefined'?SEA_OFFICERS.config(new URLSearchParams(location.search),this):null;
+        this.officerLab=officerConfig?SEA_OFFICERS.create(officerConfig):null;
+        this.liveConvoy=null;
+        const liveConfig=typeof SEA_LIVE_CONVOY!=='undefined'&&typeof location!=='undefined'?SEA_LIVE_CONVOY.parse(new URLSearchParams(location.search),this):null;
         this.shipStats = SeaProfile.stats(this.profile);
         SEA_FACTION_POLITICS.shipStats(this);
         // Normaliza o atlas do chefe em runtime. A arte original tem 4 quadros
@@ -727,6 +731,7 @@ class Game extends Phaser.Scene {
             const test=this.spawnEnemy('fragata',670,{capturable:true});
             if(test)test.label?.setText('⚓ LABORATÓRIO · FRAGATA CAPTURÁVEL');
         }
+        if(liveConfig)SEA_LIVE_CONVOY.start(this,liveConfig);
         SEA_POLITICAL_EVENTS.init(this);
         SEA_MUSIC.load();
         SEA_AUDIO.bind(this, SEA_DESKTOP ? 520 : 468, 22, true);
@@ -754,6 +759,8 @@ class Game extends Phaser.Scene {
                 this.prizeTexts.push(this.add.text(h.x,h.y,'',{fontFamily:'monospace',fontSize:'13px',align:'center',color:'#f2d3a7'}).setOrigin(.5).setScrollFactor(0).setDepth(114).setVisible(false));
             }
         }
+        this.officerText=null;
+        if(this.officerLab)this.officerText=this.add.text(SEA_VIEW.width/2,165,'',{fontFamily:'monospace',fontSize:'12px',align:'center',color:'#f2d3a7',backgroundColor:'#251b20'}).setOrigin(.5).setScrollFactor(0).setDepth(114);
         if (this.bossAlert) this.announce(this.bossAlert);
         this.keys = this.input.keyboard.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,SPACE,Q,E,R,ESC,P,ENTER,F,M');
         // Não vincular eventos de disparo imediato: updateCannonCharge
@@ -773,6 +780,8 @@ class Game extends Phaser.Scene {
         if(this.repairLab){this.input.keyboard.on('keydown-G',this.onRepairSelect);this.input.keyboard.on('keydown-H',this.onRepairAction);}
         this.onPrizeSelect=e=>{if(!e?.repeat)this.cyclePrize();};this.onPrizeConfirm=e=>{if(!e?.repeat)this.resolvePrize();};
         if(this.prizeLab){this.input.keyboard.on('keydown-J',this.onPrizeSelect);this.input.keyboard.on('keydown-K',this.onPrizeConfirm);}
+        this.onOfficer=e=>{if(!e?.repeat&&this.officerLab){const id={Digit1:'helm',Digit2:'gunner',Digit3:'carpenter',Digit4:'navigator'}[e.code];if(id){const ok=SEA_OFFICERS.command(this,id,e.shiftKey?-1:1);this.announce(ok?'OFICIAL · '+SEA_OFFICERS.labels[id]:'ORDEM INDISPONÍVEL');this.updateHUD();}}};
+        if(this.officerLab)this.input.keyboard.on('keydown',this.onOfficer);
         // Q/E/ESPAÇO agora são lidos enquanto estão pressionados por quadro.
         // Não disparar instantaneamente no keydown.
         this.input.keyboard.on('keydown-ESC', this.onPause);
@@ -818,6 +827,7 @@ class Game extends Phaser.Scene {
             if(this.arsenal)this.input.keyboard.off('keydown-T',this.onArsenal);
             if(this.repairLab){this.input.keyboard.off('keydown-G',this.onRepairSelect);this.input.keyboard.off('keydown-H',this.onRepairAction);}
             if(this.prizeLab){this.input.keyboard.off('keydown-J',this.onPrizeSelect);this.input.keyboard.off('keydown-K',this.onPrizeConfirm);}
+            if(this.officerLab)this.input.keyboard.off('keydown',this.onOfficer);
             SEA_PERFORMANCE.detach(this);
             this.input.keyboard.off('keydown', this.onPauseMenuKey);
         });
@@ -1405,9 +1415,11 @@ class Game extends Phaser.Scene {
             const battery=sign<0?'port':'starboard';
             if(this.navalDamage&&!SEA_NAVAL_DAMAGE.available(this.navalDamage,battery))continue;
             if (this.time.now - this[key] < this.shipStats.reload*(this.navalDamage?SEA_NAVAL_DAMAGE.reload(this.navalDamage,battery):1)) continue;
-            const count = this.shipStats.balls;
+            const selective=!!this.officerLab&&SEA_OFFICERS.selective(this,this.shipStats.balls);
+            const count = selective?1:this.shipStats.balls;
             const ammo=this.arsenal?SEA_ARSENAL.consume(this.arsenal,count):null;
             if(this.arsenal&&!ammo)continue;
+            if(selective)SEA_OFFICERS.acceptShot(this,true);
             this[key] = this.time.now;
             fired = true;
             for (let j = 0; j < count; j++) {
@@ -1816,6 +1828,11 @@ class Game extends Phaser.Scene {
 
     sinkEnemy(enemy, ramming = false) {
         if (enemy.dead) return;
+        if(this.liveConvoy&&SEA_LIVE_CONVOY.matches(this,enemy)){
+            SEA_LIVE_CONVOY.record(this,enemy,'sunk');enemy.dead=true;
+            for(const k of ['ship','wake','bar','label'])enemy[k]?.destroy?.();
+            this.announce('COMBOIO AFUNDADO · CARGA PERDIDA');return;
+        }
         // Um transporte capturável é incapacitado em vez de conceder uma morte,
         // saque ou progresso de missão. Outros inimigos seguem intocados.
         if(enemy.capturable&&!enemy.captured){
@@ -1912,8 +1929,9 @@ class Game extends Phaser.Scene {
         SEA_MUSIC.tick(Math.min((delta || 16) / 1000, .05),
             SEA_MUSIC.resolveMood(this));
         if (this.ended || this.sinking) return;
-        if(this.atlasOpen||this.islandDocked||this.pausedByCaptain)
-            this.resetCannonCharge();
+        if(this.atlasOpen||this.islandDocked||this.pausedByCaptain){
+            this.resetCannonCharge();if(this.officerLab)SEA_OFFICERS.cancelArm(this);
+        }
         // Xbox View (button 8) opens/returns the voyage atlas. Pause and
         // island dialogs take precedence; no fire or ship physics under it.
         if (this.atlasOpen) {
@@ -2030,7 +2048,9 @@ class Game extends Phaser.Scene {
         this.progressBattle(dt);
         if (this.ended) return;
         if(this.repairLab?.active){
+            const assisted=this.repairLab.active.assisted===true;
             const result=SEA_REPAIR.tick(this.repairLab,this.navalDamage,dt,!!(this.pausedByCaptain||this.atlasOpen||this.islandDocked));
+            if(result&&this.officerLab)SEA_OFFICERS.acceptRepair(this,assisted,result);
             if(result)this.announce('REPARO CONCLUÍDO · '+SEA_NAVAL_DAMAGE.labels[result.part]+' +'+Math.round(result.restored)+'%');
         }
         if (this.shipStats.repair > 0 && this.elapsed * 1000 - this.lastDamageTime > 5300) {
@@ -2628,10 +2648,11 @@ class Game extends Phaser.Scene {
         if(this.repairSelectText&&this.repairActionText){
             const r=this.repairLab,part=SEA_NAVAL_DAMAGE.labels[r.selected];
             const left=part+' '+Math.ceil(this.navalDamage[r.selected])+'%\nG / D← · ALVO';
-            const right=r.active?'REPARANDO '+Math.floor(r.active.elapsed/SEA_REPAIR.duration*100)+'%\nH / D→ CANCELAR':(r.kits?'REPARAR '+r.kits+'/'+SEA_REPAIR.capacity:'SEM KITS')+'\nH / D→ · AÇÃO';
+            const right=r.active?'REPARANDO '+Math.floor(r.active.elapsed/(r.active.assisted?SEA_REPAIR.duration/2:SEA_REPAIR.duration)*100)+'%\nH / D→ CANCELAR':(r.kits?'REPARAR '+r.kits+'/'+SEA_REPAIR.capacity:'SEM KITS')+'\nH / D→ · AÇÃO';
             if(this.repairSelectText.text!==left)this.repairSelectText.setText(left);
             if(this.repairActionText.text!==right)this.repairActionText.setText(right);
         }
+        if(this.officerText){const t=SEA_OFFICERS.summary(this);if(this.officerText.text!==t)this.officerText.setText(t);}
         if(this.prizeTexts){
             const p=this.prizeLab.pending,visible=!!p;
             this.prizePanels.forEach(o=>o.setVisible(visible));this.prizeTexts.forEach(o=>o.setVisible(visible));
@@ -2648,7 +2669,7 @@ class Game extends Phaser.Scene {
     }
     drawRadar() {
         if (!this.radar || !this.player) return;
-        const x = SEA_DESKTOP ? SEA_VIEW.width - 82 : 390, y = 187, size = 74, range = this.shipStats.radar, g = this.radar;
+        const x = SEA_DESKTOP ? SEA_VIEW.width - 82 : 390, y = 187, size = 74, range = this.shipStats.radar*(this.officerLab?SEA_OFFICERS.radar(this):1), g = this.radar;
         g.clear(); g.fillStyle(0x091216, .96); g.fillRoundedRect(x - 40, y - 35, 80, 80, 4);
         g.lineStyle(1, 0x977658, .91); g.strokeRect(x - 40, y - 35, 80, 80);
         g.lineStyle(1, 0x6b716c, .29); g.strokeCircle(x, y + 5, 24);
@@ -2703,6 +2724,10 @@ class Game extends Phaser.Scene {
         for(const key of ['ship','wake','bar','label'])e[key]?.destroy?.();
         this.capturedVessels=(this.capturedVessels||0)+1;this.islandCandidate=null;
         this.anchorButton?.setVisible(false);this.anchorText?.setVisible(false);this.anchorHint?.setVisible(false);this.anchorPulse?.clear();
+        if(this.liveConvoy&&SEA_LIVE_CONVOY.matches(this,e)){
+            SEA_LIVE_CONVOY.record(this,e,'captured');this.prizeLab.pending=null;
+            this.announce('COMBOIO CAPTURADO · EXPORTE O RELATÓRIO AO ENCERRAR');this.updateHUD();return true;
+        }
         this.announce('PRESA CAPTURADA · ESCOLHA SEU DESTINO');this.updateHUD();return true;
     }
     cyclePrize() {
@@ -2796,6 +2821,7 @@ class Game extends Phaser.Scene {
     }
     finish(won, withdrawn = false) {
         if (this.ended || this.resultsBanked) return;
+        if(this.officerLab)SEA_OFFICERS.cancelArm(this);
         if(this.repairLab?.active)SEA_REPAIR.cancel(this.repairLab,'end');
         if(this.prizeLab)SEA_PRIZE.finish(this.prizeLab);
         if(this.contractFlowOffer&&won&&!this.contract?.completed){won=false;withdrawn=true;}
@@ -2877,6 +2903,8 @@ class Game extends Phaser.Scene {
             if(this.arsenal){report.economyLab.format='mar-de-sangue-arsenal-lab';report.economyLab.arsenal=SEA_ARSENAL.report(this.arsenal);}
             if(this.repairLab){report.economyLab.format='mar-de-sangue-repair-lab';report.economyLab.repairs=SEA_REPAIR.report(this.repairLab);}
             if(this.prizeLab){report.economyLab.format='mar-de-sangue-prize-lab';report.economyLab.prizes=SEA_PRIZE.report(this.prizeLab);report.economyLab.build='v136';report.economyLab.finalWave=this.wave;report.economyLab.sampleKind='unclassified';}
+            if(this.liveConvoy){report.economyLab.liveConvoy=SEA_LIVE_CONVOY.report(this);report.economyLab.liveConvoyBuild='v151';report.economyLab.build='v151';}
+            if(this.officerLab){report.economyLab.officers=SEA_OFFICERS.report(this);report.economyLab.officerBuild='v150';report.economyLab.sampleKind='unclassified';}
             if(this.contractFlowOffer){
                 report.economyLab.contractInstance=this.contractFlowOffer.id;
                 report.economyLab.route=this.contract?.route||null;

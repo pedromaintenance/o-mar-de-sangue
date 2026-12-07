@@ -20,6 +20,8 @@ const {chromium}=require('playwright-core');
    // Fixture: isolated target and controlled projectile trajectories, not natural play.
    for(const e of s.enemies){e.ship?.destroy();e.wake?.destroy();e.bar?.destroy();e.label?.destroy();}s.enemies=[];
    for(const p of s.shots)p.object?.destroy();s.shots=[];s.islands=[];s.nextSpawnTime=1e9;
+   // Isolate capture payout from unrelated map treasure pickups (v142 transient gold failure).
+   for(const t of s.treasures){if(!t.taken)t.coin?.destroy();}s.treasures=[];
    const e=s.spawnEnemy('corsario',400);if(!e?.navalDamage)throw Error('Target unavailable');
    e.heading=0;e.hp=e.maxhp; e.neutral=false;
    function hit(ammo,dx,dy){const r=e.radius+40,x=e.x+dx*r,y=e.y+dy*r;

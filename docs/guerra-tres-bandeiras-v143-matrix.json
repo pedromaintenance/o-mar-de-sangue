@@ -1,0 +1,455 @@
+{
+  "kind": "deterministic-quotes-not-playtests",
+  "rows": [
+    {
+      "profile": "independent",
+      "escalation": false,
+      "port": "porto",
+      "authority": "sobreviventes",
+      "allowed": true,
+      "toll": 6,
+      "refuge": false
+    },
+    {
+      "profile": "independent",
+      "escalation": false,
+      "port": "demeter",
+      "authority": "sobreviventes",
+      "allowed": true,
+      "toll": 6,
+      "refuge": false
+    },
+    {
+      "profile": "independent",
+      "escalation": false,
+      "port": "ruin",
+      "authority": "corte",
+      "allowed": true,
+      "toll": 6,
+      "refuge": false
+    },
+    {
+      "profile": "independent",
+      "escalation": false,
+      "port": "reef",
+      "authority": null,
+      "allowed": true,
+      "toll": 0,
+      "refuge": true
+    },
+    {
+      "profile": "independent",
+      "escalation": false,
+      "port": "altar",
+      "authority": "culto",
+      "allowed": true,
+      "toll": 6,
+      "refuge": false
+    },
+    {
+      "profile": "independent",
+      "escalation": true,
+      "port": "porto",
+      "authority": "sobreviventes",
+      "allowed": true,
+      "toll": 6,
+      "refuge": false
+    },
+    {
+      "profile": "independent",
+      "escalation": true,
+      "port": "demeter",
+      "authority": "sobreviventes",
+      "allowed": true,
+      "toll": 6,
+      "refuge": false
+    },
+    {
+      "profile": "independent",
+      "escalation": true,
+      "port": "ruin",
+      "authority": "corte",
+      "allowed": true,
+      "toll": 6,
+      "refuge": false
+    },
+    {
+      "profile": "independent",
+      "escalation": true,
+      "port": "reef",
+      "authority": null,
+      "allowed": true,
+      "toll": 0,
+      "refuge": true
+    },
+    {
+      "profile": "independent",
+      "escalation": true,
+      "port": "altar",
+      "authority": "culto",
+      "allowed": true,
+      "toll": 6,
+      "refuge": false
+    },
+    {
+      "profile": "trusted",
+      "escalation": false,
+      "port": "porto",
+      "authority": "sobreviventes",
+      "allowed": true,
+      "toll": 2,
+      "refuge": true
+    },
+    {
+      "profile": "trusted",
+      "escalation": false,
+      "port": "demeter",
+      "authority": "sobreviventes",
+      "allowed": true,
+      "toll": 2,
+      "refuge": true
+    },
+    {
+      "profile": "trusted",
+      "escalation": false,
+      "port": "ruin",
+      "authority": "corte",
+      "allowed": true,
+      "toll": 2,
+      "refuge": true
+    },
+    {
+      "profile": "trusted",
+      "escalation": false,
+      "port": "reef",
+      "authority": null,
+      "allowed": true,
+      "toll": 0,
+      "refuge": true
+    },
+    {
+      "profile": "trusted",
+      "escalation": false,
+      "port": "altar",
+      "authority": "culto",
+      "allowed": true,
+      "toll": 2,
+      "refuge": true
+    },
+    {
+      "profile": "trusted",
+      "escalation": true,
+      "port": "porto",
+      "authority": "sobreviventes",
+      "allowed": true,
+      "toll": 2,
+      "refuge": true
+    },
+    {
+      "profile": "trusted",
+      "escalation": true,
+      "port": "demeter",
+      "authority": "sobreviventes",
+      "allowed": true,
+      "toll": 2,
+      "refuge": true
+    },
+    {
+      "profile": "trusted",
+      "escalation": true,
+      "port": "ruin",
+      "authority": "corte",
+      "allowed": true,
+      "toll": 2,
+      "refuge": true
+    },
+    {
+      "profile": "trusted",
+      "escalation": true,
+      "port": "reef",
+      "authority": null,
+      "allowed": true,
+      "toll": 0,
+      "refuge": true
+    },
+    {
+      "profile": "trusted",
+      "escalation": true,
+      "port": "altar",
+      "authority": "culto",
+      "allowed": true,
+      "toll": 2,
+      "refuge": true
+    },
+    {
+      "profile": "sobreviventes",
+      "escalation": false,
+      "port": "porto",
+      "authority": "sobreviventes",
+      "allowed": true,
+      "toll": 0,
+      "refuge": true
+    },
+    {
+      "profile": "sobreviventes",
+      "escalation": false,
+      "port": "demeter",
+      "authority": "sobreviventes",
+      "allowed": true,
+      "toll": 0,
+      "refuge": true
+    },
+    {
+      "profile": "sobreviventes",
+      "escalation": false,
+      "port": "ruin",
+      "authority": "corte",
+      "allowed": false,
+      "toll": 0,
+      "refuge": false
+    },
+    {
+      "profile": "sobreviventes",
+      "escalation": false,
+      "port": "reef",
+      "authority": null,
+      "allowed": true,
+      "toll": 0,
+      "refuge": true
+    },
+    {
+      "profile": "sobreviventes",
+      "escalation": false,
+      "port": "altar",
+      "authority": "culto",
+      "allowed": false,
+      "toll": 0,
+      "refuge": false
+    },
+    {
+      "profile": "sobreviventes",
+      "escalation": true,
+      "port": "porto",
+      "authority": "sobreviventes",
+      "allowed": true,
+      "toll": 0,
+      "refuge": true
+    },
+    {
+      "profile": "sobreviventes",
+      "escalation": true,
+      "port": "demeter",
+      "authority": "sobreviventes",
+      "allowed": true,
+      "toll": 0,
+      "refuge": true
+    },
+    {
+      "profile": "sobreviventes",
+      "escalation": true,
+      "port": "ruin",
+      "authority": "corte",
+      "allowed": false,
+      "toll": 0,
+      "refuge": false
+    },
+    {
+      "profile": "sobreviventes",
+      "escalation": true,
+      "port": "reef",
+      "authority": null,
+      "allowed": true,
+      "toll": 0,
+      "refuge": true
+    },
+    {
+      "profile": "sobreviventes",
+      "escalation": true,
+      "port": "altar",
+      "authority": "culto",
+      "allowed": false,
+      "toll": 0,
+      "refuge": false
+    },
+    {
+      "profile": "corte",
+      "escalation": false,
+      "port": "porto",
+      "authority": "sobreviventes",
+      "allowed": false,
+      "toll": 0,
+      "refuge": false
+    },
+    {
+      "profile": "corte",
+      "escalation": false,
+      "port": "demeter",
+      "authority": "sobreviventes",
+      "allowed": false,
+      "toll": 0,
+      "refuge": false
+    },
+    {
+      "profile": "corte",
+      "escalation": false,
+      "port": "ruin",
+      "authority": "corte",
+      "allowed": true,
+      "toll": 0,
+      "refuge": true
+    },
+    {
+      "profile": "corte",
+      "escalation": false,
+      "port": "reef",
+      "authority": null,
+      "allowed": true,
+      "toll": 0,
+      "refuge": true
+    },
+    {
+      "profile": "corte",
+      "escalation": false,
+      "port": "altar",
+      "authority": "culto",
+      "allowed": false,
+      "toll": 0,
+      "refuge": false
+    },
+    {
+      "profile": "corte",
+      "escalation": true,
+      "port": "porto",
+      "authority": "sobreviventes",
+      "allowed": false,
+      "toll": 0,
+      "refuge": false
+    },
+    {
+      "profile": "corte",
+      "escalation": true,
+      "port": "demeter",
+      "authority": "sobreviventes",
+      "allowed": false,
+      "toll": 0,
+      "refuge": false
+    },
+    {
+      "profile": "corte",
+      "escalation": true,
+      "port": "ruin",
+      "authority": "corte",
+      "allowed": true,
+      "toll": 0,
+      "refuge": true
+    },
+    {
+      "profile": "corte",
+      "escalation": true,
+      "port": "reef",
+      "authority": null,
+      "allowed": true,
+      "toll": 0,
+      "refuge": true
+    },
+    {
+      "profile": "corte",
+      "escalation": true,
+      "port": "altar",
+      "authority": "culto",
+      "allowed": false,
+      "toll": 0,
+      "refuge": false
+    },
+    {
+      "profile": "culto",
+      "escalation": false,
+      "port": "porto",
+      "authority": "sobreviventes",
+      "allowed": false,
+      "toll": 0,
+      "refuge": false
+    },
+    {
+      "profile": "culto",
+      "escalation": false,
+      "port": "demeter",
+      "authority": "sobreviventes",
+      "allowed": false,
+      "toll": 0,
+      "refuge": false
+    },
+    {
+      "profile": "culto",
+      "escalation": false,
+      "port": "ruin",
+      "authority": "corte",
+      "allowed": false,
+      "toll": 0,
+      "refuge": false
+    },
+    {
+      "profile": "culto",
+      "escalation": false,
+      "port": "reef",
+      "authority": null,
+      "allowed": true,
+      "toll": 0,
+      "refuge": true
+    },
+    {
+      "profile": "culto",
+      "escalation": false,
+      "port": "altar",
+      "authority": "culto",
+      "allowed": true,
+      "toll": 0,
+      "refuge": true
+    },
+    {
+      "profile": "culto",
+      "escalation": true,
+      "port": "porto",
+      "authority": "sobreviventes",
+      "allowed": false,
+      "toll": 0,
+      "refuge": false
+    },
+    {
+      "profile": "culto",
+      "escalation": true,
+      "port": "demeter",
+      "authority": "sobreviventes",
+      "allowed": false,
+      "toll": 0,
+      "refuge": false
+    },
+    {
+      "profile": "culto",
+      "escalation": true,
+      "port": "ruin",
+      "authority": "corte",
+      "allowed": false,
+      "toll": 0,
+      "refuge": false
+    },
+    {
+      "profile": "culto",
+      "escalation": true,
+      "port": "reef",
+      "authority": null,
+      "allowed": true,
+      "toll": 0,
+      "refuge": true
+    },
+    {
+      "profile": "culto",
+      "escalation": true,
+      "port": "altar",
+      "authority": "culto",
+      "allowed": true,
+      "toll": 0,
+      "refuge": true
+    }
+  ]
+}

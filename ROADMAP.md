@@ -666,3 +666,51 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-reso
 ### Ciclo 06-G — Prova de Mar (ensaio v137)
 
 [Protocolo e evidências](docs/PROVA-DE-MAR-V137.md). v136: 117/117 arquivos de regressão, 35 workflows verdes; v130: 33 workflows verdes. Ensaio de integração em branch separada, sem publicação. Aguardar 18 expedições navais e 27 CT-001, conforme respectivos protocolos. Nenhuma nova mecânica.
+
+### Ciclo 07-A — Os Homens do Convés / Oficiais (v138, estudo isolado)
+
+[Design e critérios](docs/HOMENS-DO-CONVES-V138.md) · [Protótipo](prototypes/homens-do-conves/index.html). Dois oficiais entre quatro, três ordens compartilhadas, guinada/fogo seletivo/mutirão/reconhecimento. 75 verificações puras executadas. Sem mudanças no runtime ou v137 congelada. Próximo: estudo de interesses materiais e moral (07-B), sem integração antes de homologação e aprovação.
+
+### Ciclo 07-B — Os Interesses do Convés (v139, estudo isolado)
+
+[Regras e critérios](docs/HOMENS-DO-CONVES-V139.md). Carta de partilha, fadiga/confiança/segurança/solidariedade independentes, descanso limitado, encontro único e liquidação com dívida registrada. 164 verificações puras executadas, inventário Node inclui ambos os protótipos. Sem alterações em runtime, economia, cache ou save. Próximo: 07-C especialização naval; integração bloqueada até homologação e aprovação.
+
+### Ciclo 07-C — Especialização Naval (v140, estudo isolado)
+
+[Design, matriz e critérios](docs/HOMENS-DO-CONVES-V140.md). Cinco preparações exclusivas, orçamento de sete espaços, custos de oportunidade, 90 cenários determinísticos, 195 verificações puras e novo fixture Chromium. v139 CI 120/120. Sem runtime, save, cache ou balanceamento canônico alterado. Próximo: 07-D estabilização e revisão, integração ainda bloqueada.
+
+### Ciclo 07-D — A Sociedade de Bordo (v141, estabilização isolada)
+
+[Regras e auditoria](docs/HOMENS-DO-CONVES-V141.md). v140 CI 121/121. Continuidade de até três viagens em RAM, confiança e dívida com consequências posteriores, restituição e contabilidade conservativa. 66 novas verificações, 40 sequências determinísticas. Sem persistência ou runtime alterado. Após CI, congelar estudo e homologar; integração depende dos portões anteriores.
+
+### Ciclo 08-A — A Guerra das Três Bandeiras / Territórios e Rotas (v142, estudo isolado)
+
+[Design e critérios](docs/GUERRA-TRES-BANDEIRAS-V142.md) · [Protótipo](prototypes/guerra-tres-bandeiras/index.html). Cinco regiões, seis rotas hipotéticas, poder regional independente, abastecimento, bloqueios, escolta e escassez. 366 verificações puras, cinco políticas simuladas. v141 congelada em PR #111 (121/121 CI); v137 e homologação humana intactas. Próximo 08-B relações/acesso; sem integração.
+
+### Ciclo 08-B — Bandeiras e Fronteiras (v143, estudo isolado)
+
+[Design e critérios](docs/GUERRA-TRES-BANDEIRAS-V143.md). Cinco perfis pessoais de teste, acesso, tributo, refúgio e travessia abstrata condicionada ao poder territorial. 173 verificações puras, 50 cotações, fixture Chromium acrescentado. Sem integração ou alterações canônicas. Próximo 08-C: comboios e disputas comerciais.
+
+### Ciclo 08-C — A Guerra das Rotas (v144, estudo isolado)
+
+[Design e auditoria](docs/GUERRA-TRES-BANDEIRAS-V144.md). v143 CI 121/121. Comboios em duas fases, alocação rotativa, proteção, detenção e captura com conservação e custo político. 228 verificações, quatro políticas simuladas. Isolamento de tesouros no fixture naval, sem mudança de runtime; falha v142 não reproduzida na v143. Próximo 08-D consequências regionais. Sem integração.
+
+### Ciclo 08-D — A Maré da História (v145, estudo isolado)
+
+[Crônica e regras](docs/GUERRA-TRES-BANDEIRAS-V145.md). Episódios derivados da escassez, autoridade, bloqueios, retenção e captura; respostas locais com custo de ouro e ação. 228 verificações, seis trajetórias determinísticas. Após CI, congelar proposta 08; integração condicionada a homologação e aprovação. Sem runtime ou save alterado.
+
+### v148 — Mares Conectados (ensaio independente)
+
+[Contrato de financiamento](docs/MARES-CONECTADOS-V148.md). 323 verificações diretas. Sem integração no runtime nem publicação; homologação humana continua pendente.
+
+### v149 — Um Único Convés (ensaio independente)
+
+[Estado compartilhado](docs/UM-UNICO-CONVES-V149.md). v148 CI 124/124; 183 verificações novas. Casco único, continuidade de avarias, refúgio e reparos com recursos; sem física real ou save. Próximo: oficiais no sandbox naval. Sem publicação.
+
+### v150 — Oficiais de Combate (sandbox opt-in)
+
+[Regras e limites](docs/OFICIAIS-DE-COMBATE-V150.md). 51 verificações do módulo; guinada, tiro seletivo, reparo assistido e alcance de radar ligados à cena real somente no laboratório. CI pendente. Sem integração de campanha.
+
+### v151 — O Mar Vivo (sandbox opt-in)
+
+[Protocolo de encontro territorial](docs/O-MAR-VIVO-V151.md). Interceptação de alvo marcado, importação de relatório e perdas contabilizadas. 109 verificações diretas; fixture Chromium de duas abas. Sem campanha integrada; CI pendente.

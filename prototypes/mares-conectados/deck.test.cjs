@@ -1,0 +1,19 @@
+'use strict';
+const m=require('./deck.js');
+const verify=function verify(m){
+ let n=0;const eq=(a,b,why)=>{if(!Object.is(a,b))throw Error(why+": "+a+" != "+b);n++;};
+ const audit=s=>{const l=m.ledger(s);for(const k of ["crewBalanced","politicalBalanced","globalBalanced","debtBalanced","suppliesBalanced","hullShared"])eq(l[k],true,k);};
+ const prepare=s=>m.prepare(s,"balanced",30,["helm","carpenter"]);
+ let s=m.create();eq(m.ship(s).hull,60,"initial shared hull");eq(s.world.captain.hull,60,"world hull");audit(s);
+ eq(m.political(s,"chooseProfile","trusted"),true,"profile");eq(m.political(s,"refuge").heal,20,"refuge");eq(s.crew.hull,80,"heals shared hull");eq(s.world.nodes.porto.stock,10,"paid supplies");eq(m.political(s,"refuge"),false,"one action");audit(s);
+ eq(prepare(s),true,"prepare");eq(m.launch(s),true,"launch");eq(m.political(s,"refuge"),false,"at sea");
+ eq(m.impact(s,15),true,"impact");eq(s.world.captain.hull,65,"world sees damage");eq(m.repair(s,"sails",true),true,"assist");for(let i=0;i<5;i++)eq(m.tick(s,.25),false,"not yet");eq(m.tick(s,.25),true,"complete");eq(s.crew.components.sails,80,"part repaired");eq(s.crew.kits,1,"kit spent");eq(s.crew.hull,65,"component not hull");eq(s.crew.orders,2,"order spent");audit(s);
+ eq(m.encounter(s,"salvage"),true,"salvage");eq(m.settle(s,"full").paid,30,"partilha");eq(m.transfer(s,40).amount,40,"fund");eq(m.next(s),true,"next");eq(s.crew.hull,65,"no free hull reset");eq(s.crew.components.sails,80,"no free part reset");eq(s.world.captain.hull,65,"binding follows new crew");audit(s);
+ m.political(s,"advance");m.political(s,"advance");eq(m.political(s,"refuge").heal,20,"post voyage refuge");eq(s.crew.hull,85,"same ship");eq(s.crew.components.sails,80,"refuge not parts");audit(s);
+ eq(prepare(s),true,"prepare two");eq(m.launch(s),true,"launch two");eq(m.repair(s,"port"),true,"repair");m.tick(s,.25);eq(m.impact(s,5),true,"interruption");eq(s.crew.active,null,"interrupted");eq(s.crew.kits,2,"no consumed kit");eq(s.crew.components.port,20,"no free progress");eq(m.repair(s,"port"),true,"restart");eq(m.cancel(s),true,"cancel");eq(s.crew.kits,2,"cancel cost");eq(m.settle(s,"full").recovered,0,"no invented loot");eq(m.next(s),true,"third");eq(s.crew.hull,80,"carry impact");eq(s.crew.components.port,20,"carry part");audit(s);
+ let z=m.create();prepare(z);m.launch(z);m.encounter(z,"salvage");eq(m.impact(z,60),true,"sink");eq(z.world.captain.hull,0,"shared loss");eq(z.crew.society.totalRecovered,0,"lost cargo");eq(m.refugeQuote(z).ok,false,"no resurrection");for(const k of ["travel","refuge","support","escort","respond","chooseProfile","intervene"])eq(m.political(z,k,"pr"),false,"lost "+k);eq(m.next(z),false,"no next");eq(m.prepare(z,"balanced",30,["helm","gunner"]),false,"no prepare");eq(m.transfer(z,1),null,"no transfer");eq(m.launch(z),false,"no launch");eq(m.repair(z,"sails"),false,"no repair");eq(m.political(z,"advance").length>=0,true,"world proceeds autonomously");m.political(z,"advance");eq(z.crew.hull,0,"no resurrection after cycle");audit(z);
+ let f=m.create();eq(m.political(f,"chooseProfile","trusted"),true,"trusted");m.political(f,"refuge");m.political(f,"advance");m.political(f,"advance");eq(m.political(f,"refuge").heal,20,"second refuge");eq(m.ship(f).hull,100,"cap");eq(m.refugeQuote(f).ok,false,"full");audit(f);
+ for(const plan of m.crew.planIds){const a=m.create();eq(m.prepare(a,plan,30,["helm","carpenter"]),true,"plan");eq(m.launch(a),true,"launch plan");eq(m.impact(a,20),true,"impact plan");eq(a.crew.hull,60-20*m.crew.plans[plan].damageFactor,"armor");eq(a.world.captain.hull,a.crew.hull,"one hull");m.settle(a,"full");eq(m.next(a),true,"next plan");eq(a.crew.hull,60-20*m.crew.plans[plan].damageFactor,"persist plan damage");audit(a);}
+ const copy=m.ship(s);copy.components.sails=0;eq(s.crew.components.sails,80,"snapshot isolated");return n;
+};
+console.log(verify(m)+' single deck checks passed');
