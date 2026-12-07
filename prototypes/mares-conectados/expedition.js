@@ -1,7 +1,8 @@
 /* v152 — settlement bridge, RAM only. */
 const SEA_GRAND_EXPEDITION=(function expeditionBridge(b,p){
  const C=b.crew;
- function create(){return {...b.create(),expedition:{pending:null,history:[]}};}
+ // Do not spread this state: captain.hull closes over the original root.
+ function create(){const s=b.create();s.expedition={pending:null,history:[]};return s;}
  function quote(s,id){if(s.crew.phase!=="port"||s.crew.society.closed)return {ok:false,reason:"Prepare uma nova viagem no porto"};return b.quote(s,id);}
  function issue(s,id,token,share,officers){if(!quote(s,id).ok)return null;const t={token,voyage:s.crew.society.voyage,hull:s.crew.hull,components:{...s.crew.components},share,officers};if(!p.valid(t)||!b.issue(s,id,token))return null;s.expedition.pending=p.snapshot(t);return p.snapshot(t);}
  function url(s){return s.expedition.pending?p.url(b.url(s.live.pending),s.expedition.pending):null;}
