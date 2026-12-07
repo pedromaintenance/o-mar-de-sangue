@@ -12,6 +12,18 @@ const SEA_ATLAS = {
     kindNames: {reef:'RECIFE',ruin:'RUÍNAS',monastery:'MOSTEIRO',
         daegon:'ALTAR DE DAEGON',demeter:'SANTUÁRIO',
         wreck:'NAUFRÁGIO',parley:'TRÊS BANDEIRAS'},
+    // Full names describe geography, never unrevealed political encounters.
+    islandNames: {reef:'RECIFES TABAXI',ruin:'RUÍNAS DA COSTA SUL',monastery:'MOSTEIRO TORTLE',
+        daegon:'ALTAR DE DAEGON',demeter:'SANTUÁRIO DE DEMÉTER',wreck:'CEMITÉRIO DE NAUS',parley:'TRÊS BANDEIRAS'},
+    landmarkInfo(s,id) {
+        const island=this.landmarks(s).find(i=>i.id===id);
+        if(!island||!s.player)return null;
+        const dx=island.x-s.player.x,dy=island.y-s.player.y;
+        const bearing=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;
+        return {id:island.id,name:island.politicalEcho&&!island.politicalEcho.resolved?'ECO POLÍTICO':this.islandNames[island.kind]||'ILHA',
+            distance:Math.round(Math.hypot(dx,dy)),cardinal:dx===0&&dy===0?'AQUI':['N','NE','L','SE','S','SO','O','NO'][Math.round(bearing/45)%8],
+            visited:!!s.islandVisits?.has(id),marked:s.chartWaypointId===id};
+    },
     // Only discovered places can be waypoints. Entirely voyage-local.
     landmarks(s) {return (s.islands||[]).filter(i=>s.chartDiscovered?.has(i.id));},
     destination(s) {return this.landmarks(s).find(i=>i.id===s.chartWaypointId)||null;},
@@ -136,8 +148,11 @@ const SEA_ATLAS = {
                 wordWrap:{width:options.wrap||w-60},lineSpacing:4
             }).setOrigin(.5));
         txt(cx,top+35,'✥  CARTA DOS NÁUFRAGOS  ✥',desktop?27:21,'#e5c8a0',{bold:true});
-        txt(cx,top+78,'O mundo conhecido termina onde a proa ainda não esteve.',
-            desktop?14:12,'#b8ab99');
+        const focusInfo=this.landmarkInfo(s,s.atlasFocusedId);
+        txt(cx,top+78,focusInfo?focusInfo.name+' #'+focusInfo.id:'O mundo conhecido termina onde a proa ainda não esteve.',
+            desktop?14:12,'#e1c9a7',{bold:!!focusInfo});
+        if(focusInfo)txt(cx,top+102,(focusInfo.visited?'VISITADA':'NÃO VISITADA')+' · '+focusInfo.distance+'u '+focusInfo.cardinal+
+            (focusInfo.marked?' · DESTINO MARCADO':''),desktop?12:10,'#b8ab99',{mono:true});
         add(s.add.rectangle(mapX,mapY,mapW+10,mapH+10,0x060b0e,1)
             .setStrokeStyle(1,0xb0926c,.9));
         add(s.add.rectangle(mapX,mapY,mapW,mapH,0x111e23,1)
@@ -261,7 +276,12 @@ const SEA_ATLAS = {
     },
     pointer(s,x,y) {
         if(!s.atlasOpen)return false;
-        const point=(s.atlasPoints||[]).find(p=>Math.hypot(p.x-x,p.y-y)<=12);
+        // Select the nearest marker, not the first array entry when symbols overlap.
+        let point=null,best=12;
+        for(const p of s.atlasPoints||[]){
+            const distance=Math.hypot(p.x-x,p.y-y);
+            if(distance<=12&&(!point||distance<best)){point=p;best=distance;}
+        }
         if(point){this.mark(s,point.id);return true;}
         this.close(s);
         return true;
