@@ -587,6 +587,8 @@ class Game extends Phaser.Scene {
         this.prizeLab=typeof SEA_PRIZE!=='undefined'&&typeof location!=='undefined'&&SEA_PRIZE.enabled(new URLSearchParams(location.search),this.repairLab)?SEA_PRIZE.create():null;
         const officerConfig=typeof SEA_OFFICERS!=='undefined'&&typeof location!=='undefined'?SEA_OFFICERS.config(new URLSearchParams(location.search),this):null;
         this.officerLab=officerConfig?SEA_OFFICERS.create(officerConfig):null;
+        this.liveConvoy=null;
+        const liveConfig=typeof SEA_LIVE_CONVOY!=='undefined'&&typeof location!=='undefined'?SEA_LIVE_CONVOY.parse(new URLSearchParams(location.search),this):null;
         this.shipStats = SeaProfile.stats(this.profile);
         SEA_FACTION_POLITICS.shipStats(this);
         // Normaliza o atlas do chefe em runtime. A arte original tem 4 quadros
@@ -729,6 +731,7 @@ class Game extends Phaser.Scene {
             const test=this.spawnEnemy('fragata',670,{capturable:true});
             if(test)test.label?.setText('⚓ LABORATÓRIO · FRAGATA CAPTURÁVEL');
         }
+        if(liveConfig)SEA_LIVE_CONVOY.start(this,liveConfig);
         SEA_POLITICAL_EVENTS.init(this);
         SEA_MUSIC.load();
         SEA_AUDIO.bind(this, SEA_DESKTOP ? 520 : 468, 22, true);
@@ -1825,6 +1828,11 @@ class Game extends Phaser.Scene {
 
     sinkEnemy(enemy, ramming = false) {
         if (enemy.dead) return;
+        if(this.liveConvoy&&SEA_LIVE_CONVOY.matches(this,enemy)){
+            SEA_LIVE_CONVOY.record(this,enemy,'sunk');enemy.dead=true;
+            for(const k of ['ship','wake','bar','label'])enemy[k]?.destroy?.();
+            this.announce('COMBOIO AFUNDADO · CARGA PERDIDA');return;
+        }
         // Um transporte capturável é incapacitado em vez de conceder uma morte,
         // saque ou progresso de missão. Outros inimigos seguem intocados.
         if(enemy.capturable&&!enemy.captured){
@@ -2716,6 +2724,10 @@ class Game extends Phaser.Scene {
         for(const key of ['ship','wake','bar','label'])e[key]?.destroy?.();
         this.capturedVessels=(this.capturedVessels||0)+1;this.islandCandidate=null;
         this.anchorButton?.setVisible(false);this.anchorText?.setVisible(false);this.anchorHint?.setVisible(false);this.anchorPulse?.clear();
+        if(this.liveConvoy&&SEA_LIVE_CONVOY.matches(this,e)){
+            SEA_LIVE_CONVOY.record(this,e,'captured');this.prizeLab.pending=null;
+            this.announce('COMBOIO CAPTURADO · EXPORTE O RELATÓRIO AO ENCERRAR');this.updateHUD();return true;
+        }
         this.announce('PRESA CAPTURADA · ESCOLHA SEU DESTINO');this.updateHUD();return true;
     }
     cyclePrize() {
@@ -2891,6 +2903,7 @@ class Game extends Phaser.Scene {
             if(this.arsenal){report.economyLab.format='mar-de-sangue-arsenal-lab';report.economyLab.arsenal=SEA_ARSENAL.report(this.arsenal);}
             if(this.repairLab){report.economyLab.format='mar-de-sangue-repair-lab';report.economyLab.repairs=SEA_REPAIR.report(this.repairLab);}
             if(this.prizeLab){report.economyLab.format='mar-de-sangue-prize-lab';report.economyLab.prizes=SEA_PRIZE.report(this.prizeLab);report.economyLab.build='v136';report.economyLab.finalWave=this.wave;report.economyLab.sampleKind='unclassified';}
+            if(this.liveConvoy){report.economyLab.liveConvoy=SEA_LIVE_CONVOY.report(this);report.economyLab.liveConvoyBuild='v151';report.economyLab.build='v151';}
             if(this.officerLab){report.economyLab.officers=SEA_OFFICERS.report(this);report.economyLab.officerBuild='v150';report.economyLab.sampleKind='unclassified';}
             if(this.contractFlowOffer){
                 report.economyLab.contractInstance=this.contractFlowOffer.id;

@@ -710,3 +710,7 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-reso
 ### v150 — Oficiais de Combate (sandbox opt-in)
 
 [Regras e limites](docs/OFICIAIS-DE-COMBATE-V150.md). 51 verificações do módulo; guinada, tiro seletivo, reparo assistido e alcance de radar ligados à cena real somente no laboratório. CI pendente. Sem integração de campanha.
+
+### v151 — O Mar Vivo (sandbox opt-in)
+
+[Protocolo de encontro territorial](docs/O-MAR-VIVO-V151.md). Interceptação de alvo marcado, importação de relatório e perdas contabilizadas. Sem campanha integrada; CI pendente.
