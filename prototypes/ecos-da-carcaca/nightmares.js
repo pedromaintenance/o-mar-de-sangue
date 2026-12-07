@@ -1,0 +1,26 @@
+/* Cycle 161 — fictional environmental encounters; no mechanical effects. */
+const SEA_NIGHTMARES=(function nightmares(E,W){
+ const raw=[
+ ["PM-01","porto",0,null,"A Nau sem Reflexo","Uma nau passa diante dos penhascos. Seu casco recorta a neblina; na água, onde deveria estar a imagem, há apenas a ondulação vermelha.","No vidro de uma vigia, a silhueta da nau parece inteira. Na superfície da água continua ausente.","Mara das Cestas","Não sei se era uma nau. Sei que não ouvi ninguém pedir lugar no cais."],
+ ["PM-02","demeter",1,null,"As Raízes da Maré","Junto à água purificada, raízes crescem sobre a pedra. Uma delas termina numa gota vermelha que permanece suspensa.","A gota não cai enquanto você observa. A raiz continua imóvel quando o vento muda.","Lídia Raiz","Não plantei essa raiz. Também não vou arrancá-la só porque alguém tem medo dela."],
+ ["PM-03","ruin",1,null,"A Corda que Respira","Uma corda emerge de uma fenda nas ruínas. Ela se distende e relaxa sem que suas extremidades se movam.","O movimento tem intervalos irregulares. Não é possível enxergar o interior da fenda.","Téo da Rede","Foi aqui que achei aquele pedaço. Não me pergunte o que havia na outra ponta."],
+ ["PM-04","reef",1,null,"O Sino entre as Horas","Quando o vento cessa, três notas graves atravessam o convés. Não há sino à vista.","A última nota continua audível mesmo depois que as velas voltam a estalar. A direção do som permanece incerta.","Sibil","Ouvi duas notas. Se você ouviu três, não sei dizer qual de nós perdeu alguma coisa."],
+ ["PM-05","altar",2,null,"A Procissão Invertida","Luzes pálidas formam uma fileira abaixo da superfície. As primeiras parecem seguir as últimas.","As luzes se cruzam sem mudar de posição aparente. A profundidade não pode ser estimada pela observação.","O Vigia das Marés","Uma procissão é um caminho que se repete. Isso não me diz quem caminha ali."],
+ ["PM-06","ruin",0,"detention","O Manifesto que Não Seca","Um fragmento de manifesto repousa sobre o cais. A tinta escorre para cima sempre que uma linha fica legível.","O fragmento não permite identificar o navio nem o responsável pela retenção. Há espaços onde deveriam estar os nomes.","Vesra Tinta","Já vi documentos falsos. Nunca vi um que se recusasse a permanecer escrito."],
+ ["PM-07","altar",0,"crisis","A Mesa sob a Água","Sob a superfície, uma mesa comprida aparece posta para convidados. Os pratos estão vazios; as cadeiras voltadas para a costa.","Não se vê ninguém sentado. A figura desaparece quando se tenta observá-la por outro ângulo.","Ema do Casco Partido","Não quero descobrir se estão esperando alguém. Quero voltar para terra."],
+ ["PM-08","ruin",0,"authority","A Bandeira sem Nome","Um pedaço de tecido pendurado numa pedra muda de desenho sem que o vento o mova.","Nenhum dos desenhos permanece tempo suficiente para ser copiado. Não há inscrição legível.","Brag d'Areia","Já vi bandeiras mudarem. Não achei que uma bandeira pudesse esquecer o que era."]
+ ];
+ const catalog=Object.freeze(raw.map(([id,node,minRound,eventKind,title,sighting,inspection,speaker,testimony])=>Object.freeze({id,node,minRound,eventKind,title,sighting,inspection,speaker,testimony})));
+ const byId=Object.fromEntries(catalog.map(x=>[x.id,x]));
+ const clone=x=>JSON.parse(JSON.stringify(x));
+ function create(){return {active:null,history:[]};}
+ function context(s,c){const local=E.read(s,c.node);if(!local||s.round<c.minRound)return null;if(!c.eventKind)return {event:null};const e=local.chronicle.find(x=>x.kind===c.eventKind);return e?{event:{...e}}:null;}
+ function list(d,s,node){if(!E.read(s,node))return [];return catalog.filter(c=>c.node===node).map(c=>{const ctx=context(s,c),done=d.history.some(x=>x.id===c.id);return {id:c.id,title:done?c.title:ctx?"Fenômeno nas proximidades":"Sem ocorrência",status:done?"closed":d.active?.id===c.id?"active":ctx?"available":"locked",available:!!ctx&&!done&&!d.active};});}
+ function enter(d,s,node,id){const c=Object.hasOwn(byId,id)?byId[id]:null;if(!c||c.node!==node||d.active||d.history.some(x=>x.id===id))return null;const ctx=context(s,c);if(!ctx)return null;d.active={id,node,round:s.round,title:c.title,observation:c.sighting,evidence:ctx.event,inspection:null,testimony:null};return clone(d.active);}
+ function investigate(d,kind){const a=d.active;if(!a||!["inspect","ask"].includes(kind))return null;const c=byId[a.id];if(kind==="inspect"){if(a.inspection!==null)return null;a.inspection=c.inspection;return {classification:"observacao-ficcional",text:a.inspection};}if(a.testimony!==null)return null;a.testimony={speaker:c.speaker,text:c.testimony};return {classification:"testemunho-ficcional",...a.testimony};}
+ function leave(d){if(!d.active)return null;const row={...clone(d.active),outcome:"withdrawn",cause:"unresolved"};d.history.push(row);d.active=null;return clone(row);}
+ function current(d){return d.active?clone(d.active):null;}
+ function journal(d){return clone(d.history);}
+ return Object.freeze({create,list,enter,investigate,leave,current,journal,total:catalog.length});
+})(typeof module!=='undefined'?require('./echoes.js'):SEA_ECHOES,typeof module!=='undefined'?require('../guerra-tres-bandeiras/history.js'):SEA_HISTORY);
+if(typeof module!=='undefined')module.exports=SEA_NIGHTMARES;
