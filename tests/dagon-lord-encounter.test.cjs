@@ -8,7 +8,7 @@ assert(helper,'dedicated mission schedule helper');
 const schedules=vm.runInNewContext(helper[0]+';seaDagonLordEncounter');
 for(const stage of [40,140,240])assert.equal(schedules(stage),true,'Lord stage '+stage);
 for(const stage of [5,10,15,20,25,30,35,45,50,60,75,100])assert.equal(schedules(stage),false,'no replacement at '+stage);
-assert(game.includes("this.missionBoss = seaDagonLordEncounter(this.stage) ? 'dagon_senhor'"));
+assert(game.includes("seaDagonLordEncounter(stage)?'dagon_senhor'")&&game.includes('this.missionBoss=plan.boss'),'shared mission plan chooses the Lord');
 assert(game.includes("if(this.wave % 60 === 20) this.pendingDagonLord=true"));
 assert(game.includes("this.pendingDagonLord && !this.sandboxKrakenTriggered && !this.sandboxDagonTriggered"));
 assert(game.includes("this.spawnEnemy('dagon_senhor',860,{fromWaveBoss:true})"));

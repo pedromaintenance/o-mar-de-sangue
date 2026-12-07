@@ -738,6 +738,21 @@ const SEA_PORT_UI = {
     if(!prices.length)return 'Todas as melhorias disponíveis no limite';
     return 'Faltam '+this.num(Math.max(0,Math.min(...prices)-p.gold))+' ouro para a próxima melhoria';
   },
+  missionBrief(p) {
+    const stage=p.mission||1;
+    if(typeof seaMissionPlan!=='function'||typeof SEA_ECONOMY==='undefined')
+      return 'Etapa '+this.num(stage)+' · 25% do saque ao cofre';
+    const plan=seaMissionPlan(stage);
+    const goal=plan.objective==='boss'?'Derrote '+(SEA_FOES[plan.boss]?.name||'o chefe'):
+      plan.objective==='kill'?'Afunde '+this.num(plan.targetKills)+' inimigos':
+      plan.objective==='cargo'?'Recupere '+this.num(plan.targetGold)+' ouro':
+      plan.objective==='survive'?'Sobreviva '+this.num(plan.survivalTime)+'s':
+      'Afunde '+this.num(plan.huntTarget)+' '+(plan.huntTarget===1?'fragata':'fragatas');
+    // Commission only, if victorious, with the same retention and vault formula.
+    const gross=SEA_MATH.safe(Math.floor(SEA_ECONOMY.missionCommission(stage)*(1+(p.levels?.cofre||0)*.15)));
+    const net=SEA_MATH.safe(Math.floor(gross*SEA_ECONOMY.missionPayoutMultiplier));
+    return 'Etapa '+this.num(stage)+' · '+goal+' · Comissão líquida '+this.num(net)+' ouro + 25% do saque';
+  },
   home(p) {
     const stats=SeaProfile.stats(p);
     const labActive=typeof location!=='undefined'&&
@@ -770,7 +785,7 @@ const SEA_PORT_UI = {
         (coming.length?'<p class="port-contract-card__ledger" role="status"><strong>PRÓXIMA VIAGEM:</strong> '+
           coming.map(text=>this.text(text)).join(' · ')+'</p>':'')+
         '<div class="port-actions">'+
-          this.button('mission','MISSÕES','Etapa '+this.num(p.mission)+' · 25% do saque ao cofre','⚔','port-choice--primary')+
+          this.button('mission','MISSÕES',this.missionBrief(p),'⚔','port-choice--primary')+
           this.button('sandbox',labActive?'TESTAR CT-001 · M'+labSettings.stage:'MAR SEM FIM',
             labActive?(labSettings.benchmark?'Navio de referência · save protegido':'Navio do capitão · save protegido'):
               'Saque integral · onda '+this.num(p.bestWave),'∞','')+

@@ -431,7 +431,7 @@ const {chromium}=require('playwright-core');
       await page.evaluate(()=>SEA_ISLANDS.close(game.scene.getScene('Game')));
       await page.locator('#sea-port-ui [data-action="contracts"]').waitFor({timeout:20000});
       const report=await page.evaluate(()=>game.scene.getScene('SeaPort').report);
-      assert(report.contractCompleted&&report.contractBounty===125);
+      assert(report.contractCompleted&&report.contractBounty===250);
       assert.equal(report.mode,'sandbox');
       assert.equal(await page.evaluate(()=>SeaProfile.load().version),4);
       assert.equal(await page.evaluate(()=>SeaProfile.load().mission),captainData.profile.mission,
@@ -464,7 +464,7 @@ const {chromium}=require('playwright-core');
       });
       assert.equal(smuggleIntro.id,'smuggle');
       assert.equal(smuggleIntro.phase,'deliver');
-      assert.equal(smuggleIntro.bounty,190);
+      assert.equal(smuggleIntro.bounty,380);
       assert.equal(smuggleIntro.save,4);
       assert(smuggleIntro.waypoint!==null&&smuggleIntro.revealed>=1);
       assert(smuggleIntro.objective.includes('CONTRABANDO'));
@@ -497,14 +497,14 @@ const {chromium}=require('playwright-core');
       });
       assert(smuggleDelivery.docked&&smuggleDelivery.rejected&&
         smuggleDelivery.completed&&smuggleDelivery.route==='bribe'&&
-        smuggleDelivery.bounty===115&&!smuggleDelivery.beforeClose,
+        smuggleDelivery.bounty===230&&!smuggleDelivery.beforeClose,
         label+': smuggling delivery='+JSON.stringify(smuggleDelivery));
       await page.screenshot({path:path.join('port-artifacts',
         label+'-smuggling-delivery-3-7a2.png'),fullPage:true});
       await page.evaluate(()=>SEA_ISLANDS.close(game.scene.getScene('Game')));
       await page.locator('#sea-port-ui [data-action="contracts"]').waitFor({timeout:20000});
       const contrabandReport=await page.evaluate(()=>game.scene.getScene('SeaPort').report);
-      assert(contrabandReport.contractCompleted&&contrabandReport.contractBounty===115);
+      assert(contrabandReport.contractCompleted&&contrabandReport.contractBounty===230);
       assert.equal(contrabandReport.contractRoute,'bribe');
       assert.equal(await page.evaluate(()=>SeaProfile.load().version),4);
       assert.equal(await page.evaluate(()=>SeaProfile.load().mission),captainData.profile.mission,

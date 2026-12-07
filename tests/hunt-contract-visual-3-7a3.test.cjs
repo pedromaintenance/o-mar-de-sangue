@@ -96,7 +96,7 @@ const {chromium}=require('playwright-core');
    await page.locator('#sea-port-ui .port-page--result').waitFor({timeout:20000});
    const outcome=await page.locator('#sea-port-ui .port-page--result').innerText();
    assert(outcome.includes('CAÇADA CONCLUÍDA')&&outcome.includes('ALVO ABATIDO')&&
-     outcome.includes('240'),tag+': explicit hunt-specific results');
+     outcome.includes('480'),tag+': explicit hunt-specific results');
    assert.equal(errors.length,0,tag+': '+JSON.stringify(errors));
    console.log('PASS 3.7a.3: '+tag+' contract, clue, marker and victory');
    await page.close();

@@ -165,6 +165,16 @@ const SEA_FOES = {
     dagon_senhor: { name: 'Dagon · Senhor das Profundezas', hp: 1800, speed: 48, atk: 82, reward: 1200, radius: 245, mass: 14, range: 660, cooldown: 2450, pattern: 'abyss' }
 };
 
+// One mission specification for the actual voyage and the port briefing.
+function seaMissionPlan(stage) {
+    const objective=stage%5===0?'boss':stage%4===1?'kill':stage%4===2?'cargo':stage%4===3?'survive':'hunt';
+    const bossTypes=['almirante','kraken','dagon','nauabissal'];
+    const boss=objective==='boss'?(seaDagonLordEncounter(stage)?'dagon_senhor':
+        stage%50===25?'cultista':bossTypes[(Math.floor(stage/5)-1)%bossTypes.length]):null;
+    return {objective,boss,targetKills:objective==='boss'?1:3+Math.ceil(stage*.75),
+        targetGold:70+stage*28,survivalTime:50+stage*3,huntTarget:1+Math.floor(stage/9)};
+}
+
 /** Quinze melhorias independentes; aparência limitada a 20 estágios.
  *  Níveis 0/1 exibem o casco inicial. Cada novo quadro exige que a
  *  MELHORIA MAIS BAIXA alcance aquele nível. Saves antigos permanecem válidos.
@@ -628,11 +638,10 @@ class Game extends Phaser.Scene {
         // A expedição consome efeitos existentes somente no fechamento do save.
         SEA_CONTRACT_EFFECTS.enter(this);
         if (this.mode === 'mission') {
-            this.objective = this.stage % 5 === 0 ? 'boss' : this.stage % 4 === 1 ? 'kill' : this.stage % 4 === 2 ? 'cargo' : this.stage % 4 === 3 ? 'survive' : 'hunt';
-            this.targetKills = this.objective === 'boss' ? 1 : 3 + Math.ceil(this.stage * .75);
-            this.targetGold = 70 + this.stage * 28;
-            this.survivalTime = 50 + this.stage * 3;
-            this.huntTarget = 1 + Math.floor(this.stage / 9); this.huntKills = 0;
+            const plan=seaMissionPlan(this.stage);
+            this.objective=plan.objective;this.missionBoss=plan.boss;
+            this.targetKills=plan.targetKills;this.targetGold=plan.targetGold;
+            this.survivalTime=plan.survivalTime;this.huntTarget=plan.huntTarget;this.huntKills=0;
         } else { this.objective = 'endless'; }
         this.cameras.main.setBackgroundColor('#2b1929');
         this.cameras.main.setBounds(0, 0, this.W, this.H);
@@ -681,12 +690,7 @@ class Game extends Phaser.Scene {
         if (this.mode === 'sandbox' && !this.contractId) this.spawnEnemy('tentaculo', 1000);
         if (this.mode === 'sandbox' && !this.contractId) this.spawnEnemy('olho_dagon', 1250);
         if (this.objective === 'boss') {
-            const bossTypes = ['almirante','kraken','dagon','nauabissal'];
-            // A missão 25 (e depois 75, 125...) apresenta a arquinau cultista;
-            // os encontros com Kraken nas missões 10, 30, 50... não mudam.
-            this.missionBoss = seaDagonLordEncounter(this.stage) ? 'dagon_senhor' :
-                this.stage % 50 === 25 ? 'cultista' :
-                bossTypes[(Math.floor(this.stage / 5) - 1) % bossTypes.length];
+            // Boss identity is already defined by the shared mission plan.
             this.spawnEnemy(this.missionBoss, this.missionBoss === 'kraken' ? 560 : 600);
             // Missão 10: primeiro Kraken sem reforços; missão 30: 4 tentáculos;
             // em confrontos posteriores, até 7 tentáculos independentes.
