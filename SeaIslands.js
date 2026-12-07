@@ -397,6 +397,17 @@ const SEA_ISLANDS = {
         island.destructionSmoke=sprite;
         return sprite;
     },
+    // Display the same quote used by apply(), without mutating the ship.
+    decisionHint(choice,quote) {
+        if(!quote)return choice.hint||'';
+        if(!quote.ok)return quote.error||'ESCOLHA INDISPONÍVEL';
+        const short=text=>text.replace(/sobreviventes/gi,'Sobreviv.').replace(/maldição/gi,'maldição')
+            .replace(/velocidade/gi,'veloc.').replace(/canhões/gi,'canhões');
+        const effects=quote.changes.map(short);
+        if(choice.pursuit)effects.push(choice.pursuit==='cultista'?'PERSEGUIÇÃO: CULTO':'PERSEGUIÇÃO: CORTE');
+        if(choice.destroysIsland===true)effects.push('DESTRÓI A ILHA');
+        return effects.join(' · ')||'Sem alteração imediata';
+    },
     screenButton(s,root,x,y,w,h,name,detail,index,disabled=false,choice=null) {
         // Return is dynamically after 2 or 3 decisions, never hard-coded slot 3.
         const selected=index>=0?index===s.islandChoiceIndex:
@@ -485,11 +496,12 @@ const SEA_ISLANDS = {
             }).setOrigin(.5));
             for(let i=0;i<actions.length;i++){
                 const choice=actions[i];
-                const hint=(type==='parley'||event)&&choice.faction
-                    ? '['+this.factionLabels[choice.faction]+'] '+choice.hint
-                    : choice.hint;
                 const quote=choice.formula&&typeof SEA_ISLAND_RULES!=='undefined'?
                     SEA_ISLAND_RULES.preview(s,choice):null;
+                const hint=quote?this.decisionHint(choice,quote):
+                    ((type==='parley'||event)&&choice.faction
+                    ? '['+this.factionLabels[choice.faction]+'] '+choice.hint
+                    : choice.hint);
                 const compact=actions.length>=4;
                 this.screenButton(s,root,x,top+(compact?327+i*49:385+i*72),
                     width-48,compact?45:63,choice.name,hint,i,
