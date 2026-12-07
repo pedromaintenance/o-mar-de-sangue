@@ -717,4 +717,4 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-reso
 
 ### v152 — A Grande Expedição (ensaio opt-in)
 
-[Protocolo](docs/A-GRANDE-EXPEDICAO-V152.md). Entrada física de casco e componentes, relatório de retorno, partilha e financiamento. Nova página de ensaio, sem save ou publicação. CI pendente; após regressão, congelar candidata experimental e homologar.
+[Protocolo](docs/A-GRANDE-EXPEDICAO-V152.md). 105 verificações diretas; entrada física de casco e componentes, relatório de retorno, partilha e financiamento; fixture Chromium de duas abas. Nova página de ensaio, sem save ou publicação. CI pendente; após regressão, congelar candidata experimental e homologar.
