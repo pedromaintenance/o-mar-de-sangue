@@ -1047,6 +1047,7 @@ class Game extends Phaser.Scene {
         enemy.boardingDisabled = false;
         enemy.captured = false;
         enemy.chargeMs=0;enemy.chargeStage=0;
+        enemy.threatCharging=false;
         enemy.lastCounterbatteryAt=-Infinity;
         enemy.counterbatteryNoticeUntil=0;
         enemy.wake = this.add.image(pos.x,pos.y,supernatural ? 'fx-violet-0' : 'fx-foam-0')
@@ -1158,7 +1159,12 @@ class Game extends Phaser.Scene {
         this.radar = this.add.graphics().setScrollFactor(0).setDepth(110);
         this.add.text(SEA_DESKTOP ? SEA_VIEW.width - 112 : 390, 144, 'CARTA · M', { fontFamily: 'monospace', fontSize: '10px', color: '#c3ae8c' })
             .setScrollFactor(0).setDepth(112);
-        // A small two-line sea/curse badge sits BELOW the unchanged radar.
+        // Compact radar key, separate from its existing touch target.
+        this.add.text(SEA_DESKTOP?SEA_VIEW.width-126:338,124,'+ ALIADO  □ AVARIADO',{
+            fontFamily:'monospace',fontSize:'9px',color:'#b7e3bf',
+            backgroundColor:'#091014d9',padding:{x:2,y:1}
+        }).setScrollFactor(0).setDepth(112);
+        // A small sea/curse badge sits BELOW the unchanged radar.
         this.hudConditions=this.add.text(SEA_DESKTOP?SEA_VIEW.width-126:338,239,'',{
             fontFamily:'monospace',fontSize:'10px',fontStyle:'bold',color:'#c8b2a0',
             lineSpacing:2,backgroundColor:'#091014d9',padding:{x:5,y:4},
@@ -1977,6 +1983,8 @@ class Game extends Phaser.Scene {
     }
     updateEnemies(dt) {
         for (const e of this.enemies) {
+            // Reset the presentation flag before neutral, disabled or evasion branches.
+            e.threatCharging=false;
             if (e.dead) continue;
             if(SEA_BOARDING.updateDisabled(this,e,dt))continue;
             if((e.huntTarget||e.ct001Transport||e.ct001Escort||e.ct001Pursuer||e.ct001Ambush)&&SEA_CONTRACTS.evade(this,e,dt))continue;
@@ -2058,6 +2066,7 @@ class Game extends Phaser.Scene {
                     const duration=SEA_GUNNERY.chargeMs(Math.max(0,
                         (this.currentDifficulty-1)*.5));
                     e.chargeMs=Math.min(duration,(e.chargeMs||0)+dt*1000);
+                    e.threatCharging=true;
                     const stage=Math.floor(e.chargeMs/duration*4);
                     if(stage!==e.chargeStage){
                         e.chargeStage=stage;
@@ -2070,7 +2079,7 @@ class Game extends Phaser.Scene {
                     }
                     if(e.chargeMs>=duration&&e.cooldown<=0){
                         this.enemyFire(e,distance);
-                        e.chargeMs=0;e.chargeStage=0;
+                        e.chargeMs=0;e.chargeStage=0;e.threatCharging=false;
                         e.label?.setText(SEA_FOES[e.type].name);
                         e.cooldown=e.cooldownBase*(1-Math.min(.44,.016*this.currentDifficulty))*
                             (.85+Math.random()*.35);
@@ -2281,6 +2290,7 @@ class Game extends Phaser.Scene {
         }
     }
     paintEnemies() {
+        const duration=SEA_GUNNERY.chargeMs(Math.max(0,(this.currentDifficulty-1)*.5));
         for (const e of this.enemies) {
             if (e.dead) continue;
             // Apenas navios e a enguia giram conforme o rumo; todos os demais
@@ -2297,6 +2307,14 @@ class Game extends Phaser.Scene {
             const width=e.boss?112:58;
             e.bar.clear(); e.bar.fillStyle(0x160f1c, .84).fillRect(e.x - width/2-1, e.y - e.radius - 32, width+2, 8);
             e.bar.fillStyle(e.boss ? 0xf3bb6e : 0xc87c86).fillRect(e.x - width/2, e.y - e.radius - 31, Math.max(0, width * e.hp / e.maxhp), 6);
+            const threat=SEA_GUNNERY.threatStatus?.(e,this.time.now,duration);
+            if(threat?.progress>0){
+                // A distinct preparation bar below hull HP: gold = interruptible now.
+                const y=e.y-e.radius-22;
+                e.bar.fillStyle(0x160f1c,.9).fillRect(e.x-width/2-1,y-1,width+2,5);
+                e.bar.fillStyle(threat.state==='counterbattery'?0xffdc86:0xd77956,1)
+                    .fillRect(e.x-width/2,y,width*threat.progress,3);
+            }
         }
     }
     // Colisão contínua de projéteis para não atravessar cascos quando estão rápidos.
@@ -2562,10 +2580,26 @@ class Game extends Phaser.Scene {
                 g.fillStyle(col, .85); g.fillCircle(x + dx, y + 5 + dy, isl.radius > 70 ? 3.2 : 2.3);
             }
         }
+        const duration=SEA_GUNNERY.chargeMs(Math.max(0,(this.currentDifficulty-1)*.5));
         for (const e of this.enemies) {
-            if (e.dead) continue;
+            if (e.dead||e.captured||(e.type==='olho_dagon'&&e.eyeHidden)) continue;
             const dx = (e.x - this.player.x) / range * (size / 2), dy = (e.y - this.player.y) / range * (size / 2);
-            if (Math.abs(dx) <= 37 && Math.abs(dy) <= 37) { g.fillStyle(e.boss ? 0xf1c48e : 0xd67680, 1); g.fillCircle(x + dx, y + 5 + dy, e.boss ? 4 : 2.6); }
+            if (Math.abs(dx)>37||Math.abs(dy)>37)continue;
+            const threat=SEA_GUNNERY.threatStatus?.(e,this.time.now,duration);
+            const mx=x+dx,my=y+5+dy;
+            if(threat?.state==='ally'){
+                g.lineStyle(1.5,0xb7e3bf,1).lineBetween(mx-3,my,mx+3,my);
+                g.lineBetween(mx,my-3,mx,my+3);
+            }else if(threat?.state==='disabled'){
+                g.lineStyle(1.5,0xd8ebc0,1).strokeRect(mx-3,my-3,6,6);
+            }else{
+                g.fillStyle(e.boss ? 0xf1c48e : 0xd67680,1).fillCircle(mx,my,e.boss?4:2.6);
+                if(threat?.state==='charging'||threat?.state==='counterbattery'){
+                    g.lineStyle(1.5,threat.state==='counterbattery'?0xffdc86:0xe68c67,1).strokeCircle(mx,my,5.5);
+                }else if(threat?.state==='interrupted'){
+                    g.lineStyle(1.5,0xb7e3bf,1).lineBetween(mx-4,my+4,mx+4,my-4);
+                }
+            }
         }
         for (const t of this.treasures) {
             if (t.taken) continue;
