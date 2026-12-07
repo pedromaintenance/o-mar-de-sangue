@@ -41,6 +41,20 @@ const SEA_GUNNERY = Object.freeze({
       ? enemy.lastCounterbatteryAt : -Infinity;
     return now-last>=5000;
   },
+  // Read-only feedback for the same independent press/charge/fire/release rule.
+  batteryStatus({heldMs=0,requiredMs=0,now=0,lastShot=-Infinity,reload=0,
+    needsRelease=false,impulse=false}={}) {
+    const seconds=ms=>(Math.ceil(Math.max(0,ms)/100)/10).toFixed(1)+'s';
+    const required=Math.max(0,Number(requiredMs)||0);
+    const held=Math.max(0,Number(heldMs)||0);
+    const cooldown=Math.max(0,(Number(reload)||0)-(now-lastShot));
+    if(impulse)return {state:'blocked',text:'ARRANCADA'};
+    if(needsRelease)return {state:'release',text:'SOLTE BOTÃO'};
+    if(held>0&&held<required)return {state:'arming',text:'ARMA '+seconds(Math.max(required-held,cooldown))};
+    if(cooldown>0)return {state:'reload',text:'REC. '+seconds(cooldown)};
+    if(held>0)return {state:'arming',text:'ARMANDO'};
+    return {state:'idle',text:'SEGURE '+seconds(required)};
+  },
   ready(heldMs,requiredMs,now,lastShot,reload) {
     return heldMs>=requiredMs &&
       Number.isFinite(now) && now-lastShot>=reload;
