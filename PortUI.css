@@ -426,3 +426,6 @@ font-weight:400;line-height:1.45;overscroll-behavior:contain;touch-action:pan-y;
 .port-council__footer p{flex-basis:100%;color:#c0afa4;line-height:1.55}
 .port-council__footer .port-choice{flex:1 1 300px}
 @media(max-width:860px){.port-council__grid{grid-template-columns:1fr}.port-faction-card{gap:10px}.port-faction-card__ship{height:170px}.port-faction-card__atlas{transform:scale(.9)}.port-faction-card__trial,.port-faction-card__tasks{min-height:0}}
+
+/* v172: next-level comparison inherits the responsive upgrade description. */
+.port-upgrade__preview{color:#e6c88b;font-weight:600;letter-spacing:0;overflow-wrap:anywhere}
