@@ -1156,6 +1156,14 @@ class Game extends Phaser.Scene {
         this.impactMessage = this.add.text(SEA_VIEW.width / 2, 125, '', { fontFamily: 'monospace', fontSize: '16px',
             color: '#f3d8b1', align: 'center', backgroundColor: '#241419df', padding: { x: 8, y: 5 }
         }).setOrigin(.5).setScrollFactor(0).setDepth(140).setAlpha(0);
+        // Voyage-local salvage feedback, independent of mission and combat messages.
+        this.lootReadout=this.add.text(14,108,'',{
+            fontFamily:'monospace',fontSize:'12px',color:'#e6c88b',
+            backgroundColor:'#101014dc',padding:{x:5,y:3},lineSpacing:2
+        }).setScrollFactor(0).setDepth(112).setVisible(false);
+        this.lootRecent=null;
+        this.lootScanAt=0;
+        this.lootNearby=null;
         this.radar = this.add.graphics().setScrollFactor(0).setDepth(110);
         this.add.text(SEA_DESKTOP ? SEA_VIEW.width - 112 : 390, 144, 'CARTA · M', { fontFamily: 'monospace', fontSize: '10px', color: '#c3ae8c' })
             .setScrollFactor(0).setDepth(112);
@@ -2290,7 +2298,8 @@ class Game extends Phaser.Scene {
         }
     }
     paintEnemies() {
-        const duration=SEA_GUNNERY.chargeMs(Math.max(0,(this.currentDifficulty-1)*.5));
+        const gunnery=typeof SEA_GUNNERY!=='undefined'?SEA_GUNNERY:null;
+        const duration=gunnery?.chargeMs(Math.max(0,((this.currentDifficulty||1)-1)*.5));
         for (const e of this.enemies) {
             if (e.dead) continue;
             // Apenas navios e a enguia giram conforme o rumo; todos os demais
@@ -2307,7 +2316,7 @@ class Game extends Phaser.Scene {
             const width=e.boss?112:58;
             e.bar.clear(); e.bar.fillStyle(0x160f1c, .84).fillRect(e.x - width/2-1, e.y - e.radius - 32, width+2, 8);
             e.bar.fillStyle(e.boss ? 0xf3bb6e : 0xc87c86).fillRect(e.x - width/2, e.y - e.radius - 31, Math.max(0, width * e.hp / e.maxhp), 6);
-            const threat=SEA_GUNNERY.threatStatus?.(e,this.time.now,duration);
+            const threat=gunnery?.threatStatus?.(e,this.time?.now,duration);
             if(threat?.progress>0){
                 // A distinct preparation bar below hull HP: gold = interruptible now.
                 const y=e.y-e.radius-22;
@@ -2390,6 +2399,7 @@ class Game extends Phaser.Scene {
     }
     collectTreasures(dt) {
         const range = this.shipStats.pickup;
+        let gained=0,count=0;
         for (const t of this.treasures) {
             if (t.taken) continue;
             const dist = Math.hypot(this.player.x - t.x, this.player.y - t.y);
@@ -2401,11 +2411,19 @@ class Game extends Phaser.Scene {
                 t.coin.setPosition(t.x, t.y - 5);
             }
             if (Math.hypot(this.player.x - t.x, this.player.y - t.y) < Math.max(96, range + 16)) {
-                t.taken = true; this.gold = SEA_MATH.safe(this.gold +
-                    SEA_FACTION_POLITICS.treasure(this,t.value));
+                t.taken = true;
+                const before=this.gold;
+                this.gold = SEA_MATH.safe(this.gold + SEA_FACTION_POLITICS.treasure(this,t.value));
+                gained+=this.gold-before;count++;
                 t.coin.destroy(); this.burst(t.x,t.y,'gold',.75); this.splash(t.x,t.y,0xf9d77b,8);
                 SEA_AUDIO.play('gold', .65);
             }
+        }
+        if(count){
+            const now=this.elapsed||0,prior=this.lootRecent;
+            const active=prior&&prior.until>now;
+            this.lootRecent={gold:gained+(active?prior.gold:0),count:count+(active?prior.count:0),until:now+2};
+            this.lootScanAt=0;
         }
     }
     progressBattle(dt) {
@@ -2523,8 +2541,25 @@ class Game extends Phaser.Scene {
             if(readout.style.color!==colors[status.state])readout.setColor(colors[status.state]);
         }
     }
+    updateLootReadout() {
+        const label=this.lootReadout;
+        if(!label)return;
+        const now=this.elapsed||0;
+        if(now>=(this.lootScanAt||0)){
+            this.lootNearby=SEA_ATLAS.salvageHint?.(this)||null;
+            this.lootScanAt=now+.25;
+        }
+        const recent=this.lootRecent,near=this.lootNearby;
+        const lines=[];
+        if(recent&&recent.until>now)lines.push('SAQUE +'+SEA_MATH.nice(recent.gold)+' OURO · '+recent.count+' CARGA'+(recent.count===1?'':'S'));
+        if(near)lines.push('CARGAS NO RADAR: '+near.count+' · MAIS PRÓXIMA '+near.distance+'u '+near.cardinal);
+        const text=lines.join('\n');
+        if(label.text!==text)label.setText(text);
+        label.setVisible(!!text);
+    }
     updateHUD() {
         this.updateBatteryReadouts();
+        this.updateLootReadout();
         const hullText='CASCO '+Math.max(0,Math.ceil(this.shipHP))+' / '+SEA_MATH.nice(this.maxShipHP);
         this.hud.setText(SEA_TOUCH?hullText:
             `CASCO ${Math.ceil(this.shipHP)}/${SEA_MATH.nice(this.maxShipHP)}   OURO ${SEA_MATH.nice(this.gold)}   NÓS ${Math.abs(this.speed | 0)}`);
