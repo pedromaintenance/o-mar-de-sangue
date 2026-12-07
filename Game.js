@@ -1138,6 +1138,12 @@ class Game extends Phaser.Scene {
         // O botão existe em desktop e mobile; o toque nativo passa pelo roteador.
         const ib=this.impulseButtonHitbox={x:1104,y:630,w:94,h:94};
         // O botão de impulso é parte do HUD de combate. Texto de recarga discreto.
+        // Two persistent readouts above the existing combat console; no new hitboxes.
+        this.batteryReadouts=Object.fromEntries([['port',1051,'BOMBORDO'],['starboard',1158,'ESTIBORDO']].map(([side,x,label])=>
+            [side,this.add.text(x,437,label+'\n',{
+                fontFamily:'monospace',fontSize:'13px',fontStyle:'bold',align:'center',
+                color:'#ddc5a4',backgroundColor:'#101014e6',padding:{x:4,y:3},lineSpacing:2
+            }).setOrigin(.5).setScrollFactor(0).setDepth(114)]));
         this.impulseButtonText=this.add.text(1104,699,'',{
             fontFamily:'monospace',fontSize:'11px',fontStyle:'bold',color:'#f3d6a8',align:'center',
             backgroundColor:'#101014aa',padding:{x:3,y:1}
@@ -2482,7 +2488,25 @@ class Game extends Phaser.Scene {
         if (this.objective === 'cargo') return `RECUPERAR CARGA · ${SEA_MATH.nice(this.gold)}/${SEA_MATH.nice(this.targetGold)} ouro`;
         return `SOBREVIVER AO CERCO · ${Math.max(0, Math.ceil(this.survivalTime - this.waveClock))} s`;
     }
+    updateBatteryReadouts() {
+        if(!this.batteryReadouts||!SEA_GUNNERY.batteryStatus)return;
+        const requiredMs=SEA_GUNNERY.chargeMs(this.profile?.levels?.cadencia||0);
+        const colors={idle:'#c8b2a0',arming:'#ffe0a1',reload:'#d8a98a',release:'#a9d6bc',blocked:'#e5a0a0'};
+        for(const side of ['port','starboard']){
+            const readout=this.batteryReadouts[side];
+            const status=SEA_GUNNERY.batteryStatus({
+                heldMs:this.cannonCharge?.[side]||0,requiredMs,now:this.time.now,
+                lastShot:this[side==='port'?'lastPortShot':'lastStarboardShot'],
+                reload:this.shipStats.reload,needsRelease:!!this.cannonNeedsRelease?.[side],
+                impulse:this.impulseRemaining>0
+            });
+            const text=(side==='port'?'BOMBORDO':'ESTIBORDO')+'\n'+status.text;
+            if(readout.text!==text)readout.setText(text);
+            if(readout.style.color!==colors[status.state])readout.setColor(colors[status.state]);
+        }
+    }
     updateHUD() {
+        this.updateBatteryReadouts();
         const hullText='CASCO '+Math.max(0,Math.ceil(this.shipHP))+' / '+SEA_MATH.nice(this.maxShipHP);
         this.hud.setText(SEA_TOUCH?hullText:
             `CASCO ${Math.ceil(this.shipHP)}/${SEA_MATH.nice(this.maxShipHP)}   OURO ${SEA_MATH.nice(this.gold)}   NÓS ${Math.abs(this.speed | 0)}`);
