@@ -713,4 +713,4 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-reso
 
 ### v151 — O Mar Vivo (sandbox opt-in)
 
-[Protocolo de encontro territorial](docs/O-MAR-VIVO-V151.md). Interceptação de alvo marcado, importação de relatório e perdas contabilizadas. Sem campanha integrada; CI pendente.
+[Protocolo de encontro territorial](docs/O-MAR-VIVO-V151.md). Interceptação de alvo marcado, importação de relatório e perdas contabilizadas. 109 verificações diretas; fixture Chromium de duas abas. Sem campanha integrada; CI pendente.
