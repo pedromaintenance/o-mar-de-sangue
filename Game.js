@@ -2503,7 +2503,8 @@ class Game extends Phaser.Scene {
         const curse=Math.round(this.curse||0);
         const nav=SEA_ATLAS.navigation(this);
         this.hudConditions.setText((SEA_WEATHER.names?.[this.seaEvent]||'MAR SERENO')+
-            '\nMALDIÇÃO '+curse+'%'+(nav?'\nDESTINO '+nav.bearing+'° · '+nav.distance+'u':''));
+            '\nMALDIÇÃO '+curse+'%'+(nav?'\nDESTINO '+nav.bearing+'° · '+nav.distance+'u'+
+                '\n'+SEA_ATLAS.steeringHint(nav):''));
         this.hudConditions.setColor(curse>=65?'#f0a3a3':'#c8b2a0');
         if(this.statusBars){
             const g=this.statusBars;g.clear();
