@@ -31,9 +31,10 @@ for(const touch of [false,true]){
   const o={kind,args,width:args[2]?.length*7||0,height:17,value:'',
    setScrollFactor(){return this;},setDepth(){return this;},
    setStrokeStyle(){return this;},setOrigin(){return this;},
+   style:{color:''},text:args[2]||'',setVisible(v){this.visible=v;return this;},
    setAlpha(){return this;},setScale(v){this.scale=v;return this;},
-   setText(t){this.value=t;this.width=t.length*7;return this;},
-   setColor(c){this.color=c;return this;},
+   setText(t){this.value=t;this.text=t;this.width=t.length*7;return this;},
+   setColor(c){this.color=c;this.style.color=c;return this;},
    clear(){draws.push(['clear']);return this;},
    fillStyle(...z){draws.push(['fillStyle',...z]);return this;},
    fillRect(...z){draws.push(['fillRect',...z]);return this;}
@@ -55,12 +56,14 @@ for(const touch of [false,true]){
  const SEA_MISSION_TITLES=['Mar das Sombras'];
  const SEA_MATH={nice:v=>String(v),clamp:(v,a,b)=>Math.max(a,Math.min(b,v))};
  const SEA_WEATHER={names:{calm:'MAR SERENO',storm:'TEMPESTADE RUBRA'}};
- const SEA_ATLAS={navigation:()=>null};
- const SEA_GUNNERY={chargeMs:()=>2000};
+ const SEA_ATLAS=new Function(fs.readFileSync('SeaAtlas.js','utf8')+'\nreturn SEA_ATLAS;')();
+ SEA_ATLAS.navigation=()=>null;
+ const SEA_GUNNERY=new Function(fs.readFileSync('SeaGunnery.js','utf8')+'\nreturn SEA_GUNNERY;')();
  const SEA_IMPULSE={cooldown:()=>10};
  const build=new Function('SEA_TOUCH','SEA_DESKTOP','SEA_VIEW','SEA_MISSION_TITLES','SEA_MATH',
-   'SEA_WEATHER','SEA_ATLAS','SEA_GUNNERY','SEA_IMPULSE','return ({'+createHUD+','+updateHUD+'});');
+   'SEA_WEATHER','SEA_ATLAS','SEA_GUNNERY','SEA_IMPULSE','return ({'+createHUD+','+method('updateBatteryReadouts','updateLootReadout')+','+method('updateLootReadout','updateHUD')+','+updateHUD+'});');
  const ui=build(touch,SEA_DESKTOP,SEA_VIEW,SEA_MISSION_TITLES,SEA_MATH,SEA_WEATHER,SEA_ATLAS,SEA_GUNNERY,SEA_IMPULSE);
+ Object.assign(s,{updateBatteryReadouts:ui.updateBatteryReadouts,updateLootReadout:ui.updateLootReadout});
  ui.createHUD.call(s);
  assert.deepEqual(s.pauseButtonHitbox,{x:desktop?454:412,y:78,w:120,h:40});
  assert.equal(rects.find(e=>e.args[2]===SEA_VIEW.width&&e.args[3]===SEA_VIEW.height)
@@ -84,6 +87,9 @@ for(const touch of [false,true]){
  assert(s.hudConditions.value.includes('MAR SERENO'));
  assert(s.hudConditions.value.includes('MALDIÇÃO 24%'));
  assert.equal(s.radarDrawn,1);
+ assert(s.batteryReadouts.port.text.includes('BOMBORDO'));
+ assert(s.batteryReadouts.starboard.text.includes('ESTIBORDO'));
+ assert.equal(s.lootReadout.visible,false);
  assert.equal(draws.filter(d=>d[0]==='fillRect'&&d[2]===92&&d[4]===7).length,3,
    'Three status gauges must remain in their original x/width slots');
  const gaugeXs=draws.filter(d=>d[0]==='fillRect'&&d[2]===92&&d[4]===7)
