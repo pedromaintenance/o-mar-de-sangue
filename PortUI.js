@@ -940,6 +940,47 @@ const SEA_PORT_UI = {
       '<div class="port-page__foot">'+this.button('menu','VOLTAR AO PORTO','','←','port-choice--return')+'</div>'+
     '</main>';
   },
+  // Pure next-level comparison, using the same formulas as departure.
+  upgradePreview(p,id) {
+    if(!p?.levels||typeof SeaProfile.stats!=='function'||!SEA_UPGRADES.some(u=>u.id===id))return [];
+    const level=p.levels[id]||0;
+    if(level>=999999)return ['LIMITE DE NÍVEL CARREGADO PELO SAVE'];
+    const next={...p,levels:{...p.levels,[id]:level+1}};
+    const a=SeaProfile.stats(p),b=SeaProfile.stats(next);
+    const fmt=(v,d=2)=>Number(v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+    const line=(label,x,y,unit='',d=2)=>{
+      if(!Number.isFinite(x)||!Number.isFinite(y))return null;
+      const from=fmt(x,d),to=fmt(y,d);
+      return label+': '+from+(from===to?(x===y?' (sem ganho neste nível)':' → '+to+' (ganho inferior à precisão)'):' → '+to)+unit;
+    };
+    const stat=(label,key,unit='',scale=1,d=2)=>line(label,a[key]*scale,b[key]*scale,unit,d);
+    const gun=typeof SEA_GUNNERY!=='undefined'?SEA_GUNNERY:null;
+    const impulse=typeof SEA_IMPULSE!=='undefined'?SEA_IMPULSE:null;
+    let rows=[];
+    switch(id){
+      case 'casco':rows=[stat('Integridade','maxHP',' PV',1,0),stat('Proteção de rochas','rockReduction','%',100)];break;
+      case 'blindagem':rows=[stat('Proteção de projéteis','armor','%',100),stat('Proteção de rochas','rockReduction','%',100)];break;
+      case 'velas':rows=[stat('Velocidade máxima','maxSpeed',' u/s',1,0),stat('Aceleração','accel',' u/s²',1,0)];break;
+      case 'leme':rows=[stat('Giro','turnSpeed',' rad/s',1,3)];break;
+      case 'impulso':if(impulse)rows=[line('Recarga da arrancada',impulse.cooldown(level),impulse.cooldown(level+1),' s',3)];break;
+      case 'canhoes':rows=[stat('Dano base por projétil','cannonDamage',' PV',1,0)];break;
+      case 'cadencia':rows=[gun?line('Preparação',gun.chargeMs(level)/1000,gun.chargeMs(level+1)/1000,' s',3):null,stat('Intervalo mínimo','reload',' ms',1,1)];break;
+      case 'bateria':
+        rows=[stat('Projéteis por bordo','balls','',1,0)];
+        if(b.balls===a.balls&&b.balls<7)rows.push('Próximo projétil: nível '+(Math.floor(level/3)+1)*3);
+        if(b.balls===7)rows.push('Máximo de 7 projéteis por bordo');
+        break;
+      case 'alcance':rows=[stat('Velocidade do projétil','shotSpeed',' u/s',1,0),stat('Duração do projétil','shotTTL',' s')];break;
+      case 'esporao':rows=[stat('Multiplicador de abalroamento','ramDamage','×')];break;
+      case 'reforco':rows=[stat('Proteção de choque','ramProtection','%',100),gun?line('Recuo base',gun.recoil(a.cannonDamage,a.balls,level,1.5),gun.recoil(b.cannonDamage,b.balls,level+1,1.5),' u/s'):null];break;
+      case 'oficina':rows=[stat('Reparo fora de combate','repair',' PV/s')];break;
+      case 'ima':rows=[line('Raio efetivo de coleta',Math.max(96,a.pickup+16),Math.max(96,b.pickup+16),' u',0),
+        line('Raio de atração',a.pickup>50?a.pickup+90:0,b.pickup>50?b.pickup+90:0,' u',0)];break;
+      case 'cofre':rows=[stat('Multiplicador de ouro','goldBonus','×')];break;
+      case 'cartas':rows=[stat('Alcance do radar','radar',' u',1,0)];break;
+    }
+    return rows.filter(Boolean);
+  },
   yard(p) {
     const group=this.scene?.yardGroup||'armas';
     const tabs=[['casco','CASCO'],['motor','NAVEGAÇÃO'],['armas','ARMAMENTO'],['apoio','APOIO']];
@@ -963,7 +1004,7 @@ const SEA_PORT_UI = {
           return '<article class="port-upgrade">'+
             '<span class="port-upgrade__symbol">'+this.text(u.icon)+'</span>'+
             '<div class="port-upgrade__head"><span>NÍVEL '+this.num(level)+'</span><h2>'+this.text(u.name)+'</h2></div>'+
-            '<p>'+this.text(u.desc)+'</p>'+
+            '<p>'+this.text(u.desc)+(capped?'':this.upgradePreview(p,u.id).map(row=>'<br><strong class="port-upgrade__preview">'+this.text(row)+'</strong>').join(''))+'</p>'+
             '<div class="port-upgrade__foot"><span>PRÓXIMA MELHORIA<br><strong>◈ '+this.num(cost)+' OURO</strong></span>'+
             '<button type="button" data-action="buy:'+this.text(u.id)+'" '+(!can?'disabled ':'')+'>'+
             (capped?'LIMITE DO TESTE':can?'ADQUIRIR ↗':'OURO INSUFICIENTE')+'</button></div>'+
