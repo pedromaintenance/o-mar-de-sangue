@@ -31,6 +31,12 @@ const SEA_ATLAS = {
         return {island,distance:Math.round(Math.hypot(dx,dy)),
             bearing:Math.round(bearing)%360,turn:Math.round(turn),cardinal};
     },
+    // Relative steering advice, based on the existing disclosed waypoint only.
+    steeringHint(nav) {
+        if(!nav||!Number.isFinite(nav.turn)||!Number.isFinite(nav.distance))return '';
+        if(Math.abs(nav.turn)<=5)return 'PROA ALINHADA';
+        return (nav.turn>0?'ESTIB. ':'BOMB. ')+Math.abs(Math.round(nav.turn))+'°';
+    },
     focus(s,step) {
         const known=this.landmarks(s);
         if(!known.length)return false;
