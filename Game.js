@@ -240,18 +240,31 @@ const SeaProfile = {
     },
     stats(p) {
         const u = p.levels;
+        // Derived from owned levels; never stored in the profile or multiplied
+        // onto previously modified stats. Disciplines can coexist.
+        const specializations=[
+            {id:'artillery',group:'armas',title:'ARTILHARIA RÚNICA',requires:['canhoes','cadencia','bateria'],effect:'+12% dano dos canhões'},
+            {id:'ram',group:'casco',title:'PROA DE GOLZDOV',requires:['casco','esporao','reforco'],effect:'+15% dano de abalroamento'},
+            {id:'sailing',group:'motor',title:'VENTOS ESCARLATES',requires:['velas','leme','impulso'],effect:'+10% velocidade e +8% giro'},
+            {id:'survey',group:'apoio',title:'CARTÓGRAFOS DA MARÉ',requires:['cartas','ima','oficina'],effect:'+10% radar e alcance de coleta'}
+        ].map(d=>{
+            const met=d.requires.filter(id=>(Number(u[id])||0)>=3).length;
+            return {...d,met,active:met===d.requires.length};
+        });
+        const has=id=>specializations.some(d=>d.id===id&&d.active);
         return {
+            specializations,
             maxHP: 100 + u.casco * 35,
             armor: .82 * (1 - Math.exp(-u.blindagem / 18)),
             rockReduction: .72 * (1 - Math.exp(-(u.blindagem + u.casco * .35) / 20)),
-            accel: 180 + u.velas * 25, maxSpeed: 198 + u.velas * 20,
-            turnSpeed: 2.25 + 3.1 * (1 - Math.exp(-u.leme / 14)),
-            cannonDamage: 23 + u.canhoes * 7, reload: Math.max(90, 360 / (1 + u.cadencia * .12)),
+            accel: 180 + u.velas * 25, maxSpeed: (198 + u.velas * 20)*(has('sailing')?1.10:1),
+            turnSpeed: (2.25 + 3.1 * (1 - Math.exp(-u.leme / 14)))*(has('sailing')?1.08:1),
+            cannonDamage: (23 + u.canhoes * 7)*(has('artillery')?1.12:1), reload: Math.max(90, 360 / (1 + u.cadencia * .12)),
             balls: Math.min(7, 1 + Math.floor(u.bateria / 3)),
             shotSpeed: 440 + Math.min(660, u.alcance * 22), shotTTL: 1.25 + Math.min(2.5, u.alcance * .10),
-            ramDamage: 1 + u.esporao * .25, ramProtection: .8 * (1 - Math.exp(-u.reforco / 15)),
-            repair: Math.min(25, u.oficina * .45), pickup: 43 + Math.min(270, u.ima * 12),
-            goldBonus: 1 + u.cofre * .15, radar: 460 + Math.min(1750, u.cartas * 95)
+            ramDamage: (1 + u.esporao * .25)*(has('ram')?1.15:1), ramProtection: .8 * (1 - Math.exp(-u.reforco / 15)),
+            repair: Math.min(25, u.oficina * .45), pickup: (43 + Math.min(270, u.ima * 12))*(has('survey')?1.10:1),
+            goldBonus: 1 + u.cofre * .15, radar: (460 + Math.min(1750, u.cartas * 95))*(has('survey')?1.10:1)
         };
     },
     buy(id) {

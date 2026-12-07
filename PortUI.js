@@ -994,13 +994,26 @@ const SEA_PORT_UI = {
       case 'cofre':rows=[stat('Multiplicador de ouro','goldBonus','×')];break;
       case 'cartas':rows=[stat('Alcance do radar','radar',' u',1,0)];break;
     }
+    const unlocked=(b.specializations||[]).filter(d=>d.active&&!(a.specializations||[]).some(x=>x.id===d.id&&x.active));
+    for(const d of unlocked)rows.push('DESBLOQUEIA '+d.title+' · '+d.effect);
     return rows.filter(Boolean);
+  },
+  specializationHint(p,group) {
+    const d=SeaProfile.stats(p).specializations?.find(x=>x.group===group);
+    if(!d)return '';
+    if(d.active)return d.title+' ATIVA · '+d.effect;
+    const missing=d.requires.filter(id=>(p.levels[id]||0)<3).map(id=>{
+      const item=SEA_UPGRADES.find(u=>u.id===id);
+      return (item?.name||id)+' '+(p.levels[id]||0)+'/3';
+    });
+    return d.title+' · '+d.met+'/3 requisitos · '+d.effect+' · Falta: '+missing.join(', ');
   },
   yard(p) {
     const group=this.scene?.yardGroup||'armas';
     const tabs=[['casco','CASCO'],['motor','NAVEGAÇÃO'],['armas','ARMAMENTO'],['apoio','APOIO']];
     const list=SEA_UPGRADES.filter(u=>u.group===group);
     const visual=SEA_PLAYER_SHIP.progress(p.levels);
+    const discipline=this.specializationHint(p,group);
     return '<main class="port-page port-page--yard" id="port-main">'+
       '<div class="port-page__header"><span class="port-eyebrow">FERRARIA, MADEIRA E RUNAS</span>'+
         '<h1>O ESTALEIRO</h1><p>Não existe teto para a ambição. Apenas um preço crescente.</p>'+
@@ -1013,6 +1026,7 @@ const SEA_PORT_UI = {
         '<span class="port-tabs__hint" aria-hidden="true">LB / Q ◀ TROCAR ABA ▶ RB / E</span>'+
         tabs.map(([id,label])=>'<button type="button" tabindex="-1" data-nav="pointer" data-action="yard:'+id+'" '+
           'class="'+(id===group?'is-active':'')+'">'+label+'</button>').join('')+'</nav>'+
+      (discipline?'<p class="port-contract-card__ledger" role="status">'+this.text(discipline)+'</p>':'')+
       '<section class="port-upgrades">'+
         list.map(u=>{
           const level=p.levels[u.id]||0,cost=SeaProfile.price(u,level),capped=typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active&&level>=20,can=!capped&&p.gold>=cost;
@@ -1042,6 +1056,7 @@ const SEA_PORT_UI = {
       ['ATRACAÇÃO','Aproxime-se devagar e afaste inimigos. F, botão A ou toque para atracar.'],
       ['CARTOGRAFIA','Cada novo marco descoberto navegando rende 30 ouro, até 10 por viagem. O prêmio entra na liquidação normal ao retornar, não conta como carga nem pode ser gasto nas ilhas. Locais iniciais e revelados por pistas não pagam.'],
       ['FEITOS NAVAIS','Três abates diretos em 25s: 40 ouro. Abalroamento fatal: 20. Contrabateria: 10 por inimigo. Até 300 ouro por viagem, liquidado no retorno. Mortes ambientais e aliados traídos não pagam.'],
+      ['ESPECIALIZAÇÕES','Combine três melhorias indicadas no estaleiro no nível 3 para desbloquear um bônus passivo. As quatro especializações podem coexistir; não custam ouro extra nem alteram a evolução visual.'],
       ['ESTALEIRO','Quinze melhorias sem limite artificial; custos triplicados e crescimento por nível mantido. LB/RB ou Q/E trocam as abas.'],
       ['ÁUDIO E PROGRESSO','ESC/P pausa. M abre a carta. N silencia. FLAC automático. O ouro só é consolidado ao retornar ao porto.'],
       ['SALVAR E RESTAURAR','Em CONFIGURAÇÕES, GUARDAR SAVE baixa o JSON; RESTAURAR compara o progresso e exige duas confirmações. ESC, Backspace ou B cancelam. DESFAZER recupera a última cópia local.'],
