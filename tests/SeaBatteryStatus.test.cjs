@@ -29,7 +29,7 @@ for(const [over,state,text] of cases){
 }
 // Actual runtime method; independent sides, no mutating charge or cooldown.
 const game=source('Game.js');
-const method=game.slice(game.indexOf('    updateBatteryReadouts() {'),game.indexOf('    updateHUD() {'));
+const method=game.slice(game.indexOf('    updateBatteryReadouts() {'),game.indexOf('\n    }',game.indexOf('    updateBatteryReadouts() {'))+6);
 const hud=new Function('SEA_GUNNERY','return ({'+method+'}).updateBatteryReadouts;')(G);
 const label=()=>({text:'',style:{color:''},setText(t){this.text=t;},setColor(c){this.style.color=c;}});
 const s={batteryReadouts:{port:label(),starboard:label()},profile:{levels:{cadencia:0}},
