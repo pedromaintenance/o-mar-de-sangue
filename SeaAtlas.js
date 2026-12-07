@@ -31,6 +31,22 @@ const SEA_ATLAS = {
         return {island,distance:Math.round(Math.hypot(dx,dy)),
             bearing:Math.round(bearing)%360,turn:Math.round(turn),cardinal};
     },
+    // Report only untaken cargo already inside the existing square radar footprint.
+    salvageHint(s) {
+        const player=s?.player,range=Number(s?.shipStats?.radar);
+        if(!player||!Number.isFinite(range)||range<=0)return null;
+        let nearest=null,count=0;
+        for(const t of s.treasures||[]){
+            if(t.taken)continue;
+            const dx=t.x-player.x,dy=t.y-player.y;
+            if(!Number.isFinite(dx)||!Number.isFinite(dy)||Math.abs(dx)>range||Math.abs(dy)>range)continue;
+            const distance=Math.hypot(dx,dy);count++;
+            if(!nearest||distance<nearest.distance)nearest={dx,dy,distance};
+        }
+        if(!nearest)return null;
+        const bearing=(Math.atan2(nearest.dx,-nearest.dy)*180/Math.PI+360)%360;
+        return {count,distance:Math.round(nearest.distance),cardinal:nearest.distance===0?'AQUI':['N','NE','L','SE','S','SO','O','NO'][Math.round(bearing/45)%8]};
+    },
     // Relative steering advice, based on the existing disclosed waypoint only.
     steeringHint(nav) {
         if(!nav||!Number.isFinite(nav.turn)||!Number.isFinite(nav.distance))return '';
