@@ -722,3 +722,7 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-reso
 ### v153 — Calafetar o Navio (estabilização)
 
 [Diagnóstico e regressões](docs/CALAFETAR-O-NAVIO-V153.md). Corrige identidade da raiz do casco compartilhado nas camadas live/expedition; sem novas funcionalidades. CI pendente, sem publicação.
+
+### v154 — Inspeção do Almirantado
+
+[Auditoria](docs/INSPECAO-DO-ALMIRANTADO-V154.md). CI lógico v153 94/94; corrige pré-condição política do fixture de refúgio, com controle negativo. Sem mudança de runtime, CI e homologação pendentes.
