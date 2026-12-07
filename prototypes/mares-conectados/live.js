@@ -1,6 +1,7 @@
 /* v151 — territorial encounter handoff; RAM only. */
 const SEA_LIVE_WORLD=(function encounterBridge(b,p){
- function create(){return {...b.create(),live:{pending:null,history:[],lost:0}};}
+ // Preserve the root captured by the shared hull accessor in deck.create().
+ function create(){const s=b.create();s.live={pending:null,history:[],lost:0};return s;}
  function quote(s,id){return s.live.pending?{ok:false,reason:"Encontro pendente"}:s.crew.hull<=0||s.crew.phase==="sea"?{ok:false,reason:"Embarcação indisponível"}:b.world.actionQuote(s.world,id,"capture");}
  function issue(s,id,token){const q=quote(s,id),t={token,convoyId:id,amount:q.amount};if(!q.ok||!p.valid(t)||s.live.history.some(x=>x.token===token))return null;s.live.pending={...t};return {...t};}
  function political(s,kind,...args){if(s.live.pending||kind==="intervene"&&args[1]==="capture")return false;return b.political(s,kind,...args);}

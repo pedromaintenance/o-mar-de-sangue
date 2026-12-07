@@ -1,0 +1,8 @@
+'use strict';
+const L=require('../prototypes/mares-conectados/live.js'),E=require('../prototypes/mares-conectados/expedition.js');
+const verify=function verify(L,E){let n=0;const eq=(a,b,k)=>{if(!Object.is(a,b))throw Error(k+": "+a+" != "+b);n++;};const audit=(m,s)=>{const l=m.ledger(s);for(const k of ["hullShared","crewBalanced","politicalBalanced","globalBalanced","debtBalanced","suppliesBalanced","cargoBalanced"])eq(l[k],true,k);};
+for(const m of [L,E]){const s=m.create(),other=m.create();eq(m.political(s,"chooseProfile","trusted"),true,"profile");eq(m.political(s,"refuge").heal,20,"first refuge");eq(s.crew.hull,80,"initial heal");eq(other.crew.hull,60,"session isolation");audit(m,s);
+for(let i=0;i<2;i++){const old=s.crew;eq(m.prepare(s,"balanced",30,["helm","gunner"]),true,"prepare");eq(m.launch(s),true,"launch");eq(m.impact(s,20),true,"damage");eq(s.crew.hull,60,"crew damage");eq(s.world.captain.hull,60,"world damage");eq(m.encounter(s,"salvage"),true,"salvage");eq(m.settle(s,"full").paid,30,"share");eq(m.transfer(s,20).amount,20,"transfer");eq(m.next(s),true,"next");eq(s.crew===old,false,"fresh crew");eq(s.crew.hull,60,"carry");audit(m,s);m.political(s,"advance");m.political(s,"advance");const stock=s.world.nodes.porto.stock;eq(m.political(s,"refuge").heal,20,"refuge after next");eq(s.world.nodes.porto.stock,stock-2,"cost once");eq(s.crew.hull,80,"heal current crew");eq(s.world.captain.hull,80,"heal shared");eq(old.hull,60,"old voyage not mutated");eq(m.political(s,"refuge"),false,"one action");audit(m,s);}
+eq(other.world.captain.hull,60,"independent captain");eq(s.crew.society.voyage,3,"three voyages");eq(m.next(s),false,"not ended");audit(m,s);}
+return n;};
+console.log(verify(L,E)+' layered hull regression checks passed');
