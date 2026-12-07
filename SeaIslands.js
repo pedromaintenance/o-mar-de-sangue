@@ -124,18 +124,18 @@ const SEA_ISLANDS = {
         s.politicalChoice = null;
         s.politicalEvents = []; // Crônica desta expedição, não reputação.
         s.anchorButton = s.add.rectangle(SEA_DESKTOP ? SEA_VIEW.width-123 : 240,
-            SEA_DESKTOP ? 296 : 517,190,42,0x182321,.97)
+            SEA_DESKTOP ? 365 : 517,190,42,0x182321,.97)
             .setStrokeStyle(2,0xa58b64,.92).setScrollFactor(0).setDepth(190).setVisible(false);
         s.anchorText = s.add.text(SEA_DESKTOP ? SEA_VIEW.width-123 : 240,
-            SEA_DESKTOP ? 296 : 517,'⚓ ATRACAR',{
+            SEA_DESKTOP ? 365 : 517,'⚓ ATRACAR',{
                 fontFamily:'Georgia',fontStyle:'bold',fontSize:'15px',color:'#ffdeac'
             }).setOrigin(.5).setScrollFactor(0).setDepth(191).setVisible(false);
         s.anchorHint = s.add.text(SEA_DESKTOP ? SEA_VIEW.width-123 : 240,
-            SEA_DESKTOP ? 260 : 480,'',{
+            SEA_DESKTOP ? 320 : 480,'',{
                 fontFamily:'monospace',fontSize:'10px',color:'#ffe6c6',
                 stroke:'#0b1019',strokeThickness:3,align:'center'
             }).setOrigin(.5).setScrollFactor(0).setDepth(191).setVisible(false);
-        s.anchorHitbox = {x:SEA_DESKTOP?SEA_VIEW.width-123:240,y:SEA_DESKTOP?296:517,w:200,h:50};
+        s.anchorHitbox = {x:SEA_DESKTOP?SEA_VIEW.width-123:240,y:SEA_DESKTOP?365:517,w:200,h:50};
         s.anchorPulse = s.add.graphics().setDepth(14);
     },
     nearest(s) {
@@ -171,8 +171,8 @@ const SEA_ISLANDS = {
         }
         if(!found)return null;
         const speed=Math.hypot(s.playerVelocity.x,s.playerVelocity.y);
-        const threatened=s.enemies.some(e=>!e.dead&&
-            Math.hypot(e.x-s.player.x,e.y-s.player.y)<295);
+        const threatened=s.enemies.some(e=>!e.dead&&!e.neutral&&!e.boardingDisabled&&!e.captured&&
+            !(e.type==='olho_dagon'&&e.eyeHidden)&&Math.hypot(e.x-s.player.x,e.y-s.player.y)<295);
         return {...found,speed,threatened,
             allowed:speed<=67&&!threatened};
     },
@@ -196,7 +196,9 @@ const SEA_ISLANDS = {
         s.anchorText.setText(near.resumeChoice?(near.allowed?'⚓ DECIDIR':'⚓ DESACELERE'):near.boarding?
             (near.allowed?'⚓ ABORDAR':'⚓ ABORDAGEM INDISPONÍVEL'):
             (near.allowed?'⚓ ATRACAR':'⚓ ANCORA INDISPONÍVEL'));
-        s.anchorHint.setText(hint);
+        // Identify the actual docking candidate without revealing its hidden event.
+        const name=!near.boarding&&!near.resumeChoice?this.titles[near.island.kind]:null;
+        s.anchorHint.setText(name?name+'\n'+hint:hint);
         const island=near.boarding?near.enemy:near.island;
         s.anchorPulse.lineStyle(2,near.allowed?0xb8a180:0xa65d65,.85);
         const ring=island.radius+s.hullRadius+48+Math.sin(s.elapsed*2.8)*4;
