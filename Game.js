@@ -603,6 +603,8 @@ class Game extends Phaser.Scene {
         }
         this.maxShipHP = this.shipStats.maxHP;
         this.shipHP = this.maxShipHP;
+        this.expeditionLab=null;
+        if(liveConfig&&typeof SEA_EXPEDITION!=='undefined'){const ticket=SEA_EXPEDITION.parse(new URLSearchParams(location.search),liveConfig,this);if(ticket)SEA_EXPEDITION.initialize(this,ticket);}
         this.capturedVessels=0;
         this.playerVelocity = { x: 0, y: 0 }; this.hullRadius = 68;
         this.gold = 0; this.kills = 0; this.bossKills = 0; this.rammingSinks = 0; this.impactCount = 0; this.rockHits = 0;
@@ -2904,6 +2906,7 @@ class Game extends Phaser.Scene {
             if(this.repairLab){report.economyLab.format='mar-de-sangue-repair-lab';report.economyLab.repairs=SEA_REPAIR.report(this.repairLab);}
             if(this.prizeLab){report.economyLab.format='mar-de-sangue-prize-lab';report.economyLab.prizes=SEA_PRIZE.report(this.prizeLab);report.economyLab.build='v136';report.economyLab.finalWave=this.wave;report.economyLab.sampleKind='unclassified';}
             if(this.liveConvoy){report.economyLab.liveConvoy=SEA_LIVE_CONVOY.report(this);report.economyLab.liveConvoyBuild='v151';report.economyLab.build='v151';}
+            if(this.expeditionLab){report.economyLab.expedition=SEA_EXPEDITION.report(this,report.economyLab.outcome);report.economyLab.expeditionBuild='v152';report.economyLab.build='v152';}
             if(this.officerLab){report.economyLab.officers=SEA_OFFICERS.report(this);report.economyLab.officerBuild='v150';report.economyLab.sampleKind='unclassified';}
             if(this.contractFlowOffer){
                 report.economyLab.contractInstance=this.contractFlowOffer.id;

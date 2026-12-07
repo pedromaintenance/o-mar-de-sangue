@@ -714,3 +714,7 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](additional-dev-reso
 ### v151 — O Mar Vivo (sandbox opt-in)
 
 [Protocolo de encontro territorial](docs/O-MAR-VIVO-V151.md). Interceptação de alvo marcado, importação de relatório e perdas contabilizadas. 109 verificações diretas; fixture Chromium de duas abas. Sem campanha integrada; CI pendente.
+
+### v152 — A Grande Expedição (ensaio opt-in)
+
+[Protocolo](docs/A-GRANDE-EXPEDICAO-V152.md). Entrada física de casco e componentes, relatório de retorno, partilha e financiamento. Nova página de ensaio, sem save ou publicação. CI pendente; após regressão, congelar candidata experimental e homologar.
