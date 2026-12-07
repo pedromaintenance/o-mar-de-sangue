@@ -399,14 +399,17 @@ const SEA_ISLANDS = {
     },
     // Display the same quote used by apply(), without mutating the ship.
     decisionHint(choice,quote) {
-        if(!quote)return choice.hint||'';
-        if(!quote.ok)return quote.error||'ESCOLHA INDISPONÍVEL';
-        const short=text=>text.replace(/sobreviventes/gi,'Sobreviv.').replace(/maldição/gi,'maldição')
-            .replace(/velocidade/gi,'veloc.').replace(/canhões/gi,'canhões');
+        // Keep the explicit beneficiary even when the numeric quote is unavailable.
+        const label=Object.hasOwn(this.factionLabels,choice.faction)?this.factionLabels[choice.faction]:null;
+        const prefix=label?'['+label+'] ':'';
+        if(!quote)return prefix+(choice.hint||'');
+        if(!quote.ok)return prefix+(quote.error||'ESCOLHA INDISPONÍVEL');
+        const short=text=>text.replace(/sobreviventes/gi,'Sobreviv.')
+            .replace(/velocidade/gi,'veloc.');
         const effects=quote.changes.map(short);
         if(choice.pursuit)effects.push(choice.pursuit==='cultista'?'PERSEGUIÇÃO: CULTO':'PERSEGUIÇÃO: CORTE');
         if(choice.destroysIsland===true)effects.push('DESTRÓI A ILHA');
-        return effects.join(' · ')||'Sem alteração imediata';
+        return prefix+(effects.join(' · ')||'Sem alteração imediata');
     },
     screenButton(s,root,x,y,w,h,name,detail,index,disabled=false,choice=null) {
         // Return is dynamically after 2 or 3 decisions, never hard-coded slot 3.
