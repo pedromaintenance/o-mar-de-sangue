@@ -729,6 +729,15 @@ const SEA_PORT_UI = {
       this.button('settings-back','VOLTAR AO PORTO','Continuar a sua jornada','←','port-choice--return')+
       '</div></main>';
   },
+  yardSummary(p) {
+    const experimental=typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active;
+    const prices=SEA_UPGRADES.filter(u=>!experimental||(p.levels[u.id]||0)<20)
+      .map(u=>SeaProfile.price(u,p.levels[u.id]||0));
+    const affordable=prices.filter(cost=>cost<=p.gold).length;
+    if(affordable)return affordable+' '+(affordable===1?'melhoria disponível':'melhorias disponíveis')+' · com seu ouro atual';
+    if(!prices.length)return 'Todas as melhorias disponíveis no limite';
+    return 'Faltam '+this.num(Math.max(0,Math.min(...prices)-p.gold))+' ouro para a próxima melhoria';
+  },
   home(p) {
     const stats=SeaProfile.stats(p);
     const labActive=typeof location!=='undefined'&&
@@ -769,7 +778,7 @@ const SEA_PORT_UI = {
             this.button('ct001-scenario:'+stage,'CENÁRIO M'+stage,
               'Equipamento temporário · posição inicial reproduzível','⚑','')
           ).join(''):'')+
-          this.button('yard:armas','ESTALEIRO','Reforce seu navio e sua tripulação','⚒','')+
+          this.button('yard:armas','ESTALEIRO',this.yardSummary(p),'⚒','')+
           this.button('help','DIÁRIO DE BORDO','Comandos, regras e navegação','☷','')+
           this.button('contracts','CONTRATOS DA COSTA SUL','Três dossiês · escolhas, riscos e comissões','⚓','port-choice--contract')+
           this.button('council','CONSELHO DAS TRÊS BANDEIRAS',
