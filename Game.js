@@ -606,6 +606,7 @@ class Game extends Phaser.Scene {
         this.shipHP = this.maxShipHP;
         this.playerVelocity = { x: 0, y: 0 }; this.hullRadius = 68;
         this.gold = 0; this.kills = 0; this.bossKills = 0; this.rammingSinks = 0; this.impactCount = 0; this.rockHits = 0;
+        this.combatFeats=SEA_GUNNERY.newFeats();
         this.impactMessage = null; this.pauseElements = null; this.huntKills=0;
         this.sandboxKrakenTriggered = false; // Kraken atualmente desperto no sandbox.
         this.sandboxDagonTriggered = false;
@@ -1834,6 +1835,10 @@ class Game extends Phaser.Scene {
         if (this.mode==='mission' && this.objective==='boss' &&
             enemy.type===this.missionBoss) this.missionBossDefeated = true;
         if (ramming) this.rammingSinks++;
+        if(this.combatFeats&&(ramming||enemy.featDirectKill)&&!this.ended&&!this.sinking){
+            const prize=SEA_GUNNERY.recordFeat(this.combatFeats,ramming?'ram':'kill',enemy,this.elapsed);
+            if(prize)this.announce(prize.text);
+        }
         this.splash(enemy.x, enemy.y, 0xffc697, 16);
         SEA_CONTRACTS.onSink(this,enemy);
     }
@@ -2367,13 +2372,17 @@ class Game extends Phaser.Scene {
                             e.lastCounterbatteryAt=this.time.now;
                             e.counterbatteryNoticeUntil=this.time.now+650;
                             e.label?.setText(SEA_FOES[e.type].name+' · SALVA INTERROMPIDA');
+                            if(this.combatFeats&&!this.ended&&!this.sinking){
+                                const prize=SEA_GUNNERY.recordFeat(this.combatFeats,'counter',e,this.elapsed);
+                                if(prize)this.announce(prize.text);
+                            }
                         }
                         if(e.sandboxSentinel) this.summonSandboxKraken(e);
                         if(e.sandboxDagonEye) this.summonSandboxDagon(e);
                         if(e.ship?.active){e.ship.setTintFill(0xffe3b9);e.flashUntil=this.time.now+120;}
                         SEA_COMBAT.hitEnemy(this, e, p.x, p.y, p.damage);
                         this.splash(p.x, p.y, 0xffdfb4, 9);
-                        if (e.hp <= 0) this.sinkEnemy(e);
+                        if (e.hp <= 0) { e.featDirectKill=true; this.sinkEnemy(e); }
                         break;
                     }
                 }
@@ -2737,7 +2746,9 @@ class Game extends Phaser.Scene {
         if(won)SEA_FACTION_POLITICS.bonusAtSettlement(this);
         SEA_FACTIONS.recordContract(this,this.contract);
         const settlement={won,withdrawn,mode:this.mode,stage:this.stage,wave:this.wave,
-            collected:SEA_MATH.safe(this.gold+commission+contractBounty+(this.surveyGold||0)),kills:this.kills,
+            collected:SEA_MATH.safe(this.gold+commission+contractBounty+(this.surveyGold||0)+(this.combatFeats?.gold||0)),kills:this.kills,
+            featGold:this.combatFeats?.gold||0,featChains:this.combatFeats?.chains||0,
+            featRammings:this.combatFeats?.rammings||0,featCounters:this.combatFeats?.counters||0,
             surveyGold:this.surveyGold||0,surveyCount:this.surveyPaid?.size||0,
             rammings:this.rammingSinks,islands:this.islandVisits?.size||0,
             alignment:this.alignment,faction:this.faction};

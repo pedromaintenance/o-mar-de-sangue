@@ -41,6 +41,40 @@ const SEA_GUNNERY = Object.freeze({
       ? enemy.lastCounterbatteryAt : -Infinity;
     return now-last>=5000;
   },
+  // Voyage-local combat prizes. Weak sets prevent duplicate awards without
+  // retaining destroyed ships in an endless expedition.
+  featLimit:300,
+  newFeats(){
+    return {gold:0,chains:0,rammings:0,counters:0,chain:[],
+      killsSeen:new WeakSet(),countersSeen:new WeakSet()};
+  },
+  recordFeat(f,event,enemy,elapsed){
+    if(!f||!enemy||typeof enemy!=='object'||enemy.neutral||enemy.provoked||
+       enemy.captured||!(enemy.reward>0)||!Number.isFinite(elapsed)||elapsed<0||
+       f.gold>=this.featLimit)return null;
+    const awards=[];
+    if(event==='counter'){
+      if(enemy.dead||enemy.boardingDisabled||enemy.isMonster||enemy.boss||enemy.pattern==='ram'||f.countersSeen.has(enemy))return null;
+      f.countersSeen.add(enemy);
+      awards.push(['counters',10,'CONTRABATERIA']);
+    }else if(event==='kill'||event==='ram'){
+      if(!enemy.dead||f.killsSeen.has(enemy))return null;
+      f.killsSeen.add(enemy);
+      f.chain=f.chain.filter(t=>elapsed>=t&&elapsed-t<=25);
+      f.chain.push(elapsed);
+      if(event==='ram')awards.push(['rammings',20,'ABALROAMENTO FATAL']);
+      if(f.chain.length>=3){
+        f.chain=[];awards.push(['chains',40,'TRÊS ABATES']);
+      }
+    }else return null;
+    let gold=0;const labels=[];
+    for(const [key,amount,label] of awards){
+      const paid=Math.min(amount,this.featLimit-f.gold);
+      if(paid<=0)break;
+      f[key]++;f.gold+=paid;gold+=paid;labels.push(label);
+    }
+    return gold?{gold,text:labels.join(' + ')+' · +'+gold+' OURO AO RETORNAR'}:null;
+  },
   // Visual threat state. Charging is flagged only by the actual firing branch.
   threatStatus(enemy,now,requiredMs) {
     if(!enemy||enemy.dead||enemy.captured||(enemy.type==='olho_dagon'&&enemy.eyeHidden))return null;

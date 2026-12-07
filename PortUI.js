@@ -1041,6 +1041,7 @@ const SEA_PORT_UI = {
       ['SANDBOX','Mar Sem Fim: ondas sucessivas, inimigos mais fortes e saque integral ao retornar vitorioso. Retirada conserva 75%; derrota, 40%.'],
       ['ATRACAÇÃO','Aproxime-se devagar e afaste inimigos. F, botão A ou toque para atracar.'],
       ['CARTOGRAFIA','Cada novo marco descoberto navegando rende 30 ouro, até 10 por viagem. O prêmio entra na liquidação normal ao retornar, não conta como carga nem pode ser gasto nas ilhas. Locais iniciais e revelados por pistas não pagam.'],
+      ['FEITOS NAVAIS','Três abates diretos em 25s: 40 ouro. Abalroamento fatal: 20. Contrabateria: 10 por inimigo. Até 300 ouro por viagem, liquidado no retorno. Mortes ambientais e aliados traídos não pagam.'],
       ['ESTALEIRO','Quinze melhorias sem limite artificial; custos triplicados e crescimento por nível mantido. LB/RB ou Q/E trocam as abas.'],
       ['ÁUDIO E PROGRESSO','ESC/P pausa. M abre a carta. N silencia. FLAC automático. O ouro só é consolidado ao retornar ao porto.'],
       ['SALVAR E RESTAURAR','Em CONFIGURAÇÕES, GUARDAR SAVE baixa o JSON; RESTAURAR compara o progresso e exige duas confirmações. ESC, Backspace ou B cancelam. DESFAZER recupera a última cópia local.'],
@@ -1191,6 +1192,9 @@ const SEA_PORT_UI = {
       ...((r.contractEffectsUsed||[]).map(x=>[
         'EFEITO DA EXPEDIÇÃO · '+(x.used?'ATIVADO':'EXPIRADO'),x.description||x.id])),
       ...(r.surveyCount>0?[[ 'CARTOGRAFIA · '+this.num(r.surveyCount)+' MARCOS (INCLUSA NO TOTAL)',r.surveyGold||0 ]]:[]),
+      ...(r.featGold>0?[[ 'FEITOS NAVAIS (INCLUSOS NO TOTAL)',r.featGold ],
+        ['SEQUÊNCIAS DE TRÊS ABATES',r.featChains||0],['ABALROAMENTOS PREMIADOS',r.featRammings||0],
+        ['CONTRABATERIAS PREMIADAS',r.featCounters||0]]:[]),
       ['OURO ENCONTRADO',r.collected],
       ...(r.mode==='mission'?[['CUSTO DA CAMPANHA',r.campaignCost??0]]:[]),
       [r.economyLab?'CRÉDITO EXPERIMENTAL':'OURO RECUPERADO',r.reward],
