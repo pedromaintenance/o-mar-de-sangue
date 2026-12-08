@@ -788,7 +788,7 @@ const SEA_PORT_UI = {
     const g=typeof SEA_GUNNERY!=='undefined'?SEA_GUNNERY:null;
     const relics=g?.officers?.()||[],achievements=g?.captainAchievements?.(p)||[];
     const history=Array.isArray(p.captainChronicle)?p.captainChronicle.slice(0,12):[];
-    const section=(title,items,empty)=>'<section class="port-chronicle"><h2>'+this.text(title)+'</h2>'+
+    const section=(title,items,empty,label=title)=>'<section class="port-chronicle" aria-label="'+this.text(label)+'"><h2>'+this.text(title)+'</h2>'+
       (items.length?'<ol>'+items.map(([a,b])=>'<li><strong>'+this.text(a)+'</strong><span>'+this.text(b)+'</span></li>').join('')+'</ol>':'<p>'+this.text(empty)+'</p>')+'</section>';
     return '<main class="port-page" id="port-main"><div class="port-page__header"><span class="port-eyebrow">O MAR NÃO ESQUECE</span>'+
       '<h1>GALERIA DO CAPITÃO</h1><p>Relíquias permanentes, marcos da campanha e as últimas 12 expedições reais. Conquistas reconhecem o progresso anterior; o diário começa na v188.</p></div>'+
@@ -803,7 +803,7 @@ const SEA_PORT_UI = {
         return ['#'+e.sortie+' · '+mode+' · '+outcome,
           this.num(e.gold)+' ouro creditado · '+e.kills+' abates · '+e.islands+' ilhas · '+e.survey+' marcos · '+e.captures+' rendições'+
           (e.officer?' · '+(g?.officerIdentity(e.officer)?.name||'Oficial'):'')];
-      }),'Nenhuma expedição registrada desde a v188.')+
+      }),'Nenhuma expedição registrada desde a v188.','Diário de bordo')+
       '<div class="port-page__foot">'+this.button('crew','VOLTAR À TRIPULAÇÃO','','←','port-choice--return')+'</div></main>';
   },
   home(p) {

@@ -179,3 +179,14 @@
     min-height:69px;
   }
 }
+
+/* v191: long officer biographies and diary entries must wrap rather than
+ * force a wider grid or disappear under a compact mobile layout. */
+.port-ui .port-page .port-actions>.port-choice,
+.port-ui .port-chronicle,
+.port-ui .port-chronicle li{min-width:0;overflow-wrap:anywhere}
+.port-ui .port-page .port-actions>.port-choice .port-choice__copy small{display:block;white-space:normal}
+@media (max-width:780px), (hover:none) and (pointer:coarse) and (max-width:1024px){
+ .port-ui .port-page .port-actions{grid-template-columns:minmax(0,1fr)}
+ .port-ui .port-page .port-actions>.port-choice{min-height:44px}
+}

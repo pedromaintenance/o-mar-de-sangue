@@ -128,6 +128,9 @@ const SEA_ATLAS = {
     horrorResolve(s,e,direct){
         const h=s.horrorState,a=h?.active;
         if(!a||a.enemy!==e||s.ended||s.sinking)return null;
+        // Combat runs before the event update. A kill at the deadline is not
+        // eligible for the timed bonus, even if the normal loot is awarded.
+        direct=!!direct&&Number.isFinite(s.elapsed)&&s.elapsed<a.expires;
         h.active=null;
         if(direct){h.defeated++;h.gold+=a.gold;}
         else h.missed++;
@@ -172,6 +175,16 @@ const SEA_ATLAS = {
             return {kind:near?'curse':'evaded',active:a};
         }
         return null;
+    },
+    // A voyage may end before the next event tick. Record the unfinished
+    // operation exactly once, without paying its bonus or inventing a kill.
+    finishEmergent(s){
+        for(const [state,kind] of [[s.rescueState,'rescue'],[s.horrorState,'horror']]){
+            if(!state?.active)continue;
+            const a=state.active;
+            state.active=null;state.missed++;
+            state.chronicle.push({title:a.title,result:kind==='rescue'?'missed':'lost',gold:0});
+        }
     },
     // Report only untaken cargo already inside the existing square radar footprint.
     salvageHint(s) {

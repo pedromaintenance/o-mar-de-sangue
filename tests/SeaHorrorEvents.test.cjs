@@ -32,6 +32,13 @@ const other={...s,horrorState:A.horrorInit(s),elapsed:100};A.horrorUpdate(other)
 eq(A.horrorUpdate(other).kind,'lost');eq(other.horrorState.gold,0);
 const rescue={...s,rescueState:{active:null,nextAt:0,spawned:0},horrorState:{active:{}},elapsed:60};
 eq(A.rescueUpdate(rescue,.05),null);
+const deadline={elapsed:55,horrorState:{active:{enemy:e,title:'Late',expires:55,gold:160},gold:0,defeated:0,missed:0,chronicle:[]}};
+eq(A.horrorResolve(deadline,e,true).kind,'lost');eq(deadline.horrorState.gold,0);
+const finish={rescueState:{active:{title:'SOS'},missed:0,gold:120,chronicle:[]},horrorState:{active:{title:'ECO'},missed:0,gold:160,chronicle:[]}};
+A.finishEmergent(finish);A.finishEmergent(finish);
+eq(finish.rescueState.missed,1);eq(finish.horrorState.missed,1);eq(finish.rescueState.gold,120);eq(finish.horrorState.gold,160);
+eq(finish.rescueState.chronicle,[{title:'SOS',result:'missed',gold:0}]);
+eq(finish.horrorState.chronicle,[{title:'ECO',result:'lost',gold:0}]);
 const UI=new Function('SEA_MATH',read('PortUI.js')+'\nreturn SEA_PORT_UI;')({nice:String});
 assert(UI.result({mode:'sandbox',horrorCount:1,horrorGold:160,horrorChronicle:h.chronicle}).includes('ECOS SOBRENATURAIS'));n++;
 assert(game.includes('SEA_ATLAS.horrorResolve(this,enemy,ramming||enemy.featDirectKill)'));n++;

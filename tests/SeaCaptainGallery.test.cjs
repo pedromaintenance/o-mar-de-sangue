@@ -29,6 +29,7 @@ for(const invalid of [[{...e,evil:1}],[{...e,gold:-1}],[{...e,officer:'invalid'}
 T.apply(basic);eq(T.lastRollback().profile,profile);
 const UI=new Function('SEA_GUNNERY','SeaProfile','SEA_MATH',read('PortUI.js')+'\nreturn SEA_PORT_UI;')(G,{load:()=>profile},{nice:String});
 assert(UI.gallery(profile).includes('DIÁRIO DE BORDO · 12/12'));count++;
+eq((UI.gallery(profile).match(/aria-label="Diário de bordo"/g)||[]).length,1);
 assert(UI.gallery(veteran).includes('CONQUISTAS · 9/9'));count++;
 assert(UI.gallery(basic).includes('Nenhuma expedição registrada desde a v188'));count++;
 assert(UI.crew().includes('data-action="gallery"'));count++;

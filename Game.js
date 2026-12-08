@@ -2738,7 +2738,8 @@ class Game extends Phaser.Scene {
                 (rescue.condition==='SALVANDO'?' '+Math.floor(rescue.hold/3*100)+'%':''):
                 horror?'ECO · '+horror.title+' · '+horror.seconds+'s\n'+horror.distance+'u '+horror.cardinal+' · '+horror.hp+' PV'+
                     (horror.pulse!==null?' · PULSO '+horror.pulse.toFixed(1)+'s':''):'';
-            if(horror||rescue)this.rescueReadout.setColor(horror?'#d8b3fa':'#b9f2dc');
+            const eventColor=horror?'#d8b3fa':'#b9f2dc';
+            if((horror||rescue)&&this.rescueReadout.style.color!==eventColor)this.rescueReadout.setColor(eventColor);
             if(this.rescueReadout.text!==text)this.rescueReadout.setText(text);
             this.rescueReadout.setVisible(!!(rescue||horror));
         }
@@ -2935,6 +2936,7 @@ class Game extends Phaser.Scene {
         this.playerVelocity.x = this.playerVelocity.y = 0;
         if (this.pauseElements) { this.pauseElements.destroy(true); this.pauseElements = null; }
         if (this.atlasOpen) SEA_ATLAS.close(this);
+        SEA_ATLAS.finishEmergent?.(this);
         let commission = 0;
         if (won && this.mode === 'mission') commission = SEA_ECONOMY.missionCommission(this.stage);
         const contractBounty=won&&this.contract?.completed ? this.contract.bounty : 0;

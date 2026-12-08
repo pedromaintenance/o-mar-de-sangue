@@ -29,12 +29,12 @@ const {chromium}=require('playwright-core');
       assert.equal(await focused(),'mission',label+': initial focus');
       if(isMobile){
         // V121: retrato estreito usa uma coluna legível. O foco deve
-        // percorrer todos os seis atalhos na ordem espacial, inclusive fora da dobra.
-        for(const expected of ['sandbox','yard:armas','help','contracts','council']){
+        // percorrer todos os sete atalhos na ordem espacial, inclusive fora da dobra.
+        for(const expected of ['sandbox','yard:armas','help','contracts','council','crew']){
           await page.keyboard.press('ArrowDown');
           assert.equal(await focused(),expected,label+': vertical mobile focus');
         }
-        for(const expected of ['contracts','help','yard:armas','sandbox','mission']){
+        for(const expected of ['council','contracts','help','yard:armas','sandbox','mission']){
           await page.keyboard.press('ArrowUp');
           assert.equal(await focused(),expected,label+': vertical mobile return');
         }

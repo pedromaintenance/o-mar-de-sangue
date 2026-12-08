@@ -8,7 +8,7 @@ Acesse a [galeria de auditoria](https://pedromaintenance.github.io/o-mar-de-sang
 
 PWA offline de combate naval na Carcaça. Consulte [ROADMAP.md](ROADMAP.md) para prioridades, entregas e critérios de conclusão.
 
-**v190 — Ecos Sobrenaturais (pré-alfa):** duas caçadas opcionais no Mar Sem Fim, com pulso de maldição telegrafado, rastreamento no radar, recompensas no retorno e relatório. Próximo ciclo: v191, validação integrada e correções P0.
+**v191 — Base Sólida (pré-alfa):** correções da Galeria e tripulação mobile, limites temporais e encerramento de operações emergentes, novos testes Chromium. QA completo pendente. Próximo ciclo: v192, condicionado à estabilização P0.
 
 A identidade oficial é **Porto 3.0 — A Maré Negra**. O layout clássico
 continua acessível com `?theme=classic`.

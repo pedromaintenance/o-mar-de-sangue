@@ -13,9 +13,9 @@
 - **Limite da regra:** ao entrar em beta com testadores externos, reavaliar política de resets; no lançamento efetivo, formalizar compatibilidade e migração de saves.
 - **Definição de pronto:** uma entrega precisa ser jogável, passar regressões e ter riscos conhecidos declarados. Checklists históricos que exigem preservação do save v4 descrevem decisões das versões antigas, e **não têm precedência** sobre esta política.
 
-## Roadmap vigente — v190 e próximos ciclos
+## Roadmap vigente — v191 e próximos ciclos
 
-**Versão entregue para testes: v190 — Ecos Sobrenaturais.** Este quadro substitui a ordem vigente da auditoria v121, preservada abaixo como histórico. Publicação direta na main para teste pré-alfa; aceite de qualidade continua condicionado ao CI completo e playtest.
+**Versão entregue para testes: v191 — Base Sólida (correções e integração).** Este quadro substitui a ordem vigente da auditoria v121, preservada abaixo como histórico. Publicação direta na main para teste pré-alfa; aceite de qualidade continua condicionado ao CI completo e playtest.
 
 | Versão | Entrega | Estado |
 |---|---|---|
@@ -24,8 +24,8 @@
 | v183–v187 | Oficiais, XP, histórias, lealdade, missões e relíquias | Integrados |
 | v188–v189 | Galeria, diário persistente e socorro em alto-mar | Integrados; QA completo pendente |
 | v190 | A Nau sem Bandeira e O Coro dos Afogados; alvos reais, pulso de maldição, radar, relatório e recompensa | Implementado; CI e playtest pendentes |
-| v191 | **Base Sólida: operações emergentes e interface** | Próximo ciclo, P0 |
-| v192 | Variedade de decisões em eventos emergentes, consequências políticas | Planejado, após P0 |
+| v191 | **Base Sólida: operações emergentes e interface** | Correções implementadas; CI/browser pendentes |
+| v192 | Validação P0 remanescente e, somente com regressões verdes, decisões emergentes | Próximo ciclo, condicionado ao QA |
 | v193 | Identidade visual e sonora dos naufrágios e ecos; revisão de performance | Planejado |
 
 ### v190 — escopo e critérios de aceite
@@ -35,12 +35,18 @@
 - Radar violeta, HUD, relatório e telemetria; sem mudança de save, contratos ou campanha. Testar spawn seguro, pausa, exclusão mútua, expirados, morte ambiental, limite de prêmios e liquidação.
 - Ferramentas: manter Phaser e Playwright existentes (catálogo `additional-dev-resources.md`); não adicionar dependências nem assets externos nesta entrega.
 
-### v191 — plano de execução
+### v191 — execução e pendências
+- Auditoria v190: 33 workflows, 1 aprovado, 1 falha confirmada (Compact Mobile Porto; locator ambíguo na Galeria), 31 ainda em fila no momento da revisão. Não confundir fila com aprovação.
+- Corrigido seletor do diário com região acessível única; teste de navegação efetiva porto → tripulação → galeria → porto; teste de foco inclui o sétimo atalho. Descrições longas de oficiais preservadas no mobile.
+- Corrigido prêmio de horror no instante limite e registro de operações não concluídas ao encerrar a viagem. Nenhuma alteração de preços, save ou atributos.
+- Adicionado teste Chromium integrado de eventos com tempo acelerado por chamadas controladas ao runtime existente (sem simular renderizador), verificação de HUD, pausa, pulso, exclusão mútua, liquidação e capturas. A execução browser e medição de FPS continuam pendentes; o CI não foi declarado verde.
+- Mantidos Phaser/Playwright e arquitetura existentes. Nenhum asset ou biblioteca adicional.
 
-1. Aguardar conclusão dos workflows existentes e coletar falhas reais, sem cancelar a execução integrada com novas entregas de conteúdo.
-2. Corrigir qualquer regressão P0: acesso à tripulação/galeria nos três viewports, HUD e controle, contratos, backup/rollback, PWA offline.
-3. Adicionar teste browser de socorro e ecos no runtime real: spawn, radar, pausa, pulso, vitória/expiração, retorno e ouro; capturar screenshots desktop e mobile. Medir sobreposição do HUD, verificar que os eventos não disputam objetivos e não provocam picos de FPS.
-4. Aceite: Base Sólida (logic e browser) verde, sem regressões críticas; registrar limitações e dados de playtest, atualizar roadmap. Só então priorizar v192.
+### v192 — plano condicionado
+1. P0: verificar resultados de Base Sólida (logic/browser), mobile, controles e offline da v191; corrigir falhas comprovadas antes de introduzir conteúdo. Se houver fila, registrar estado e não declarar aprovação.
+2. Com P0 verde: implementar um dilema após salvamento (acolher, escoltar ou entregar resgatados), escolha explícita e consequência de moral/reputação, sem pagamento duplicado. Eventos sobrenaturais continuam opcionais; incluir escolha de investigar ou evitar apenas se o playtest justificar.
+3. Testar cada decisão, condições de bloqueio, save/rollback, radar/HUD e acessibilidade por toque, teclado e controle. Avaliar custo de frame em desktop e mobile.
+4. Publicar atualização e atualizar roadmap; v193 priorizará VFX/sonoplastia somente após estabilização. Ferramentas: Phaser e Playwright existentes; adiar Ink/XState até complexidade justificar.
 
 ## Histórico — Operação Base Sólida (v121)
 

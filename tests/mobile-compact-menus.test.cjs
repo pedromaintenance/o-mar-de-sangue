@@ -47,7 +47,7 @@ const {chromium}=require('playwright-core');
    for(const [menu,selector] of [
       ['menu','.port-hero'],['yard','.port-upgrades'],
       ['help','.port-help-grid'],['council','.port-council__grid'],
-      ['contracts','.port-contracts'],['crew','[data-action="officer:gunner"]'],['gallery','[aria-label="Diário de bordo"], .port-chronicle'],['settings','.port-settings'],['reset','.port-warning']
+      ['contracts','.port-contracts'],['crew','[data-action="officer:gunner"]'],['gallery','[aria-label="Diário de bordo"]'],['settings','.port-settings'],['reset','.port-warning']
    ]){
     await page.evaluate(target=>{
       const ui=SEA_PORT_UI;
@@ -80,6 +80,14 @@ const {chromium}=require('playwright-core');
       await page.screenshot({path:path.join('port-artifacts',
        'mobile-compact-'+config.name+'-'+menu+'.png'),fullPage:true});
    }
+   // Navigate using the actual accessible buttons, not just direct page injection.
+   await page.evaluate(()=>{SEA_PORT_UI.scene.page='menu';SEA_PORT_UI.render()});
+   await page.locator('[data-action="crew"]').click();
+   await page.locator('[data-action="gallery"]').click();
+   await page.locator('[aria-label="Diário de bordo"]').waitFor({timeout:10000});
+   await page.locator('[data-action="crew"]').click();
+   await page.locator('[data-action="menu"]').click();
+   await page.locator('.port-hero').waitFor({timeout:10000});
    if(config.mobile){
     await page.evaluate(()=>{SEA_PORT_UI.scene.page='settings';SEA_PORT_UI.render()});
     await page.locator('[data-action="readability"]').click();
