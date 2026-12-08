@@ -243,10 +243,10 @@ const SeaProfile = {
         // Derived from owned levels; never stored in the profile or multiplied
         // onto previously modified stats. Disciplines can coexist.
         const specializations=[
-            {id:'artillery',group:'armas',title:'ARTILHARIA RÚNICA',requires:['canhoes','cadencia','bateria'],effect:'+12% dano dos canhões'},
-            {id:'ram',group:'casco',title:'PROA DE GOLZDOV',requires:['casco','esporao','reforco'],effect:'+15% dano de abalroamento'},
-            {id:'sailing',group:'motor',title:'VENTOS ESCARLATES',requires:['velas','leme','impulso'],effect:'+10% velocidade e +8% giro'},
-            {id:'survey',group:'apoio',title:'CARTÓGRAFOS DA MARÉ',requires:['cartas','ima','oficina'],effect:'+10% radar e alcance de coleta'}
+            {id:'artillery',group:'armas',title:'ARTILHARIA RÚNICA',requires:['canhoes','cadencia','bateria'],effect:'+12% dano dos canhões',tactical:'Salva firme: +15% dano a até 25% da velocidade máxima'},
+            {id:'ram',group:'casco',title:'PROA DE GOLZDOV',requires:['casco','esporao','reforco'],effect:'+15% dano de abalroamento',tactical:'Investida: +20% dano com proa alinhada durante a arrancada'},
+            {id:'sailing',group:'motor',title:'VENTOS ESCARLATES',requires:['velas','leme','impulso'],effect:'+10% velocidade e +8% giro',tactical:'Manobra: +25% giro durante a arrancada'},
+            {id:'survey',group:'apoio',title:'CARTÓGRAFOS DA MARÉ',requires:['cartas','ima','oficina'],effect:'+10% radar e alcance de coleta',tactical:'Rede firme: +50% força de atração a até 25% da velocidade máxima'}
         ].map(d=>{
             const met=d.requires.filter(id=>(Number(u[id])||0)>=3).length;
             return {...d,met,active:met===d.requires.length};
@@ -254,6 +254,8 @@ const SeaProfile = {
         const has=id=>specializations.some(d=>d.id===id&&d.active);
         return {
             specializations,
+            tactics:{steadyDamage:has('artillery')?1.15:1,impulseRam:has('ram')?1.20:1,
+                impulseTurn:has('sailing')?1.25:1,steadyHaul:has('survey')?1.50:1},
             maxHP: 100 + u.casco * 35,
             armor: .82 * (1 - Math.exp(-u.blindagem / 18)),
             rockReduction: .72 * (1 - Math.exp(-(u.blindagem + u.casco * .35) / 20)),
@@ -1385,6 +1387,10 @@ class Game extends Phaser.Scene {
         const rightX = Math.cos(rot), rightY = Math.sin(rot);
         const foreX = Math.sin(rot), foreY = -Math.cos(rot);
         const sides = side === 'both' ? [-1, 1] : [side === 'port' ? -1 : 1];
+        // Snapshot the firing condition before this broadside changes velocity.
+        const steadyBonus=this.shipStats.tactics?.steadyDamage>1&&SEA_GUNNERY.steady(this)?
+            this.shipStats.tactics.steadyDamage:1;
+        const cannonDamage=this.shipStats.cannonDamage*steadyBonus;
         for (const sign of sides) {
             const key = sign < 0 ? 'lastPortShot' : 'lastStarboardShot';
             if (this.time.now - this[key] < this.shipStats.reload) continue;
@@ -1399,13 +1405,13 @@ class Game extends Phaser.Scene {
                 const dirX = sign * rightX, dirY = sign * rightY;
                 this.makeShot(x, y, dirX * speed + this.playerVelocity.x * .22,
                     dirY * speed + this.playerVelocity.y * .22, true,
-                    this.shipStats.cannonDamage, this.shipStats.shotTTL);
+                    cannonDamage, this.shipStats.shotTTL);
                 this.splash(x, y, 0xffdfab, 5);
                 this.v15Burst(x,y,0,.27); this.v15Burst(x,y,4,.19);
             }
             // Conservação de impulso: baterias mais fortes deslocam mais;
             // as Escoras do Abismo amortecem sem anular instantaneamente o empuxo.
-            const recoil=SEA_GUNNERY.recoil(this.shipStats.cannonDamage,count,
+            const recoil=SEA_GUNNERY.recoil(cannonDamage,count,
                 this.profile?.levels?.reforco||0,1.5);
             this.playerVelocity.x -= sign * rightX * recoil;
             this.playerVelocity.y -= sign * rightY * recoil;
@@ -1417,7 +1423,10 @@ class Game extends Phaser.Scene {
             this.cameras?.main?.shake?.(145,Math.min(.0038,.0016+recoil/26000));
             this.triggerCannonUiFx(sign < 0 ? 'port' : 'starboard');
         }
-        if (fired) SEA_AUDIO.play('cannon', .85 + Math.min(.45, this.shipStats.balls * .11));
+        if (fired) {
+            SEA_AUDIO.play('cannon', .85 + Math.min(.45, this.shipStats.balls * .11));
+            if(steadyBonus>1)this.announce?.('SALVA FIRME · +15% DANO');
+        }
         return fired;
     }
     v15Burst(x,y,start=0,scale=1) {
@@ -1771,14 +1780,17 @@ class Game extends Phaser.Scene {
             const playerHit = this.damageShip(pd, hitX, hitY, 'ram');
             const enemy = a.isPlayer ? b : a;
             SEA_FACTION_POLITICS.provoke(enemy);
-            enemy.hp = Math.max(0, enemy.hp - Math.round(ed * this.shipStats.ramDamage));
+            const bowAligned=(a.isPlayer?dotA:dotB)>.72;
+            const ramBonus=this.impulseRemaining>0&&bowAligned?(this.shipStats.tactics?.impulseRam||1):1;
+            const ramDamage=Math.round(ed*this.shipStats.ramDamage*ramBonus);
+            enemy.hp = Math.max(0, enemy.hp - ramDamage);
             SEA_BOARDING.onDamage(this,enemy);
             // Abalroar o tentáculo é atacá-lo; sofrer seu impacto é ser atingido.
             if (enemy.sandboxSentinel) this.summonSandboxKraken(enemy);
             if (enemy.sandboxDagonEye) this.summonSandboxDagon(enemy);
             if (enemy.type==='olho_dagon' && playerHit) this.curse=Math.min(100,(this.curse||0)+25);
             this.impactFX(hitX, hitY, closingSpeed,
-                `ABALROAMENTO -${playerHit ? Math.round(pd * (1 - this.shipStats.ramProtection)) : 0} / -${Math.round(ed * this.shipStats.ramDamage)}`);
+                `${ramBonus>1?"INVESTIDA":"ABALROAMENTO"} -${playerHit ? Math.round(pd * (1 - this.shipStats.ramProtection)) : 0} / -${ramDamage}`);
             if (enemy.hp <= 0) this.sinkEnemy(enemy, true);
         } else {
             a.hp -= da;
@@ -1954,7 +1966,8 @@ class Game extends Phaser.Scene {
             Number(this.keys.DOWN.isDown || this.keys.S.isDown);
         const turn = SEA_MATH.clamp(keyboardTurn + this.joystick.x + pad.x, -1, 1);
         const throttle = SEA_MATH.clamp(keyboardThrottle - this.joystick.y - pad.y, -1, 1);
-        this.player.rotation += turn * this.shipStats.turnSpeed * dt;
+        const turnBonus=this.impulseRemaining>0?(this.shipStats.tactics?.impulseTurn||1):1;
+        this.player.rotation += turn * this.shipStats.turnSpeed * turnBonus * dt;
         const faceX = Math.sin(this.player.rotation), faceY = -Math.cos(this.player.rotation);
         const up = throttle > 0.01, down = throttle < -0.01;
         // The charge is deliberate: steering works, but sails/thrust and
@@ -2426,13 +2439,15 @@ class Game extends Phaser.Scene {
     }
     collectTreasures(dt) {
         const range = this.shipStats.pickup;
+        const haulBonus=this.shipStats.tactics?.steadyHaul>1&&SEA_GUNNERY.steady(this)?
+            this.shipStats.tactics.steadyHaul:1;
         let gained=0,count=0;
         for (const t of this.treasures) {
             if (t.taken) continue;
             const dist = Math.hypot(this.player.x - t.x, this.player.y - t.y);
             if (dist < range + 90 && range > 50) {
                 // A rede puxa lentamente a carga até o navio.
-                const strength = Math.min(1, dt * (2 + this.profile.levels.ima * .1));
+                const strength = Math.min(1, dt * (2 + this.profile.levels.ima * .1)*haulBonus);
                 t.x += (this.player.x - t.x) * strength;
                 t.y += (this.player.y - t.y) * strength;
                 t.coin.setPosition(t.x, t.y - 5);
@@ -2564,7 +2579,8 @@ class Game extends Phaser.Scene {
                 reload:this.shipStats.reload,needsRelease:!!this.cannonNeedsRelease?.[side],
                 impulse:this.impulseRemaining>0
             });
-            const text=(side==='port'?'BOMBORDO':'ESTIBORDO')+'\n'+status.text;
+            const firm=this.shipStats.tactics?.steadyDamage>1&&SEA_GUNNERY.steady(this);
+            const text=(side==='port'?'BOMBORDO':'ESTIBORDO')+(firm?' ✦':'')+'\n'+status.text;
             if(readout.text!==text)readout.setText(text);
             if(readout.style.color!==colors[status.state])readout.setColor(colors[status.state]);
         }
@@ -2581,6 +2597,7 @@ class Game extends Phaser.Scene {
         const lines=[];
         if(recent&&recent.until>now)lines.push('SAQUE +'+SEA_MATH.nice(recent.gold)+' OURO · '+recent.count+' CARGA'+(recent.count===1?'':'S'));
         if(near)lines.push('CARGAS NO RADAR: '+near.count+' · MAIS PRÓXIMA '+near.distance+'u '+near.cardinal);
+        if(near&&this.shipStats.tactics?.steadyHaul>1&&SEA_GUNNERY.steady(this))lines.push('REDE FIRME · ATRAÇÃO +50%');
         const text=lines.join('\n');
         if(label.text!==text)label.setText(text);
         label.setVisible(!!text);

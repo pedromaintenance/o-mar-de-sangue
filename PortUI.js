@@ -1001,12 +1001,12 @@ const SEA_PORT_UI = {
   specializationHint(p,group) {
     const d=SeaProfile.stats(p).specializations?.find(x=>x.group===group);
     if(!d)return '';
-    if(d.active)return d.title+' ATIVA · '+d.effect;
+    if(d.active)return d.title+' ATIVA · '+d.effect+' · '+d.tactical;
     const missing=d.requires.filter(id=>(p.levels[id]||0)<3).map(id=>{
       const item=SEA_UPGRADES.find(u=>u.id===id);
       return (item?.name||id)+' '+(p.levels[id]||0)+'/3';
     });
-    return d.title+' · '+d.met+'/3 requisitos · '+d.effect+' · Falta: '+missing.join(', ');
+    return d.title+' · '+d.met+'/3 requisitos · '+d.effect+' · '+d.tactical+' · Falta: '+missing.join(', ');
   },
   yard(p) {
     const group=this.scene?.yardGroup||'armas';
@@ -1056,7 +1056,7 @@ const SEA_PORT_UI = {
       ['ATRACAÇÃO','Aproxime-se devagar e afaste inimigos. F, botão A ou toque para atracar.'],
       ['CARTOGRAFIA','Cada novo marco descoberto navegando rende 30 ouro, até 10 por viagem. O prêmio entra na liquidação normal ao retornar, não conta como carga nem pode ser gasto nas ilhas. Locais iniciais e revelados por pistas não pagam.'],
       ['FEITOS NAVAIS','Três abates diretos em 25s: 40 ouro. Abalroamento fatal: 20. Contrabateria: 10 por inimigo. Até 300 ouro por viagem, liquidado no retorno. Mortes ambientais e aliados traídos não pagam.'],
-      ['ESPECIALIZAÇÕES','Combine três melhorias indicadas no estaleiro no nível 3 para desbloquear um bônus passivo. As quatro especializações podem coexistir; não custam ouro extra nem alteram a evolução visual.'],
+      ['ESPECIALIZAÇÕES','Combine três melhorias indicadas no estaleiro no nível 3. As quatro especializações podem coexistir, sem custo adicional. Além dos bônus passivos: salva firme (+15% dano, ✦ no HUD) e rede firme (+50% atração) a até 25% da velocidade máxima, sem arrancada; investida frontal (+20% dano) e manobra (+25% giro) durante a arrancada.'],
       ['ESTALEIRO','Quinze melhorias sem limite artificial; custos triplicados e crescimento por nível mantido. LB/RB ou Q/E trocam as abas.'],
       ['ÁUDIO E PROGRESSO','ESC/P pausa. M abre a carta. N silencia. FLAC automático. O ouro só é consolidado ao retornar ao porto.'],
       ['SALVAR E RESTAURAR','Em CONFIGURAÇÕES, GUARDAR SAVE baixa o JSON; RESTAURAR compara o progresso e exige duas confirmações. ESC, Backspace ou B cancelam. DESFAZER recupera a última cópia local.'],

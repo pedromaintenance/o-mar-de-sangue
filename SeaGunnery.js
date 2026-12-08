@@ -8,6 +8,13 @@ const SEA_GUNNERY = Object.freeze({
     // O intervalo de recarga existente ainda limita salvas consecutivas.
     return 2000*Math.exp(-.105*n);
   },
+  // Actual absolute velocity (not just the longitudinal HUD speed).
+  // Same threshold for the salvo preview, live volley and salvage attraction.
+  steady(s) {
+    const v=s?.playerVelocity,cap=s?.shipStats?.maxSpeed;
+    return !!v&&Number.isFinite(v.x)&&Number.isFinite(v.y)&&
+      Number.isFinite(cap)&&cap>0&&!(s.impulseRemaining>0)&&Math.hypot(v.x,v.y)<=cap*.25;
+  },
   // Armar canhões exige reduzir velas e firmar os pés no convés.
   // Uma bateria a preparar: 60% da velocidade máxima; duas: 45%.
   brace(speedSides=0) {
