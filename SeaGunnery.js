@@ -8,6 +8,38 @@ const SEA_GUNNERY = Object.freeze({
     // O intervalo de recarga existente ainda limita salvas consecutivas.
     return 2000*Math.exp(-.105*n);
   },
+  // Normal fleet doctrine; scripted contracts and special creatures are excluded.
+  navalRole(type,contractId,options={}){
+    if(contractId||options.capturable||options.forcedHostile||options.huntTarget)return null;
+    return ({corsario:{id:'intercept',label:'INTERCEPTADOR',reward:1.15},
+      bombardeiro:{id:'standoff',label:'LONGO ALCANCE',reward:1.20},
+      galeao:{id:'brace',label:'BATERIA PESADA',reward:1.25},
+      ariete:{id:'charge',label:'INVESTIDA',reward:1.20}})[type]||null;
+  },
+  navalOrder(e,distance,aim,playerVelocity,desired,throttle){
+    const id=e?.navalRole?.id;
+    if(!id||!Number.isFinite(distance)||!Number.isFinite(aim))return {desired,throttle};
+    if(id==='intercept'){
+      // Lead the moving hull, capped to avoid chasing an imaginary distant point.
+      const vx=Number(playerVelocity?.x)||0,vy=Number(playerVelocity?.y)||0;
+      const lead=Math.min(.85,distance/Math.max(1,e.speed||150)*.35);
+      let dx=vx*lead,dy=vy*lead;
+      const magnitude=Math.hypot(dx,dy),cap=distance*.4;
+      if(magnitude>cap){dx*=cap/magnitude;dy*=cap/magnitude;}
+      desired=Math.atan2(Math.sin(aim)*distance+dx,Math.cos(aim)*distance-dy);
+    }else if(id==='standoff'){
+      const ratio=distance/Math.max(1,e.maxRange||670);
+      if(ratio<.68){desired=aim+Math.PI;throttle=1;}
+      else if(ratio>.85){desired=aim;throttle=.9;}
+      else{throttle=.35;}
+    }else if(id==='brace'){
+      if(e.chargeMs>0&&distance<e.maxRange)throttle=Math.min(throttle,.28);
+    }else if(id==='charge'){
+      const delta=aim-e.heading;
+      if(Math.cos(delta)>.85&&distance<400)throttle*=1.28;
+    }
+    return {desired,throttle};
+  },
   // Actual absolute velocity (not just the longitudinal HUD speed).
   // Same threshold for the salvo preview, live volley and salvage attraction.
   steady(s) {

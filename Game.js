@@ -1062,6 +1062,9 @@ class Game extends Phaser.Scene {
         enemy.spriteScale = ship.scaleX;
         enemy.visualPhase = id * 1.39;
         enemy.isMonster = supernatural;
+        enemy.navalRole=!supernatural&&!elite&&typeof SEA_GUNNERY!=='undefined'?
+            SEA_GUNNERY.navalRole?.(type,this.contractId,options)||null:null;
+        if(enemy.navalRole)enemy.reward=Math.round(enemy.reward*enemy.navalRole.reward);
         // Só navios explicitamente criados com esta opção podem ser capturados.
         enemy.capturable = options.capturable===true&&!supernatural&&!elite&&
             ['patrulha','corsario','fragata','galeao','bombardeiro'].includes(type);
@@ -1077,7 +1080,7 @@ class Game extends Phaser.Scene {
         enemy.lastHitVisualTime = -1000;
         enemy.nextDamageSmokeAt = 0;
         enemy.bar = this.add.graphics().setDepth(22);
-        enemy.label = this.add.text(pos.x, pos.y - f.radius - 54, f.name, {
+        enemy.label = this.add.text(pos.x, pos.y - f.radius - 54, f.name+(enemy.navalRole?' · '+enemy.navalRole.label:''), {
             fontFamily: 'monospace', fontSize: '12px', color: elite ? '#ffe2a2' : '#edb6b8',
             backgroundColor: '#131720bd', padding: { x: 2, y: 2 }
         }).setOrigin(.5).setDepth(24);
@@ -2052,9 +2055,13 @@ class Game extends Phaser.Scene {
             if (kiting) desired = aim + Math.PI;
             if (tentacleRoaming || eyeRoaming) desired = e.heading + Math.sin(this.elapsed*.65+e.visualPhase)*.035;
             if (distance < (e.isMonster?1400:850)) {
+                let throttle = (tentacleRoaming || eyeRoaming) ? .55 : aggressive ? 1 : distance > e.maxRange * .75 ? .8 : distance < 135 ? .38 : .57;
+                if(e.navalRole){
+                    const order=SEA_GUNNERY.navalOrder(e,distance,aim,this.playerVelocity,desired,throttle);
+                    desired=order.desired;throttle=order.throttle;
+                }
                 const diff = Phaser.Math.Angle.Wrap(desired - e.heading);
                 e.heading += SEA_MATH.clamp(diff, -1.75 * dt, 1.75 * dt);
-                const throttle = (tentacleRoaming || eyeRoaming) ? .55 : aggressive ? 1 : distance > e.maxRange * .75 ? .8 : distance < 135 ? .38 : .57;
                 const thrust=e.isMonster?260:180;
                 e.vx += Math.sin(e.heading) * thrust * throttle * dt;
                 e.vy -= Math.cos(e.heading) * thrust * throttle * dt;
@@ -2119,17 +2126,17 @@ class Game extends Phaser.Scene {
                         if(!e.counterbatteryNoticeUntil ||
                            (this.time?.now??0)>=e.counterbatteryNoticeUntil)
                             e.label?.setText(SEA_FOES[e.type].name+
-                                (stage>0?' · '+Math.min(100,stage*25)+'%':''));
+                                (stage>0?' · '+Math.min(100,stage*25)+'%':e.navalRole?' · '+e.navalRole.label:''));
                     }
                     if(e.chargeMs>=duration&&e.cooldown<=0){
                         this.enemyFire(e,distance);
                         e.chargeMs=0;e.chargeStage=0;e.threatCharging=false;
-                        e.label?.setText(SEA_FOES[e.type].name);
+                        e.label?.setText(SEA_FOES[e.type].name+(e.navalRole?' · '+e.navalRole.label:''));
                         e.cooldown=e.cooldownBase*(1-Math.min(.44,.016*this.currentDifficulty))*
                             (.85+Math.random()*.35);
                     }
                 }else{
-                    if(e.chargeStage)e.label?.setText(SEA_FOES[e.type].name);
+                    if(e.chargeStage)e.label?.setText(SEA_FOES[e.type].name+(e.navalRole?' · '+e.navalRole.label:''));
                     e.chargeMs=0;e.chargeStage=0;
                 }
             } else {
@@ -2145,7 +2152,7 @@ class Game extends Phaser.Scene {
                 e.counterbatteryNoticeUntil=0;
                 const stage=e.chargeStage||0;
                 e.label?.setText(SEA_FOES[e.type].name+
-                    (stage>0?' · '+Math.min(100,stage*25)+'%':''));
+                    (stage>0?' · '+Math.min(100,stage*25)+'%':e.navalRole?' · '+e.navalRole.label:''));
             }
             SEA_WEATHER.enemyCurrent(this, e, dt);
             const drag = Math.exp(-1.25 * dt);
