@@ -623,6 +623,7 @@ class Game extends Phaser.Scene {
         this.gold = 0; this.kills = 0; this.bossKills = 0; this.rammingSinks = 0; this.impactCount = 0; this.rockHits = 0;
         this.combatFeats=SEA_GUNNERY.newFeats();
         this.surrenderCaptures=0;
+        this.crewMorale=70;this.crewLastHit=0;
         this.impactMessage = null; this.pauseElements = null; this.huntKills=0;
         this.sandboxKrakenTriggered = false; // Kraken atualmente desperto no sandbox.
         this.sandboxDagonTriggered = false;
@@ -1189,6 +1190,10 @@ class Game extends Phaser.Scene {
             fontFamily:'monospace',fontSize:'12px',color:'#e6c88b',
             backgroundColor:'#101014dc',padding:{x:5,y:3},lineSpacing:2
         }).setScrollFactor(0).setDepth(112).setVisible(false);
+        this.crewReadout=this.add.text(14,170,'',{
+            fontFamily:'monospace',fontSize:'12px',color:'#d6c4a8',
+            backgroundColor:'#101014dc',padding:{x:5,y:3}
+        }).setScrollFactor(0).setDepth(112).setVisible(false);
         this.lootRecent=null;
         this.lootScanAt=0;
         this.lootNearby=null;
@@ -1397,7 +1402,8 @@ class Game extends Phaser.Scene {
         // Snapshot the firing condition before this broadside changes velocity.
         const steadyBonus=this.shipStats.tactics?.steadyDamage>1&&SEA_GUNNERY.steady(this)?
             this.shipStats.tactics.steadyDamage:1;
-        const cannonDamage=this.shipStats.cannonDamage*steadyBonus;
+        const moraleFactor=SEA_GUNNERY.playerMoraleFactor?.(this.crewMorale)??1;
+        const cannonDamage=this.shipStats.cannonDamage*steadyBonus*moraleFactor;
         for (const sign of sides) {
             const key = sign < 0 ? 'lastPortShot' : 'lastStarboardShot';
             if (this.time.now - this[key] < this.shipStats.reload) continue;
@@ -1654,7 +1660,9 @@ class Game extends Phaser.Scene {
         const reduction = source === 'rock' ? this.shipStats.rockReduction :
             source === 'ram' ? this.shipStats.ramProtection : this.shipStats.armor;
         amount = Math.max(1, Math.round(amount * (1 - reduction)));
+        const hpBefore=this.shipHP;
         this.shipHP = Math.max(0, this.shipHP - amount);
+        if(Number.isFinite(this.crewMorale))SEA_GUNNERY.playerMoraleHit?.(this,hpBefore-this.shipHP);
         this.cameras.main.shake(120, .004); this.burst(x,y,'smoke',.75);
         this.splash(x, y, 0xffd4ad, 11);
         SEA_COMBAT.damagePlayer(this, x, y, amount);
@@ -1866,6 +1874,8 @@ class Game extends Phaser.Scene {
         this.kills++;
         if (this.objective === 'hunt' && enemy.type === 'fragata') this.huntKills = (this.huntKills || 0) + 1;
         this.totalKills = (this.totalKills || 0) + 1;
+        if(Number.isFinite(this.crewMorale)&&(ramming||enemy.featDirectKill)&&!enemy.provoked&&!enemy.neutral&&enemy.reward>0)
+            SEA_GUNNERY.playerMoraleChange?.(this,enemy.boss?12:5);
         if (enemy.boss) this.bossKills = (this.bossKills || 0) + 1;
         if (this.mode==='mission' && this.objective==='boss' &&
             enemy.type===this.missionBoss) this.missionBossDefeated = true;
@@ -2006,6 +2016,7 @@ class Game extends Phaser.Scene {
         this.updateEnemies(dt);
         SEA_WEATHER.update(this, dt);
         if (this.sinking) return;
+        if(Number.isFinite(this.crewMorale))SEA_GUNNERY.playerMoraleRest?.(this,dt);
         SEA_ISLANDS.update(this,dt);
         for (let i = 0; i < this.enemies.length; i++) {
             const e = this.enemies[i]; if (e.dead) continue;
@@ -2492,6 +2503,7 @@ class Game extends Phaser.Scene {
             }
         }
         if(count){
+            if(gained>0&&Number.isFinite(this.crewMorale))SEA_GUNNERY.playerMoraleChange?.(this,Math.min(12,count*3));
             const now=this.elapsed||0,prior=this.lootRecent;
             const active=prior&&prior.until>now;
             this.lootRecent={gold:gained+(active?prior.gold:0),count:count+(active?prior.count:0),until:now+2};
@@ -2634,6 +2646,14 @@ class Game extends Phaser.Scene {
     updateHUD() {
         this.updateBatteryReadouts();
         this.updateLootReadout();
+        if(this.crewReadout&&Number.isFinite(this.crewMorale)){
+            const factor=SEA_GUNNERY.playerMoraleFactor?.(this.crewMorale)??1;
+            const text='MORAL '+Math.floor(this.crewMorale)+'% · '+(factor>1?'INSPIRADA +10% DANO':factor<1?'ABALADA -10% DANO':'FIRME');
+            if(this.crewReadout.text!==text)this.crewReadout.setText(text);
+            const color=factor>1?'#a9d6bc':factor<1?'#e5a0a0':'#d6c4a8';
+            if(this.crewReadout.style.color!==color)this.crewReadout.setColor(color);
+            this.crewReadout.setVisible(true);
+        }
         const hullText='CASCO '+Math.max(0,Math.ceil(this.shipHP))+' / '+SEA_MATH.nice(this.maxShipHP);
         this.hud.setText(SEA_TOUCH?hullText:
             `CASCO ${Math.ceil(this.shipHP)}/${SEA_MATH.nice(this.maxShipHP)}   OURO ${SEA_MATH.nice(this.gold)}   NÓS ${Math.abs(this.speed | 0)}`);
@@ -2810,6 +2830,7 @@ class Game extends Phaser.Scene {
             featRammings:this.combatFeats?.rammings||0,featCounters:this.combatFeats?.counters||0,
             surveyGold:this.surveyGold||0,surveyCount:this.surveyPaid?.size||0,
             surrenderCaptures:this.surrenderCaptures||0,
+            crewMorale:Number.isFinite(this.crewMorale)?Math.floor(this.crewMorale):70,
             rammings:this.rammingSinks,islands:this.islandVisits?.size||0,
             alignment:this.alignment,faction:this.faction};
         const laboratory=this.contract?.id==='ct001'&&this.contract.lab===true;

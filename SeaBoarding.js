@@ -69,6 +69,7 @@ const SEA_BOARDING = Object.freeze({
     if(e.crewState==='surrendered'){
       // Surrender spoils are a normal collectible chest, doubled only on pickup.
       s.surrenderCaptures=(s.surrenderCaptures||0)+1;
+      if(Number.isFinite(s.crewMorale)&&typeof SEA_GUNNERY!=='undefined')SEA_GUNNERY.playerMoraleChange?.(s,8);
       s.dropTreasure?.(e.x,e.y,true,Math.round(Math.max(0,e.reward||0)*1.25));
       s?.announce?.('RENDIÇÃO ACEITA · SAQUE +25% · RECOLHA O BAÚ');
     }else{

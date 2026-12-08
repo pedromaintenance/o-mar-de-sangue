@@ -44,6 +44,28 @@ const SEA_GUNNERY = Object.freeze({
     return contractId||options.capturable||options.forcedHostile||options.huntTarget?null:
       {stern:0,battery:0,rudderBroken:false,batteryBroken:false};
   },
+  // Player crew is voyage-local. Calm recovery approaches neutral morale,
+  // never manufactures the high-morale combat bonus by waiting.
+  playerMoraleFactor(value){
+    return !Number.isFinite(value)?1:value>=85?1.1:value<35?.9:1;
+  },
+  playerMoraleChange(s,delta){
+    if(!Number.isFinite(s?.crewMorale)||!Number.isFinite(delta)||s.ended||s.sinking)return 0;
+    const previous=s.crewMorale;
+    s.crewMorale=Math.max(0,Math.min(100,previous+delta));
+    return s.crewMorale-previous;
+  },
+  playerMoraleHit(s,lostHP){
+    if(!Number.isFinite(s?.crewMorale)||!Number.isFinite(lostHP)||lostHP<=0||!(s.maxShipHP>0))return;
+    s.crewLastHit=s.elapsed;
+    this.playerMoraleChange(s,-Math.min(15,2+50*lostHP/s.maxShipHP));
+  },
+  playerMoraleRest(s,dt){
+    if(!Number.isFinite(s?.crewMorale)||!Number.isFinite(dt)||dt<=0||
+       s.crewMorale>=70||s.seaEvent!=='calm'||s.elapsed-(s.crewLastHit??0)<10||
+       s.pausedByCaptain||s.atlasOpen||s.islandDocked)return;
+    this.playerMoraleChange(s,Math.min(70-s.crewMorale,Math.min(dt,.1)*1.5));
+  },
   // Crew morale is derived from hull condition and existing system damage.
   crewMorale(e){
     if(!Number.isFinite(e?.hp)||!Number.isFinite(e?.maxhp)||e.maxhp<=0)return 100;

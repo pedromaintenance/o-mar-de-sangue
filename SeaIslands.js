@@ -334,6 +334,9 @@ const SEA_ISLANDS = {
         }
         }
         if(typeof SEA_FACTIONS!=='undefined')SEA_FACTIONS.recordChoice(s,choice);
+        if(!s.islandVisits.has(s.islandSelected.id)&&choice.destroysIsland!==true&&
+           Number.isFinite(s.crewMorale)&&typeof SEA_GUNNERY!=='undefined')
+            SEA_GUNNERY.playerMoraleChange?.(s,8);
         s.islandVisits.add(s.islandSelected.id);
         if(choice.destroysIsland===true){
             s.islandSelected.destroyed=true;
