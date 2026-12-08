@@ -76,17 +76,19 @@ const {chromium}=require('playwright-core');
       if(menu==='council')assert(measure.cards.every(x=>x<=112),
         'Council ship previews should not occupy 170-190px each');
     }
-    if(menu==='menu'||menu==='yard'||menu==='council'||menu==='contracts')
+    if(['menu','yard','council','contracts','crew','gallery'].includes(menu))
       await page.screenshot({path:path.join('port-artifacts',
        'mobile-compact-'+config.name+'-'+menu+'.png'),fullPage:true});
    }
    // Navigate using the actual accessible buttons, not just direct page injection.
    await page.evaluate(()=>{SEA_PORT_UI.scene.page='menu';SEA_PORT_UI.render()});
    await page.locator('[data-action="crew"]').click();
+   await page.locator('[data-action="officer:gunner"]').click();
+   assert((await page.locator('[role="status"]').filter({hasText:'A BORDO:'}).textContent()).includes('Mestre Artilheiro'));
    await page.locator('[data-action="gallery"]').click();
    await page.locator('[aria-label="Diário de bordo"]').waitFor({timeout:10000});
    await page.locator('[data-action="crew"]').click();
-   await page.locator('[data-action="menu"]').click();
+   await page.locator('.port-page__foot [data-action="menu"]').click();
    await page.locator('.port-hero').waitFor({timeout:10000});
    if(config.mobile){
     await page.evaluate(()=>{SEA_PORT_UI.scene.page='settings';SEA_PORT_UI.render()});

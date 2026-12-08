@@ -6,7 +6,8 @@ const fs=require('node:fs');
 const src=fs.readFileSync('Game.js','utf8');
 function method(name,next){
   const start=src.indexOf('    '+name+'() {');
-  const end=src.indexOf('    '+next+'() {',start);
+  // The following method may have arguments or no space before its brace.
+  const end=src.indexOf('\n    '+next+'(',start);
   assert(start>=0&&end>start,name+' source method not found');
   return src.slice(start,end);
 }
@@ -31,10 +32,10 @@ for(const touch of [false,true]){
   const o={kind,args,width:args[2]?.length*7||0,height:17,value:'',
    setScrollFactor(){return this;},setDepth(){return this;},
    setStrokeStyle(){return this;},setOrigin(){return this;},
-   style:{color:''},text:args[2]||'',setVisible(v){this.visible=v;return this;},
+   style:{color:''},text:args[2]||'',setVisible(v){this.visible=v;this.visibilityWrites=(this.visibilityWrites||0)+1;return this;},
    setAlpha(){return this;},setScale(v){this.scale=v;return this;},
    setText(t){this.value=t;this.text=t;this.width=t.length*7;return this;},
-   setColor(c){this.color=c;this.style.color=c;return this;},
+   setColor(c){this.color=c;this.style.color=c;this.colorWrites=(this.colorWrites||0)+1;return this;},
    clear(){draws.push(['clear']);return this;},
    fillStyle(...z){draws.push(['fillStyle',...z]);return this;},
    fillRect(...z){draws.push(['fillRect',...z]);return this;}
@@ -61,7 +62,7 @@ for(const touch of [false,true]){
  const SEA_GUNNERY=new Function(fs.readFileSync('SeaGunnery.js','utf8')+'\nreturn SEA_GUNNERY;')();
  const SEA_IMPULSE={cooldown:()=>10};
  const build=new Function('SEA_TOUCH','SEA_DESKTOP','SEA_VIEW','SEA_MISSION_TITLES','SEA_MATH',
-   'SEA_WEATHER','SEA_ATLAS','SEA_GUNNERY','SEA_IMPULSE','return ({'+createHUD+','+method('updateBatteryReadouts','updateLootReadout')+','+method('updateLootReadout','updateHUD')+','+updateHUD+'});');
+   'SEA_WEATHER','SEA_ATLAS','SEA_GUNNERY','SEA_IMPULSE','return ({'+createHUD+','+method('updateBatteryReadouts','updateSeaRescue')+','+method('updateLootReadout','updateHUD')+','+updateHUD+'});');
  const ui=build(touch,SEA_DESKTOP,SEA_VIEW,SEA_MISSION_TITLES,SEA_MATH,SEA_WEATHER,SEA_ATLAS,SEA_GUNNERY,SEA_IMPULSE);
  Object.assign(s,{updateBatteryReadouts:ui.updateBatteryReadouts,updateLootReadout:ui.updateLootReadout});
  ui.createHUD.call(s);
@@ -110,5 +111,24 @@ for(const touch of [false,true]){
   'Waypoint bearing and distance should appear in HUD without changing status');
  // No attr changes to save values, mission objectives, or reload mechanics.
  assert.equal(s.gold,45);assert.equal(s.shipStats.reload,1000);
+ // Exercise real HUD update with a rescue, a supernatural pulse and no event.
+ s.player={x:0,y:0};s.elapsed=10;
+ s.rescueState={active:{title:'BOTE',x:100,y:0,expires:55,condition:'SALVANDO',hold:1.5}};
+ ui.updateHUD.call(s);
+ assert.equal(s.rescueReadout.visible,true);
+ assert(s.rescueReadout.text.includes('SOS · BOTE · 45s'));
+ assert(s.rescueReadout.text.includes('SALVANDO 50%'));
+ const vis=s.rescueReadout.visibilityWrites,col=s.rescueReadout.colorWrites;
+ ui.updateHUD.call(s);
+ assert.equal(s.rescueReadout.visibilityWrites,vis);
+ assert.equal(s.rescueReadout.colorWrites,col);
+ s.rescueState.active=null;
+ s.horrorState={active:{title:'ECO',enemy:{x:0,y:-100,hp:42},expires:65,pulseAt:12,pulseUsed:false}};
+ ui.updateHUD.call(s);
+ assert(s.rescueReadout.text.includes('42 PV · PULSO 2.0s'));
+ assert.equal(s.rescueReadout.style.color,'#d8b3fa');
+ s.horrorState.active=null;
+ ui.updateHUD.call(s);assert.equal(s.rescueReadout.visible,false);
+ assert.equal(s.rescueReadout.text,'');
  console.log('PASS 3.2 HUD shape/alert and touch geometry:',touch?'mobile':'desktop');
 }

@@ -2,7 +2,7 @@
 
 **Identidade:** horror naval, horror cósmico e conflito político no universo da **Carcaça**.  
 **Plataforma atual:** jogo web estático (GitHub Pages), PWA offline, Phaser + porto HTML/CSS.  
-**Atualização:** 7 de dezembro de 2026.  
+**Atualização:** 8 de dezembro de 2026.  
 **Fase do produto:** **PRÉ-ALFA**. GitHub Pages é ambiente público de testes, **não lançamento comercial**.  
 
 ## Política de desenvolvimento — pré-alfa (decisão de produto de 26/10/2026)
@@ -13,9 +13,9 @@
 - **Limite da regra:** ao entrar em beta com testadores externos, reavaliar política de resets; no lançamento efetivo, formalizar compatibilidade e migração de saves.
 - **Definição de pronto:** uma entrega precisa ser jogável, passar regressões e ter riscos conhecidos declarados. Checklists históricos que exigem preservação do save v4 descrevem decisões das versões antigas, e **não têm precedência** sobre esta política.
 
-## Roadmap vigente — v191 e próximos ciclos
+## Roadmap vigente — v192 e próximos ciclos
 
-**Versão entregue para testes: v191 — Base Sólida (correções e integração).** Este quadro substitui a ordem vigente da auditoria v121, preservada abaixo como histórico. Publicação direta na main para teste pré-alfa; aceite de qualidade continua condicionado ao CI completo e playtest.
+**Versão entregue para testes: v192 — Base Sólida II (interface e regressões).** Este quadro substitui a ordem vigente da auditoria v121, preservada abaixo como histórico. Publicação direta na main para teste pré-alfa; aceite de qualidade continua condicionado ao CI completo e playtest.
 
 | Versão | Entrega | Estado |
 |---|---|---|
@@ -24,9 +24,10 @@
 | v183–v187 | Oficiais, XP, histórias, lealdade, missões e relíquias | Integrados |
 | v188–v189 | Galeria, diário persistente e socorro em alto-mar | Integrados; QA completo pendente |
 | v190 | A Nau sem Bandeira e O Coro dos Afogados; alvos reais, pulso de maldição, radar, relatório e recompensa | Implementado; CI e playtest pendentes |
-| v191 | **Base Sólida: operações emergentes e interface** | Correções implementadas; CI/browser pendentes |
-| v192 | Validação P0 remanescente e, somente com regressões verdes, decisões emergentes | Próximo ciclo, condicionado ao QA |
-| v193 | Identidade visual e sonora dos naufrágios e ecos; revisão de performance | Planejado |
+| v191 | Base Sólida: operações emergentes e interface | CI concluído: 28/33 workflows aprovados; browser de eventos aprovado |
+| v192 | **Base Sólida II: interface e regressões dos sete atalhos** | Correções implementadas; CI da v192 pendente |
+| v193 | Dilemas da Maré: decisões após salvamentos | Próximo ciclo, condicionado a P0 verde |
+| v194 | Horrores Viscerais: identidade visual e sonora; revisão de performance | Planejado |
 
 ### v190 — escopo e critérios de aceite
 
@@ -42,11 +43,17 @@
 - Adicionado teste Chromium integrado de eventos com tempo acelerado por chamadas controladas ao runtime existente (sem simular renderizador), verificação de HUD, pausa, pulso, exclusão mútua, liquidação e capturas. A execução browser e medição de FPS continuam pendentes; o CI não foi declarado verde.
 - Mantidos Phaser/Playwright e arquitetura existentes. Nenhum asset ou biblioteca adicional.
 
-### v192 — plano condicionado
-1. P0: verificar resultados de Base Sólida (logic/browser), mobile, controles e offline da v191; corrigir falhas comprovadas antes de introduzir conteúdo. Se houver fila, registrar estado e não declarar aprovação.
-2. Com P0 verde: implementar um dilema após salvamento (acolher, escoltar ou entregar resgatados), escolha explícita e consequência de moral/reputação, sem pagamento duplicado. Eventos sobrenaturais continuam opcionais; incluir escolha de investigar ou evitar apenas se o playtest justificar.
-3. Testar cada decisão, condições de bloqueio, save/rollback, radar/HUD e acessibilidade por toque, teclado e controle. Avaliar custo de frame em desktop e mobile.
-4. Publicar atualização e atualizar roadmap; v193 priorizará VFX/sonoplastia somente após estabilização. Ferramentas: Phaser e Playwright existentes; adiar Ink/XState até complexidade justificar.
+### v192 — execução P0
+- Auditoria do commit v191: 28/33 workflows verdes, 5 falhas, nenhuma pendência. Base Sólida: lógica 102/103, browser 26/28. O teste Chromium de salvamentos e horrores passou nos dois viewports; port-visual também passou.
+- Causas reproduzidas nos logs: inventário V112 exigia seis atalhos em vez de sete; teste mobile selecionava dois retornos simultaneamente; harness do HUD incluía indevidamente métodos de socorro/eco dentro da extração de updateBatteryReadouts. Corrigidas as três causas mantendo as verificações de geometria, foco, navegação e apresentação.
+- Tripulação ocupa a linha completa no porto, com descrição legível. HUD de eventos evita escritas repetidas de visibilidade. Testes ampliados para recrutamento, galeria, capturas de tela, HUD de socorro/pulso, expiração e retorno com operação pendente.
+- Sem alterações no save ou economia. O CI da v192 e o novo percurso browser precisam concluir antes de declarar P0 verde. Não antecipar conteúdo narrativo enquanto o gate estiver vermelho.
+
+### v193 — Dilemas da Maré (próximo ciclo, condicionado)
+1. Conferir os 33 workflows e a regressão integrada da v192. Se houver falha, corrigir primeiro; não declarar QA aprovado por testes direcionados.
+2. Com P0 verde, implementar um dilema após salvamento: acolher (+moral e afinidade dos Sobreviventes), escoltar (objetivo de chegada seguro) ou entregar à Corte (reputação e reação dos oficiais). Valores serão definidos após revisar as regras de facção. Uma decisão por operação, sem duplicar prêmio do resgate.
+3. Interface acessível por toque, teclado e controle, com pausa de simulação enquanto houver escolha explícita; testar bloqueio, cancelamento, abandono, persistência e liquidação. Medir custo de frame e revisar o HUD.
+4. Publicar, atualizar roadmap e priorizar v194 (VFX/sonoplastia) apenas após estabilização. Manter Phaser/Playwright; adiar novas dependências até justificativa técnica.
 
 ## Histórico — Operação Base Sólida (v121)
 

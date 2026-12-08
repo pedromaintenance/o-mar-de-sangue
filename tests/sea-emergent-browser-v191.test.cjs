@@ -47,6 +47,17 @@ const {chromium}=require('playwright-core');
    const s=game.scene.getScene('Game'),e=s.horrorState.active.enemy;
    s.pausedByCaptain=false;e.featDirectKill=true;e.hp=0;s.sinkEnemy(e);
    if(s.horrorState.gold!==160)throw Error('Recompensa do horror não creditada');
+   // Expire the second horror in the real scene without a kill or extra reward.
+   s.elapsed=s.horrorState.nextAt;s.updateSeaHorror();
+   const second=s.horrorState.active;
+   if(!second||second.type!=='afogados')throw Error('Segundo eco não apareceu');
+   const kills=s.kills;
+   s.elapsed=second.expires;s.updateSeaHorror();
+   if(s.horrorState.active||!second.enemy.dead||s.horrorState.missed!==1||s.horrorState.gold!==160||s.kills!==kills)
+     throw Error('Expiração do segundo eco incorreta');
+   // Start the second distress call, then leave without completing it.
+   s.updateSeaRescue(.05);
+   if(!s.rescueState.active)throw Error('Segundo SOS não apareceu');
    // Drop normal loot but do not collect it; inspect actual settlement.
    const total=s.gold+(s.surveyGold||0)+(s.combatFeats?.gold||0)+280;
    const bank=SeaProfile.load().gold,cofre=s.profile.levels.cofre;
@@ -55,6 +66,9 @@ const {chromium}=require('playwright-core');
   await page.locator('.port-page--result').waitFor({timeout:20000});
   const report=await page.evaluate(()=>game.scene.getScene('SeaPort').report);
   assert.equal(report.rescueGold,120);assert.equal(report.horrorGold,160);assert.equal(report.reward,expected.reward);
+  assert.equal(report.rescueMissed,1);assert.equal(report.horrorMissed,1);
+  assert.deepEqual(report.rescueChronicle.map(e=>e.result),['rescued','missed']);
+  assert.deepEqual(report.horrorChronicle.map(e=>e.result),['defeated','lost']);
   assert.equal(await page.evaluate(()=>SeaProfile.load().gold),expected.bank+expected.reward);
   assert.deepEqual(errors,[]);await page.screenshot({path:'port-artifacts/v191-'+name+'-result.png'});await page.close();
   console.log('PASS v191 real-scene emergent events:',name);

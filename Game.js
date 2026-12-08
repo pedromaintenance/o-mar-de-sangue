@@ -2741,7 +2741,8 @@ class Game extends Phaser.Scene {
             const eventColor=horror?'#d8b3fa':'#b9f2dc';
             if((horror||rescue)&&this.rescueReadout.style.color!==eventColor)this.rescueReadout.setColor(eventColor);
             if(this.rescueReadout.text!==text)this.rescueReadout.setText(text);
-            this.rescueReadout.setVisible(!!(rescue||horror));
+            const visible=!!(rescue||horror);
+            if(this.rescueReadout.visible!==visible)this.rescueReadout.setVisible(visible);
         }
         if(this.crewReadout&&Number.isFinite(this.crewMorale)){
             const factor=SEA_GUNNERY.playerMoraleFactor?.(this.crewMorale)??1;

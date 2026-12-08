@@ -190,3 +190,8 @@
  .port-ui .port-page .port-actions{grid-template-columns:minmax(0,1fr)}
  .port-ui .port-page .port-actions>.port-choice{min-height:44px}
 }
+
+/* v192: the seventh home shortcut uses the entire last row; no orphan
+ * half-width card or concealed crew description at narrow widths. */
+.port-ui .port-layout--home .port-actions .port-choice--crew{grid-column:1/-1;min-width:0}
+.port-ui .port-layout--home .port-actions .port-choice--crew .port-choice__copy small{display:block;white-space:normal;overflow-wrap:anywhere}

@@ -30,13 +30,17 @@ const {chromium}=require('playwright-core');
       settingsHeight:settings?.getBoundingClientRect().height||0,
       footerButtons:root.querySelectorAll('.port-footer button').length,
       cards:[...root.querySelectorAll('.port-actions .port-choice')].map(el=>{
-       const r=el.getBoundingClientRect();return {h:r.height,w:r.width,top:r.top,bottom:r.bottom};
+       const r=el.getBoundingClientRect();return {action:el.dataset.action,h:r.height,w:r.width,top:r.top,bottom:r.bottom};
       }),
       font:parseFloat(getComputedStyle(root.querySelector('.port-choice__copy strong')).fontSize)
     };
    });
    assert(state.overflowX<=2,v.name+' horizontal overflow '+JSON.stringify(state));
-   assert.equal(state.cards.length,6);
+   assert.deepEqual(state.cards.map(c=>c.action),['mission','sandbox','yard:armas','help','contracts','council','crew']);
+   assert(state.cards[6].top>=Math.max(state.cards[4].bottom,state.cards[5].bottom)-2,
+      'crew must occupy its own last row');
+   if(!v.mobile||v.w>v.h)assert(state.cards[6].w>state.cards[0].w*1.8,
+      'crew must span both columns');
    // V113: Contratos e Conselho fecham juntos a ultima linha no desktop;
    // retrato mobile preserva os dois atalhos em largura inteira.
    if(!v.mobile){
@@ -56,10 +60,10 @@ const {chromium}=require('playwright-core');
         v.name+': portrait single-column geometry');
       assert(state.cards.every(x=>x.h>=64),'Readable portrait action targets');
       // In a short viewport scrolling is allowed; every control must be reachable.
-      const councilButton=page.locator('[data-action="council"]');
-      await councilButton.scrollIntoViewIfNeeded();
-      assert(await councilButton.isVisible(),'Last action remains reachable');
-      const last=await councilButton.boundingBox();
+      const crewButton=page.locator('[data-action="crew"]');
+      await crewButton.scrollIntoViewIfNeeded();
+      assert(await crewButton.isVisible(),'Last action remains reachable');
+      const last=await crewButton.boundingBox();
       assert(last&&last.y>=-2&&last.y+last.height<=v.h+2,'Last action visible after scroll');
     }else{
       assert(Math.abs(state.cards[0].top-state.cards[1].top)<2,'two-column mobile actions');

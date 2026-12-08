@@ -852,7 +852,7 @@ const SEA_PORT_UI = {
           this.button('council','CONSELHO DAS TRÊS BANDEIRAS',
             p.faction?.allegiance?'Bandeira atual: '+SEA_FACTIONS.definitions[p.faction.allegiance].label:
             'Faça alianças e transforme a sua embarcação','⚑','')+
-          this.button('crew','TRIPULAÇÃO',this.activeOfficer()?.name||'Recrute um oficial e cumpra sua missão pessoal','⚑','')+
+          this.button('crew','TRIPULAÇÃO',this.activeOfficer()?this.activeOfficer().name+' · Oficiais, relíquias e galeria do capitão':'Recrute um oficial · Relíquias e galeria do capitão','⚑','port-choice--crew')+
         '</div>'+
         '<div class="port-statbar" aria-label="Estado da embarcação">'+
           '<div><span>CASCO</span><strong>'+this.num(stats.maxHP)+'</strong></div>'+
