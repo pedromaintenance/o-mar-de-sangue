@@ -1,0 +1,30 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const read=p=>fs.readFileSync(p,'utf8'),game=read('Game.js');
+const G=new Function(read('SeaGunnery.js')+'\nreturn SEA_GUNNERY;')();
+let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++;};
+const enemy=(o={})=>({crewState:'fighting',hp:100,maxhp:100,x:200,y:100,radius:40,vx:40,vy:0,chargeMs:1500,chargeStage:3,reward:80,localDamage:G.newLocalDamage(null),...o});
+const scene={player:{x:100,y:100},playerVelocity:{x:0,y:0},hullRadius:40,enemies:[],announce(){},gold:50,kills:2,dropTreasure(...a){this.chest=a;}};
+let e=enemy();eq(G.crewMorale(e),100);eq(G.updateMorale(scene,e),null);
+e.hp=45;eq(G.updateMorale(scene,e),'retreating');eq(e.chargeMs,0);eq(G.updateMorale(scene,e),null);
+e.hp=35;e.localDamage.rudderBroken=true;eq(G.crewMorale(e),20);eq(G.updateMorale(scene,e),'surrendered');
+eq(e.capturable,true);eq(e.boardingDisabled,true);eq(e.vx,10);eq(e.cooldown,Infinity);eq(G.updateMorale(scene,e),null);
+for(const o of [{crewState:null},{boss:true},{isMonster:true},{neutral:true},{provoked:true},{capturable:true},{dead:true},{hp:0}]){
+ const a=enemy({hp:10,...o});eq(G.updateMorale(scene,a),null);
+}
+const B=new Function('SEA_CONTRACTS',read('SeaBoarding.js')+'\nreturn SEA_BOARDING;')({onCapture(){throw Error('surrender invoked contract');}});
+scene.enemies=[e];eq(B.nearest(scene).allowed,true);
+scene.playerVelocity.x=100;eq(B.board(scene,e),false);scene.playerVelocity.x=0;
+eq(B.board(scene,e),true);eq(e.dead,true);eq(e.captured,true);eq(scene.surrenderCaptures,1);
+eq(scene.chest,[200,100,true,100]);eq(scene.gold,50);eq(scene.kills,2);eq(B.board(scene,e),false);
+const start=game.indexOf('    updateEnemies(dt) {'),end=game.indexOf('    cultBargeRitual(e) {',start);
+const foes=new Function(game.slice(game.indexOf('const SEA_FOES ='),game.indexOf('// One mission specification'))+'\nreturn SEA_FOES;')();
+const ai=new Function('SEA_GUNNERY','SEA_FOES','SEA_BOARDING','SEA_CONTRACTS','SEA_FACTION_POLITICS','SEA_WEATHER','Phaser','SEA_MATH','return ({'+game.slice(start,end)+'}).updateEnemies;')(G,foes,B,{evade:()=>false},{neutralSail:()=>false},{enemyCurrent(){}},{Math:{Distance:{Between:(x,y,a,b)=>Math.hypot(a-x,b-y)},Angle:{Wrap:x=>Math.atan2(Math.sin(x),Math.cos(x))}}},{clamp:(v,a,b)=>Math.max(a,Math.min(b,v))});
+e=enemy({type:'corsario',crewState:'retreating',x:0,y:0,vx:0,vy:0,heading:Math.PI,speed:150,maxRange:330,pattern:'chase',cooldown:0,chargeMs:2000});
+const world={enemies:[e],player:{x:0,y:-250},playerVelocity:{x:0,y:0},currentDifficulty:1,elapsed:1,time:{now:1000},islands:[],collideWorldBounds(){},collideRock(){},enemyFire(){throw Error('retreat fired');}};
+ai.call(world,.05);eq(e.chargeMs,0);eq(e.threatCharging,false);assert(e.vy>0);n++;
+assert(game.includes("this.mode==='sandbox'&&!this.contractId&&enemy.localDamage"));n++;
+assert(game.includes("a.crewState==='surrendered'||b.crewState==='surrendered'"));n++;
+assert(game.includes("e.dead || e.crewState==='surrendered'"));n++;
+assert(read('SeaIslands.js').includes('ACEITAR RENDIÇÃO'));n++;
+console.log(n+' crew morale checks passed');

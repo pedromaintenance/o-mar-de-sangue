@@ -1,5 +1,5 @@
 /* O Mar de Sangue — motor de abordagens (laboratório CT-001).
- * Inativo para inimigos comuns: somente spawnEnemy(...,{capturable:true}).
+ * Ativo para transportes explicitamente capturáveis e navios rendidos no sandbox.
  * Um navio capturável perde propulsão e armas abaixo de 24% do casco;
  * NÃO afunda, NÃO concede loot nem conta como navio destruído.
  * A abordagem é a curta distância, com baixa velocidade relativa.
@@ -66,9 +66,16 @@ const SEA_BOARDING = Object.freeze({
     s.anchorText?.setVisible?.(false);
     s.anchorHint?.setVisible?.(false);
     s.anchorPulse?.clear?.();
-    s?.announce?.('ABORDAGEM CONCLUÍDA · EMBARCAÇÃO CAPTURADA, NÃO AFUNDADA');
-    // Apenas contrato explicitamente interessado em captura recebe o callback.
-    if(typeof SEA_CONTRACTS!=='undefined')SEA_CONTRACTS.onCapture?.(s,e);
+    if(e.crewState==='surrendered'){
+      // Surrender spoils are a normal collectible chest, doubled only on pickup.
+      s.surrenderCaptures=(s.surrenderCaptures||0)+1;
+      s.dropTreasure?.(e.x,e.y,true,Math.round(Math.max(0,e.reward||0)*1.25));
+      s?.announce?.('RENDIÇÃO ACEITA · SAQUE +25% · RECOLHA O BAÚ');
+    }else{
+      s?.announce?.('ABORDAGEM CONCLUÍDA · EMBARCAÇÃO CAPTURADA, NÃO AFUNDADA');
+      // Apenas contrato explicitamente interessado em captura recebe o callback.
+      if(typeof SEA_CONTRACTS!=='undefined')SEA_CONTRACTS.onCapture?.(s,e);
+    }
     return true;
   }
 });

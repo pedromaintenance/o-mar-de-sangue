@@ -622,6 +622,7 @@ class Game extends Phaser.Scene {
         this.playerVelocity = { x: 0, y: 0 }; this.hullRadius = 68;
         this.gold = 0; this.kills = 0; this.bossKills = 0; this.rammingSinks = 0; this.impactCount = 0; this.rockHits = 0;
         this.combatFeats=SEA_GUNNERY.newFeats();
+        this.surrenderCaptures=0;
         this.impactMessage = null; this.pauseElements = null; this.huntKills=0;
         this.sandboxKrakenTriggered = false; // Kraken atualmente desperto no sandbox.
         this.sandboxDagonTriggered = false;
@@ -1064,6 +1065,7 @@ class Game extends Phaser.Scene {
         enemy.isMonster = supernatural;
         enemy.localDamage=!supernatural&&!elite&&typeof SEA_GUNNERY!=='undefined'?
             SEA_GUNNERY.newLocalDamage?.(this.contractId,options)||null:null;
+        enemy.crewState=this.mode==='sandbox'&&!this.contractId&&enemy.localDamage?'fighting':null;
         enemy.navalRole=!supernatural&&!elite&&typeof SEA_GUNNERY!=='undefined'?
             SEA_GUNNERY.navalRole?.(type,this.contractId,options)||null:null;
         if(enemy.navalRole)enemy.reward=Math.round(enemy.reward*enemy.navalRole.reward);
@@ -1763,6 +1765,8 @@ class Game extends Phaser.Scene {
         vb.y += j * invB * ny;
         if (!a.isPlayer) { a.vx = va.x; a.vy = va.y; }
         if (!b.isPlayer) { b.vx = vb.x; b.vy = vb.y; }
+        // A surrendered ship remains a physical obstacle but cannot ram or be rammed for damage.
+        if(a.crewState==='surrendered'||b.crewState==='surrendered')return true;
         if (closingSpeed < 27) return true; // Encostar devagar não destrói o casco.
         const now = this.time.now;
         if (now - (a.lastRamming || -1000) < 530 ||
@@ -1797,6 +1801,7 @@ class Game extends Phaser.Scene {
             this.impactFX(hitX, hitY, closingSpeed,
                 `${ramBonus>1?"INVESTIDA":"ABALROAMENTO"} -${playerHit ? Math.round(pd * (1 - this.shipStats.ramProtection)) : 0} / -${ramDamage}`);
             if (enemy.hp <= 0) this.sinkEnemy(enemy, true);
+            else if(enemy.crewState)SEA_GUNNERY.updateMorale(this,enemy);
         } else {
             a.hp -= da;
             b.hp -= db;
@@ -2062,6 +2067,7 @@ class Game extends Phaser.Scene {
                     const order=SEA_GUNNERY.navalOrder(e,distance,aim,this.playerVelocity,desired,throttle);
                     desired=order.desired;throttle=order.throttle;
                 }
+                if(e.crewState==='retreating'){desired=aim+Math.PI;throttle=1;}
                 const diff = Phaser.Math.Angle.Wrap(desired - e.heading);
                 const turnCap=1.75*dt*(e.localDamage?.rudderBroken?.8:1);
                 e.heading += SEA_MATH.clamp(diff, -turnCap, turnCap);
@@ -2116,7 +2122,7 @@ class Game extends Phaser.Scene {
                         else this.monsterLunge(e,distance);
                         e.cooldown=e.cooldownBase*(.85+Math.random()*.35);
                     }
-                }else if(e.pattern!=='ram'&&distance<e.maxRange){
+                }else if(e.crewState!=='retreating'&&e.pattern!=='ram'&&distance<e.maxRange){
                     const duration=SEA_GUNNERY.chargeMs(Math.max(0,
                         (this.currentDifficulty-1)*.5));
                     e.chargeMs=Math.min(duration,(e.chargeMs||0)+dt*1000);
@@ -2400,7 +2406,7 @@ class Game extends Phaser.Scene {
             }
             if (!hit && p.friendly) {
                 for (const e of this.enemies) {
-                    if (e.dead || (e.type==='olho_dagon' && e.eyeHidden)) continue;
+                    if (e.dead || e.crewState==='surrendered' || (e.type==='olho_dagon' && e.eyeHidden)) continue;
                     if (this.segmentNear(p.px, p.py, p.x, p.y, e.x, e.y, e.radius + 4)) {
                         hit = true; SEA_FACTION_POLITICS.provoke(e);
                         e.hp = Math.max(0, e.hp - p.damage);
@@ -2431,6 +2437,7 @@ class Game extends Phaser.Scene {
                         SEA_COMBAT.hitEnemy(this, e, p.x, p.y, p.damage);
                         this.splash(p.x, p.y, 0xffdfb4, 9);
                         if (e.hp <= 0) { e.featDirectKill=true; this.sinkEnemy(e); }
+                        else if(e.crewState)SEA_GUNNERY.updateMorale(this,e);
                         break;
                     }
                 }
@@ -2802,6 +2809,7 @@ class Game extends Phaser.Scene {
             featGold:this.combatFeats?.gold||0,featChains:this.combatFeats?.chains||0,
             featRammings:this.combatFeats?.rammings||0,featCounters:this.combatFeats?.counters||0,
             surveyGold:this.surveyGold||0,surveyCount:this.surveyPaid?.size||0,
+            surrenderCaptures:this.surrenderCaptures||0,
             rammings:this.rammingSinks,islands:this.islandVisits?.size||0,
             alignment:this.alignment,faction:this.faction};
         const laboratory=this.contract?.id==='ct001'&&this.contract.lab===true;

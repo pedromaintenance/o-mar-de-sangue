@@ -187,14 +187,14 @@ const SEA_ISLANDS = {
         s.anchorPulse.clear();
         if(!visible)return;
         let hint=near.resumeChoice?(near.allowed?'F / A OU TOQUE PARA RETOMAR A DECISÃO':'REDUZA A VELOCIDADE PARA DECIDIR'):near.boarding?
-            (near.allowed?'F / A OU TOQUE PARA ABORDAR':'DESACELERE E ACOMPANHE O CASCO AVARIADO'):
+            (near.allowed?(near.enemy.crewState==='surrendered'?'F / A OU TOQUE PARA ACEITAR RENDIÇÃO':'F / A OU TOQUE PARA ABORDAR'):'DESACELERE E ACOMPANHE O CASCO AVARIADO'):
             near.allowed?'F / A OU TOQUE PARA ATRACAR':
             near.threatened?'PERIGO: NAVIOS HOSTIS NAS PROXIMIDADES':
             'REDUZA PARA 67 NÓS OU MENOS';
         s.anchorButton.setFillStyle(near.allowed?0x182521:0x30191e,.97);
         s.anchorButton.setStrokeStyle(2,near.allowed?0xbda47d:0x9a5352,.94);
         s.anchorText.setText(near.resumeChoice?(near.allowed?'⚓ DECIDIR':'⚓ DESACELERE'):near.boarding?
-            (near.allowed?'⚓ ABORDAR':'⚓ ABORDAGEM INDISPONÍVEL'):
+            (near.allowed?(near.enemy.crewState==='surrendered'?'⚓ ACEITAR RENDIÇÃO':'⚓ ABORDAR'):'⚓ ABORDAGEM INDISPONÍVEL'):
             (near.allowed?'⚓ ATRACAR':'⚓ ANCORA INDISPONÍVEL'));
         // Identify the actual docking candidate without revealing its hidden event.
         const name=!near.boarding&&!near.resumeChoice?this.titles[near.island.kind]:null;

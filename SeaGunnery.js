@@ -44,6 +44,33 @@ const SEA_GUNNERY = Object.freeze({
     return contractId||options.capturable||options.forcedHostile||options.huntTarget?null:
       {stern:0,battery:0,rudderBroken:false,batteryBroken:false};
   },
+  // Crew morale is derived from hull condition and existing system damage.
+  crewMorale(e){
+    if(!Number.isFinite(e?.hp)||!Number.isFinite(e?.maxhp)||e.maxhp<=0)return 100;
+    return Math.max(0,Math.min(100,100*e.hp/e.maxhp-
+      (e.localDamage?.rudderBroken?15:0)-(e.localDamage?.batteryBroken?15:0)));
+  },
+  updateMorale(s,e){
+    if(!e?.crewState||e.dead||e.captured||e.neutral||e.provoked||e.boss||e.isMonster||
+       e.capturable||!(e.hp>0)||s.ended||s.sinking)return null;
+    const morale=this.crewMorale(e);
+    if(morale<=20){
+      e.crewState='surrendered';e.capturable=true;e.boardingDisabled=true;
+      e.vx*=.25;e.vy*=.25;e.chargeMs=0;e.chargeStage=0;e.threatCharging=false;
+      e.cooldown=Infinity;e.counterbatteryNoticeUntil=0;
+      e.label?.setText('BANDEIRA BRANCA · ABORDÁVEL');e.label?.setColor?.('#d8ebc0');
+      s.announce?.('RENDIÇÃO · APROXIME-SE DEVAGAR PARA ACEITAR');
+      return 'surrendered';
+    }
+    if(morale<=45&&e.crewState==='fighting'){
+      e.crewState='retreating';e.chargeMs=0;e.chargeStage=0;e.threatCharging=false;
+      e.counterbatteryNoticeUntil=0;
+      e.label?.setText('TRIPULAÇÃO EM RETIRADA');
+      s.announce?.('MORAL ABALADA · INIMIGO EM RETIRADA');
+      return 'retreating';
+    }
+    return null;
+  },
   // First contact with the existing circular collision boundary, in hull-local
   // coordinates. Uses physical heading, never the artwork orientation.
   hitZone(e,p){
