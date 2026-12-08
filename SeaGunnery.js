@@ -40,6 +40,40 @@ const SEA_GUNNERY = Object.freeze({
     }
     return {desired,throttle};
   },
+  newLocalDamage(contractId,options={}){
+    return contractId||options.capturable||options.forcedHostile||options.huntTarget?null:
+      {stern:0,battery:0,rudderBroken:false,batteryBroken:false};
+  },
+  // First contact with the existing circular collision boundary, in hull-local
+  // coordinates. Uses physical heading, never the artwork orientation.
+  hitZone(e,p){
+    if(![e?.x,e?.y,e?.heading,e?.radius,p?.px,p?.py,p?.x,p?.y].every(Number.isFinite)||e.radius<=0)return null;
+    const x=p.px-e.x,y=p.py-e.y,dx=p.x-p.px,dy=p.y-p.py;
+    const a=dx*dx+dy*dy,r=e.radius+4,c=x*x+y*y-r*r;
+    if(a<=1e-9)return null;
+    const b=x*dx+y*dy,disc=b*b-a*c;
+    if(c>0&&disc<0)return null;
+    const t=c<=0?0:(-b-Math.sqrt(disc))/a;
+    if(t<0||t>1)return null;
+    const hx=x+t*dx,hy=y+t*dy,m=Math.hypot(hx,hy);
+    if(m<r*.15)return null;
+    const longitudinal=(hx*Math.sin(e.heading)-hy*Math.cos(e.heading))/m;
+    return longitudinal<-.55?'stern':longitudinal>.55?'bow':'battery';
+  },
+  recordLocalHit(e,p){
+    const d=e?.localDamage;
+    if(!d||e.dead||e.captured||e.boardingDisabled||e.neutral||e.provoked||e.isMonster||e.boss||
+       !(e.hp>0)||!Number.isFinite(e.maxhp)||e.maxhp<=0||!Number.isFinite(p?.damage)||p.damage<=0)return null;
+    const zone=this.hitZone(e,p);
+    if(!zone||zone==='bow'||(zone==='battery'&&e.pattern==='ram'))return null;
+    const flag=zone==='stern'?'rudderBroken':'batteryBroken';
+    if(d[flag])return null;
+    const threshold=e.maxhp*.2;
+    d[zone]=Math.min(threshold,d[zone]+p.damage);
+    if(d[zone]<threshold)return null;
+    d[flag]=true;
+    return zone==='stern'?'LEME AVARIADO':'BATERIA AVARIADA';
+  },
   // Actual absolute velocity (not just the longitudinal HUD speed).
   // Same threshold for the salvo preview, live volley and salvage attraction.
   steady(s) {

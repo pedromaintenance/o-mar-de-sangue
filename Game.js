@@ -1062,6 +1062,8 @@ class Game extends Phaser.Scene {
         enemy.spriteScale = ship.scaleX;
         enemy.visualPhase = id * 1.39;
         enemy.isMonster = supernatural;
+        enemy.localDamage=!supernatural&&!elite&&typeof SEA_GUNNERY!=='undefined'?
+            SEA_GUNNERY.newLocalDamage?.(this.contractId,options)||null:null;
         enemy.navalRole=!supernatural&&!elite&&typeof SEA_GUNNERY!=='undefined'?
             SEA_GUNNERY.navalRole?.(type,this.contractId,options)||null:null;
         if(enemy.navalRole)enemy.reward=Math.round(enemy.reward*enemy.navalRole.reward);
@@ -2061,7 +2063,8 @@ class Game extends Phaser.Scene {
                     desired=order.desired;throttle=order.throttle;
                 }
                 const diff = Phaser.Math.Angle.Wrap(desired - e.heading);
-                e.heading += SEA_MATH.clamp(diff, -1.75 * dt, 1.75 * dt);
+                const turnCap=1.75*dt*(e.localDamage?.rudderBroken?.8:1);
+                e.heading += SEA_MATH.clamp(diff, -turnCap, turnCap);
                 const thrust=e.isMonster?260:180;
                 e.vx += Math.sin(e.heading) * thrust * throttle * dt;
                 e.vy -= Math.cos(e.heading) * thrust * throttle * dt;
@@ -2158,7 +2161,7 @@ class Game extends Phaser.Scene {
             const drag = Math.exp(-1.25 * dt);
             e.vx *= drag; e.vy *= drag;
             const speed = Math.hypot(e.vx, e.vy);
-            const cap=e.isMonster?e.speed*1.35:e.speed;
+            const cap=e.isMonster?e.speed*1.35:e.speed*(e.localDamage?.rudderBroken?.70:1);
             if (speed > cap) { e.vx *= cap / speed; e.vy *= cap / speed; }
             e.x += e.vx * dt; e.y += e.vy * dt;
             this.collideWorldBounds(e);
@@ -2206,7 +2209,7 @@ class Game extends Phaser.Scene {
             this.makeShot(e.x + fireDX * 31 + Math.sin(e.heading) * offset,
                 e.y + fireDY * 31 - Math.cos(e.heading) * offset,
                 fireDX * (e.pattern === 'sniper' ? 370 : 265), fireDY * (e.pattern === 'sniper' ? 370 : 265),
-                false, e.atk, e.pattern === 'sniper' ? 2.2 : 1.85);
+                false, e.atk*(e.localDamage?.batteryBroken?.75:1), e.pattern === 'sniper' ? 2.2 : 1.85);
         }
         const impulse=SEA_GUNNERY.recoil(e.atk,bullets,0,e.mass);
         e.vx-=fireDX*impulse;e.vy-=fireDY*impulse;
@@ -2355,7 +2358,15 @@ class Game extends Phaser.Scene {
             const fixedMonsterArt=e.isMonster && e.type!=='enguia';
             e.ship.setPosition(e.x,e.y).setRotation(
                 fixedMonsterArt ? 0 : e.heading+(artFacesDown?Math.PI:0));
-            if (e.label) e.label.setPosition(e.x, e.y - e.radius - 54);
+            if (e.label) {
+                e.label.setPosition(e.x, e.y - e.radius - 54);
+                const d=e.localDamage;
+                if((d?.rudderBroken||d?.batteryBroken)&&typeof e.label.text==='string'){
+                    const suffix=' · AVARIA: '+[d.rudderBroken?'LEME':'',d.batteryBroken?'CANHÕES':''].filter(Boolean).join('/');
+                    const label=e.label.text.split(' · AVARIA: ')[0]+suffix;
+                    if(e.label.text!==label)e.label.setText(label);
+                }
+            }
             const width=e.boss?112:58;
             e.bar.clear(); e.bar.fillStyle(0x160f1c, .84).fillRect(e.x - width/2-1, e.y - e.radius - 32, width+2, 8);
             e.bar.fillStyle(e.boss ? 0xf3bb6e : 0xc87c86).fillRect(e.x - width/2, e.y - e.radius - 31, Math.max(0, width * e.hp / e.maxhp), 6);
@@ -2394,6 +2405,10 @@ class Game extends Phaser.Scene {
                         hit = true; SEA_FACTION_POLITICS.provoke(e);
                         e.hp = Math.max(0, e.hp - p.damage);
                         SEA_BOARDING.onDamage(this,e);
+                        if(e.localDamage){
+                            const damage=SEA_GUNNERY.recordLocalHit?.(e,p);
+                            if(damage)this.announce?.(damage+' · '+SEA_FOES[e.type].name);
+                        }
                         // Um impacto durante os ultimos 40% do preparo
                         // interrompe a proxima salva de um navio nao-chefe.
                         // A verificacao ocorre apos o dano: nao mostra aviso
