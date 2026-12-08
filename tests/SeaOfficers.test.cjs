@@ -15,7 +15,7 @@ for(const o of G.officers()){
  for(const k of ['cannonDamage','repair','maxSpeed'])if(k!==o.stat)eq(after[k],stats[k]);
 }
 eq(G.officer('boatswain').morale,80);eq(G.officerStats(stats,null),stats);
-const initial=new Function('SEA_GUNNERY','id','return '+game.match(/this\.crewMorale=(.*?);this\.crewLastHit/)[1].replace('this.officerId','id'));
+const initial=new Function('SEA_GUNNERY','id','return '+game.match(/this\.crewMorale=(.*?);this\.crewLastHit/)[1].replace('this.officerId','id').replace('this.officerXP','0'));
 eq(initial(G,null),70);eq(initial(G,'boatswain'),80);eq(initial(G,'gunner'),70);
 const starts=[],profiles={mission:7,gold:55};
 const UI=new Function('SEA_GUNNERY','SeaProfile','SEA_FACTION_POLITICS',read('PortUI.js')+'\nreturn SEA_PORT_UI;')(G,{selectMode(){},load:()=>profiles},{commissions:{}});
@@ -29,9 +29,9 @@ UI.action('officer:none');eq(UI.activeOfficer(),null);
 UI.start('mission');eq(starts.pop(),['Game',{mode:'mission',stage:7}]);
 UI.scene.page='menu';UI.action('officer:navigator');eq(UI.activeOfficer(),null);
 eq(profiles.gold,55);
-assert(game.includes('SEA_GUNNERY.officerStats(this.shipStats,this.officerId)'));n++;
+assert(game.includes('SEA_GUNNERY.officerStats(this.shipStats,this.officerId,this.officerXP)'));n++;
 assert(game.includes('SEA_GUNNERY.officerForVoyage?.(data.officer,this.contractId'));n++;
-assert(game.includes('SEA_GUNNERY.officer?.(this.officerId)?.morale||70'));n++;
+assert(game.includes('SEA_GUNNERY.officer?.(this.officerId,this.officerXP)?.morale||70'));n++;
 UI.num=v=>String(v??0);
 assert(UI.result({officerId:'gunner',mode:'sandbox'}).includes('Mestre Artilheiro'));n++;
 console.log(n+' officer recruitment checks passed');

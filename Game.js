@@ -228,6 +228,8 @@ const SeaProfile = {
             [k,SEA_MATH.clamp(Number(raw.alignment?.[k])||0,0,100)]));
         p.faction=SEA_FACTIONS.normalize(raw.faction);
         p.contractProgress=SEA_CONTRACT_STATE.normalize(raw.contractProgress);
+        if(Object.hasOwn(raw,'officerXP')&&typeof SEA_GUNNERY!=='undefined')
+            p.officerXP=SEA_GUNNERY.normalizeOfficerXP(raw.officerXP);
         if (!['mission', 'sandbox'].includes(p.mode)) p.mode = 'mission';
         return p;
     },
@@ -309,8 +311,11 @@ const SeaProfile = {
             p.mission = Math.max(p.mission, opts.stage + 1);
         }
         contractModel.afterSortie(p,opts,previousMission);
+        const officerProgress=opts.officerId&&typeof SEA_GUNNERY!=='undefined'&&
+            !(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active)?
+            SEA_GUNNERY.officerExperience(p,opts):null;
         this.store(p);
-        return { ...opts, reward, grossReward, campaignCost: grossReward - reward,
+        return { ...opts, ...(officerProgress?{officerProgress}:{}), reward, grossReward, campaignCost: grossReward - reward,
             payoutFactor, retention, bank: p.gold, mission: p.mission };
     },
     reset() { this.store(this.defaults()); }
@@ -609,7 +614,8 @@ class Game extends Phaser.Scene {
             this.profile=SEA_CT001_LAB.sceneProfile(this.profile,this.ct001LabConfig);
         this.shipStats = SeaProfile.stats(this.profile);
         SEA_FACTION_POLITICS.shipStats(this);
-        if(this.officerId)this.shipStats=SEA_GUNNERY.officerStats(this.shipStats,this.officerId);
+        this.officerXP=this.officerId?SEA_GUNNERY.normalizeOfficerXP(this.profile.officerXP)[this.officerId]:0;
+        if(this.officerId)this.shipStats=SEA_GUNNERY.officerStats(this.shipStats,this.officerId,this.officerXP);
         // Normaliza o atlas do chefe em runtime. A arte original tem 4 quadros
         // horizontais sem espaçamento, proa para baixo. Não afeta outros navios.
         if (!this.textures.exists('cult-barge-animated') && this.textures.exists('foe-cult')) {
@@ -626,7 +632,7 @@ class Game extends Phaser.Scene {
         this.gold = 0; this.kills = 0; this.bossKills = 0; this.rammingSinks = 0; this.impactCount = 0; this.rockHits = 0;
         this.combatFeats=SEA_GUNNERY.newFeats();
         this.surrenderCaptures=0;
-        this.crewMorale=SEA_GUNNERY.officer?.(this.officerId)?.morale||70;this.crewLastHit=0;
+        this.crewMorale=SEA_GUNNERY.officer?.(this.officerId,this.officerXP)?.morale||70;this.crewLastHit=0;
         this.impactMessage = null; this.pauseElements = null; this.huntKills=0;
         this.sandboxKrakenTriggered = false; // Kraken atualmente desperto no sandbox.
         this.sandboxDagonTriggered = false;
@@ -2651,9 +2657,9 @@ class Game extends Phaser.Scene {
         this.updateLootReadout();
         if(this.crewReadout&&Number.isFinite(this.crewMorale)){
             const factor=SEA_GUNNERY.playerMoraleFactor?.(this.crewMorale)??1;
-            const officer=SEA_GUNNERY.officer?.(this.officerId);
+            const officer=SEA_GUNNERY.officer?.(this.officerId,this.officerXP);
             const text='MORAL '+Math.floor(this.crewMorale)+'% · '+(factor>1?'INSPIRADA +10% DANO':factor<1?'ABALADA -10% DANO':'FIRME')+
-                (officer?'\nOFICIAL: '+officer.name.toUpperCase():'');
+                (officer?'\nOFICIAL: '+officer.name.toUpperCase()+' N'+officer.rank:'');
             if(this.crewReadout.text!==text)this.crewReadout.setText(text);
             const color=factor>1?'#a9d6bc':factor<1?'#e5a0a0':'#d6c4a8';
             if(this.crewReadout.style.color!==color)this.crewReadout.setColor(color);
@@ -2836,7 +2842,7 @@ class Game extends Phaser.Scene {
             surveyGold:this.surveyGold||0,surveyCount:this.surveyPaid?.size||0,
             surrenderCaptures:this.surrenderCaptures||0,
             crewMorale:Number.isFinite(this.crewMorale)?Math.floor(this.crewMorale):70,
-            officerId:this.officerId||null,
+            officerId:this.officerId||null,officerElapsed:this.elapsed,officerContract:!!this.contractId,
             rammings:this.rammingSinks,islands:this.islandVisits?.size||0,
             alignment:this.alignment,faction:this.faction};
         const laboratory=this.contract?.id==='ct001'&&this.contract.lab===true;

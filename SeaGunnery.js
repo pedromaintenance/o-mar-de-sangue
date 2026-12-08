@@ -52,18 +52,50 @@ const SEA_GUNNERY = Object.freeze({
       {id:'boatswain',name:'Contramestre',effect:'Moral inicial 80 em vez de 70',icon:'⚑',morale:80}
     ];
   },
-  officer(id){
-    return this.officers().find(o=>o.id===id)||null;
+  normalizeOfficerXP(raw){
+    return Object.fromEntries(this.officers().map(o=>{
+      const n=raw?.[o.id];
+      return [o.id,Number.isSafeInteger(n)?Math.max(0,Math.min(75,n)):0];
+    }));
+  },
+  officer(id,xp=0){
+    const o=this.officers().find(o=>o.id===id);
+    if(!o)return null;
+    xp=Number.isSafeInteger(xp)?Math.max(0,Math.min(75,xp)):0;
+    const rank=xp>=75?3:xp>=30?2:1;
+    const step=rank-1;
+    if(id==='gunner'){o.factor=1.08+step*.04;o.effect='+'+(8+step*4)+'% dano base dos canhões';}
+    if(id==='carpenter'){o.add=.5+step*.25;o.effect='+'+String(o.add).replace('.',',')+' PV/s de reparo fora de combate';}
+    if(id==='navigator'){o.factor=1.08+step*.04;o.effect='+'+(8+step*4)+'% velocidade máxima';}
+    if(id==='boatswain'){o.morale=80+step*5;o.effect='Moral inicial '+o.morale+' em vez de 70';}
+    if(rank===3)o.effect+=' · '+({gunner:'-10% intervalo de recarga',carpenter:'-5% dano residual de rochas',navigator:'+8% giro',boatswain:'-20% perda de moral por dano'})[id];
+    return {...o,xp,rank,next:rank===1?30:rank===2?75:null};
+  },
+  officerExperience(profile,opts){
+    const o=this.officer(opts?.officerId);
+    if(!o||opts.contractInstance||opts.officerContract||!['mission','sandbox'].includes(opts.mode))return null;
+    const previous=this.normalizeOfficerXP(profile.officerXP),before=this.officer(o.id,previous[o.id]);
+    const activity=Math.min(10,Math.max(0,Math.floor(Number(opts.kills)||0))+
+      Math.max(0,Math.floor(Number(opts.islands)||0))+Math.max(0,Math.floor(Number(opts.surrenderCaptures)||0)));
+    const qualified=Number.isFinite(opts.officerElapsed)&&opts.officerElapsed>=30&&activity>0;
+    const earned=opts.won?20+activity:qualified?(opts.withdrawn?10:5)+activity:0;
+    const after=this.officer(o.id,Math.min(75,before.xp+earned));
+    if(after.xp>before.xp)profile.officerXP={...previous,[o.id]:after.xp};
+    return {earned:after.xp-before.xp,xp:after.xp,rank:after.rank,promoted:after.rank>before.rank};
   },
   officerForVoyage(id,contractId,experimental=false){
     return contractId||experimental?null:this.officer(id);
   },
-  officerStats(stats,id){
-    const o=this.officer(id);
-    if(!o?.stat)return {...stats};
-    const old=stats[o.stat];
-    if(!Number.isFinite(old))return {...stats};
-    return {...stats,[o.stat]:old*(o.factor||1)+(o.add||0)};
+  officerStats(stats,id,xp=0){
+    const o=this.officer(id,xp),result={...stats};
+    if(o?.stat&&Number.isFinite(result[o.stat]))
+      result[o.stat]=result[o.stat]*(o.factor||1)+(o.add||0);
+    if(o?.rank===3){
+      if(id==='gunner'&&Number.isFinite(result.reload))result.reload*=.9;
+      if(id==='carpenter'&&Number.isFinite(result.rockReduction))result.rockReduction=1-(1-result.rockReduction)*.95;
+      if(id==='navigator'&&Number.isFinite(result.turnSpeed))result.turnSpeed*=1.08;
+    }
+    return result;
   },
   // Player crew is voyage-local. Calm recovery approaches neutral morale,
   // never manufactures the high-morale combat bonus by waiting.
@@ -79,7 +111,7 @@ const SEA_GUNNERY = Object.freeze({
   playerMoraleHit(s,lostHP){
     if(!Number.isFinite(s?.crewMorale)||!Number.isFinite(lostHP)||lostHP<=0||!(s.maxShipHP>0))return;
     s.crewLastHit=s.elapsed;
-    this.playerMoraleChange(s,-Math.min(15,2+50*lostHP/s.maxShipHP));
+    this.playerMoraleChange(s,-Math.min(15,2+50*lostHP/s.maxShipHP)*(s.officerId==='boatswain'&&this.officer(s.officerId,s.officerXP).rank===3?.8:1));
   },
   playerMoraleRest(s,dt){
     if(!Number.isFinite(s?.crewMorale)||!Number.isFinite(dt)||dt<=0||

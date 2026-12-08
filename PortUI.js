@@ -765,14 +765,14 @@ const SEA_PORT_UI = {
   activeOfficer(){
     return typeof SEA_GUNNERY!=='undefined'?SEA_GUNNERY.officer?.(this.selectedOfficer)||null:null;
   },
-  crew(){
-    const active=this.activeOfficer(),officers=typeof SEA_GUNNERY!=='undefined'?SEA_GUNNERY.officers?.()||[]:[];
+  crew(p=SeaProfile.load()){
+    const active=this.activeOfficer(),officers=typeof SEA_GUNNERY!=='undefined'?SEA_GUNNERY.officers?.().map(o=>SEA_GUNNERY.officer(o.id,p.officerXP?.[o.id]))||[]:[];
     return '<main class="port-page" id="port-main">'+
       '<div class="port-page__header"><span class="port-eyebrow">COMPANHEIROS DO MAR RUBRO</span>'+
-      '<h1>HOMENS DO CONVÉS</h1><p>Uma vaga de oficial. Recrutamento gratuito, válido até recarregar a página. Missões e Mar Sem Fim; contratos e laboratórios não recebem o bônus.</p>'+
+      '<h1>HOMENS DO CONVÉS</h1><p>Uma vaga de oficial. Recrutamento gratuito; a escolha vale pela sessão, a experiência fica no save. Nível 2: 30 XP; nível 3: 75 XP. Missões e Mar Sem Fim; contratos e laboratórios não recebem o bônus.</p>'+
       '<p role="status">A BORDO: '+this.text(active?.name||'NENHUM OFICIAL')+'</p></div>'+
       '<section class="port-actions" aria-label="Recrutar oficial">'+officers.map(o=>
-        this.button('officer:'+o.id,o.name.toUpperCase(),o.effect+(active?.id===o.id?' · A BORDO':''),o.icon,active?.id===o.id?'port-choice--primary':'')).join('')+
+        this.button('officer:'+o.id,o.name.toUpperCase()+' · N'+o.rank,(o.next===null?'MESTRE · ':o.xp+'/'+o.next+' XP · ')+o.effect+(active?.id===o.id?' · A BORDO':''),o.icon,active?.id===o.id?'port-choice--primary':'')).join('')+
         this.button('officer:none','DISPENSAR OFICIAL','Navegar sem bônus de oficial','×','')+
         '</section><div class="port-page__foot">'+this.button('menu','VOLTAR AO PORTO','','←','port-choice--return')+'</div></main>';
   },
@@ -1071,7 +1071,7 @@ const SEA_PORT_UI = {
       ['CANHÕES','SEGURE Q/E ou ESPAÇO até a salva sair (2 s no início). Soltar antes CANCELA. Segurar após o tiro não recarrega: solte e pressione novamente.'],
       ['CONTRABATERIA','Acerte os navios comuns nos 40% finais de sua preparação para interromper a salva. Cada alvo só pode ser interrompido uma vez a cada 5 s. Chefes e monstros são imunes.'],
       ['DOUTRINAS INIMIGAS','No mar comum: corsários antecipam sua trajetória (+15% saque), bombardeiros mantêm distância (+20%), galeões reduzem a marcha ao preparar salvas (+25%) e aríetes investem com maior aceleração quando alinhados (+20%). Contratos roteirizados, monstros e chefes conservam suas regras.'],
-      ['OFICIAIS','Na tela do porto, abra TRIPULAÇÃO para escolher gratuitamente um oficial por viagem. A escolha dura até recarregar a página e vale para missões e Mar Sem Fim, sem afetar contratos ou laboratórios.'],
+      ['OFICIAIS','Na tela do porto, abra TRIPULAÇÃO para escolher gratuitamente um oficial por viagem. A escolha dura até recarregar a página, mas a experiência é permanente. Vitória: 20 XP + até 10 por feitos; retirada: 10 + feitos; derrota: 5 + feitos. Retirada e derrota exigem 30s de viagem e ao menos um abate, ilha ou rendição. Níveis 2 (30 XP) e 3 (75 XP); o terceiro desbloqueia uma habilidade avançada. Contratos e laboratórios não concedem XP.'],
       ['MORAL A BORDO','Cada viagem começa com moral 70. Danos reais ao casco reduzem a moral; saques, abates diretos, rendições e primeiras decisões nas ilhas recuperam. Após 10s sem dano em mar sereno, a moral volta gradualmente até 70. A partir de 85: +10% dano dos canhões; abaixo de 35: -10%. Sem custos extras ou deserções.'],
       ['MORAL E RENDIÇÃO','No Mar Sem Fim, a moral acompanha o percentual de casco restante, menos 15 pontos por sistema avariado. Com 45 ou menos o inimigo foge e para de atirar; com 20 ou menos baixa a bandeira. Aproxime-se devagar e aceite a rendição para recolher um baú com 25% de saque adicional. Não conta como afundamento. Chefes, monstros, aliados traídos e contratos não participam.'],
       ['AVARIAS LOCALIZADAS','Nos navios comuns, acumule dano de canhão equivalente a 20% do casco máximo na popa para avariar o leme (-30% velocidade máxima, -20% giro); nos bordos, avarie a bateria (-25% dano dos projéteis). Não há dano extra ao casco. Aríetes não têm bateria; chefes, monstros, aliados traídos e navios roteirizados não recebem avarias.'],
@@ -1209,7 +1209,8 @@ const SEA_PORT_UI = {
         '</span></li>').join('')+'</ol></section>':'';
     const officer=typeof SEA_GUNNERY!=='undefined'?SEA_GUNNERY.officer?.(r.officerId):null;
     const data=[
-      ...(officer?[[ 'OFICIAL A BORDO',officer.name ]]:[]),
+      ...(officer?[[ 'OFICIAL A BORDO',officer.name ],
+        ...(r.officerProgress?[[ 'EXPERIÊNCIA DO OFICIAL','+'+r.officerProgress.earned+' XP · N'+r.officerProgress.rank+' · '+r.officerProgress.xp+'/75'+(r.officerProgress.promoted?' · PROMOVIDO':'') ]]:[])]:[]),
       ...(r.contractTitle?[[r.contractTitle,r.contractCompleted?(r.contractCapture?'CONTRATO CUMPRIDO':isHunt?'ALVO ABATIDO':'ENTREGUE'):
         r.contractEscaped?'FUGIU':r.contractSeized?'APREENDIDA':'NÃO ENTREGUE'],
         ['PRÊMIO DO CONTRATO',r.contractBounty||0],
@@ -1282,7 +1283,7 @@ const SEA_PORT_UI = {
       page==='settings'?this.settings():
       page==='reset'?this.reset():page==='restore'?this.restore():
       page==='fps-compare'?this.fpsCompare():page==='contracts'?this.contracts():
-      page==='council'?this.council(p):page==='crew'?this.crew():
+      page==='council'?this.council(p):page==='crew'?this.crew(p):
        page==='result'?this.result(this.scene.report):this.home(p);
     ui.innerHTML='<div class="port-background" aria-hidden="true">'+
       '<span class="port-background__moon"></span><span class="port-background__sea"></span>'+
