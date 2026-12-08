@@ -752,6 +752,7 @@ class Game extends Phaser.Scene {
         SEA_ISLANDS.init(this);
         SEA_ATLAS.init(this);
         this.rescueState=SEA_ATLAS.rescueInit?.(this)||null;this.rescueMarker=null;
+        this.horrorState=SEA_ATLAS.horrorInit?.(this)||null;
         const contractReady=SEA_CONTRACTS.init(this,this.contractId);
         if(this.contractFlowOffer){
             if(!contractReady){
@@ -1918,6 +1919,10 @@ class Game extends Phaser.Scene {
             if(prize)this.announce(prize.text);
         }
         this.splash(enemy.x, enemy.y, 0xffc697, 16);
+        if(enemy.horrorEncounter){
+            const event=SEA_ATLAS.horrorResolve(this,enemy,ramming||enemy.featDirectKill);
+            if(event)this.announce(event.kind==='defeated'?'HORROR VENCIDO · +'+event.active.gold+' OURO NO RETORNO':'O HORROR SE DISSIPOU');
+        }
         SEA_CONTRACTS.onSink(this,enemy);
     }
 
@@ -2075,6 +2080,7 @@ class Game extends Phaser.Scene {
         if (this.ended) return;
         this.collectTreasures(dt);
         if(this.rescueState)this.updateSeaRescue(dt);
+        if(this.horrorState)this.updateSeaHorror();
         this.progressBattle(dt);
         if (this.ended) return;
         if (this.shipStats.repair > 0 && this.elapsed * 1000 - this.lastDamageTime > 5300) {
@@ -2690,6 +2696,21 @@ class Game extends Phaser.Scene {
             }else this.announce('A LANTERNA SE APAGOU · SALVAMENTO PERDIDO');
         }
     }
+    updateSeaHorror(){
+        const event=SEA_ATLAS.horrorUpdate(this);
+        if(!event)return;
+        const a=event.active,e=a.enemy;
+        if(event.kind==='spawn'){
+            e.label?.setText(a.title)?.setColor?.('#d8b3fa');
+            this.announce('ECO SOBRENATURAL · '+a.title);
+        }else if(event.kind==='warning'){
+            this.announce('PULSO DE MALDIÇÃO · AFASTE-SE 230u EM 2s');
+            this.burst(e.x,e.y,'violet',1.5);
+        }else if(event.kind==='curse'||event.kind==='evaded'){
+            this.announce(event.kind==='curse'?'O MAR MARCOU A NAU · MALDIÇÃO':'PULSO EVITADO');
+            this.splash(e.x,e.y,0xc397e8,12);
+        }else if(event.kind==='lost')this.announce('O HORROR DESAPARECEU NA MARÉ');
+    }
     updateLootReadout() {
         const label=this.lootReadout;
         if(!label)return;
@@ -2711,12 +2732,15 @@ class Game extends Phaser.Scene {
         this.updateBatteryReadouts();
         this.updateLootReadout();
         if(this.rescueReadout){
-            const rescue=SEA_ATLAS.rescueHint?.(this);
+            const rescue=SEA_ATLAS.rescueHint?.(this),horror=SEA_ATLAS.horrorHint?.(this);
             const text=rescue?'SOS · '+rescue.title+' · '+rescue.seconds+'s\n'+
                 rescue.distance+'u '+rescue.cardinal+' · '+rescue.condition+
-                (rescue.condition==='SALVANDO'?' '+Math.floor(rescue.hold/3*100)+'%':''):'';
+                (rescue.condition==='SALVANDO'?' '+Math.floor(rescue.hold/3*100)+'%':''):
+                horror?'ECO · '+horror.title+' · '+horror.seconds+'s\n'+horror.distance+'u '+horror.cardinal+' · '+horror.hp+' PV'+
+                    (horror.pulse!==null?' · PULSO '+horror.pulse.toFixed(1)+'s':''):'';
+            if(horror||rescue)this.rescueReadout.setColor(horror?'#d8b3fa':'#b9f2dc');
             if(this.rescueReadout.text!==text)this.rescueReadout.setText(text);
-            this.rescueReadout.setVisible(!!rescue);
+            this.rescueReadout.setVisible(!!(rescue||horror));
         }
         if(this.crewReadout&&Number.isFinite(this.crewMorale)){
             const factor=SEA_GUNNERY.playerMoraleFactor?.(this.crewMorale)??1;
@@ -2821,6 +2845,12 @@ class Game extends Phaser.Scene {
             g.lineStyle(2,0x9bdcd3,1).strokeCircle(mx,my,4.5);
             g.lineBetween(mx-3,my,mx+3,my);g.lineBetween(mx,my-3,mx,my+3);
         }
+        const horror=this.horrorState?.active?.enemy;
+        if(horror&&!horror.dead){
+            const dx=(horror.x-this.player.x)/range*37,dy=(horror.y-this.player.y)/range*37;
+            const edge=Math.max(1,Math.abs(dx)/32,Math.abs(dy)/32),mx=x+dx/edge,my=y+5+dy/edge;
+            g.lineStyle(2,0xd8b3fa,1).strokeCircle(mx,my,6);
+        }
         // Waypoint is a manual navigation aid, never autopilot. A target
         // beyond radar reach is pinned to the rim, not falsely shown nearby.
         const nav=SEA_ATLAS.navigation(this);
@@ -2911,12 +2941,13 @@ class Game extends Phaser.Scene {
         if(won)SEA_FACTION_POLITICS.bonusAtSettlement(this);
         SEA_FACTIONS.recordContract(this,this.contract);
         const settlement={won,withdrawn,mode:this.mode,stage:this.stage,wave:this.wave,
-            collected:SEA_MATH.safe(this.gold+commission+contractBounty+(this.surveyGold||0)+(this.combatFeats?.gold||0)+(this.rescueState?.gold||0)),kills:this.kills,
+            collected:SEA_MATH.safe(this.gold+commission+contractBounty+(this.surveyGold||0)+(this.combatFeats?.gold||0)+(this.rescueState?.gold||0)+(this.horrorState?.gold||0)),kills:this.kills,
             featGold:this.combatFeats?.gold||0,featChains:this.combatFeats?.chains||0,
             featRammings:this.combatFeats?.rammings||0,featCounters:this.combatFeats?.counters||0,
             surveyGold:this.surveyGold||0,surveyCount:this.surveyPaid?.size||0,
             surrenderCaptures:this.surrenderCaptures||0,
             rescueGold:this.rescueState?.gold||0,rescueCount:this.rescueState?.rescued||0,rescueMissed:this.rescueState?.missed||0,
+            horrorGold:this.horrorState?.gold||0,horrorCount:this.horrorState?.defeated||0,horrorMissed:this.horrorState?.missed||0,
             crewMorale:Number.isFinite(this.crewMorale)?Math.floor(this.crewMorale):70,
             officerId:this.officerId||null,officerElapsed:this.elapsed,officerContract:!!this.contractId,
             officerQuest:this.officerId?SEA_GUNNERY.personalQuestProgress?.(this):null,
@@ -2947,6 +2978,7 @@ class Game extends Phaser.Scene {
         report.contractEffectPreview=laboratory&&won?
             SEA_CONTRACT_EFFECTS.describeRoute(this.contract?.route):null;
         report.rescueChronicle=(this.rescueState?.chronicle||[]).slice(0,3).map(entry=>({...entry}));
+        report.horrorChronicle=(this.horrorState?.chronicle||[]).slice(0,2).map(entry=>({...entry}));
         report.officerChronicle=(this.officerChronicle||[]).slice(0,2).map(entry=>({...entry}));
         report.officerOpinions=(this.officerOpinions||[]).slice(0,8).map(entry=>({...entry}));
         report.officerLoyalty=this.officerId?this.officerLoyalty:null;

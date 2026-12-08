@@ -2,7 +2,7 @@
 
 **Identidade:** horror naval, horror cósmico e conflito político no universo da **Carcaça**.  
 **Plataforma atual:** jogo web estático (GitHub Pages), PWA offline, Phaser + porto HTML/CSS.  
-**Atualização:** 3 de dezembro de 2026.  
+**Atualização:** 7 de dezembro de 2026.  
 **Fase do produto:** **PRÉ-ALFA**. GitHub Pages é ambiente público de testes, **não lançamento comercial**.  
 
 ## Política de desenvolvimento — pré-alfa (decisão de produto de 26/10/2026)
@@ -13,9 +13,38 @@
 - **Limite da regra:** ao entrar em beta com testadores externos, reavaliar política de resets; no lançamento efetivo, formalizar compatibilidade e migração de saves.
 - **Definição de pronto:** uma entrega precisa ser jogável, passar regressões e ter riscos conhecidos declarados. Checklists históricos que exigem preservação do save v4 descrevem decisões das versões antigas, e **não têm precedência** sobre esta política.
 
-## Prioridade vigente — Operação Base Sólida (v121)
+## Roadmap vigente — v190 e próximos ciclos
 
-Esta seção é a ordem de execução vigente após a auditoria de 03/12/2026. As seções históricas abaixo registram entregas e propostas anteriores; não substituem os critérios atuais. O jogo permanece pré-alfa.
+**Versão entregue para testes: v190 — Ecos Sobrenaturais.** Este quadro substitui a ordem vigente da auditoria v121, preservada abaixo como histórico. Publicação direta na main para teste pré-alfa; aceite de qualidade continua condicionado ao CI completo e playtest.
+
+| Versão | Entrega | Estado |
+|---|---|---|
+| v173–v176 | Ouro em dobro, objetivos, cartografia, feitos navais | Integrados |
+| v177–v182 | Especializações, doutrinas, avarias, rendição e moral | Integrados |
+| v183–v187 | Oficiais, XP, histórias, lealdade, missões e relíquias | Integrados |
+| v188–v189 | Galeria, diário persistente e socorro em alto-mar | Integrados; QA completo pendente |
+| v190 | A Nau sem Bandeira e O Coro dos Afogados; alvos reais, pulso de maldição, radar, relatório e recompensa | Implementado; CI e playtest pendentes |
+| v191 | **Base Sólida: operações emergentes e interface** | Próximo ciclo, P0 |
+| v192 | Variedade de decisões em eventos emergentes, consequências políticas | Planejado, após P0 |
+| v193 | Identidade visual e sonora dos naufrágios e ecos; revisão de performance | Planejado |
+
+### v190 — escopo e critérios de aceite
+
+- Dois encontros no Mar Sem Fim, primeiro a partir de 100s, segundo no mínimo 90s após o primeiro; 55s para derrotar cada alvo. Sem início durante chefe ou socorro ativo. Reutiliza sprites e IA atuais, sem novos assets nem bibliotecas.
+- Pulso único por encontro: aviso de 2s, raio de 230u, +10 maldição se não evadido (sujeito à facção). Vitória direta por canhão ou abalroamento concede 160/220 ouro bruto no retorno, separado do saque normal; expiração não dá abate ou prêmio.
+- Radar violeta, HUD, relatório e telemetria; sem mudança de save, contratos ou campanha. Testar spawn seguro, pausa, exclusão mútua, expirados, morte ambiental, limite de prêmios e liquidação.
+- Ferramentas: manter Phaser e Playwright existentes (catálogo `additional-dev-resources.md`); não adicionar dependências nem assets externos nesta entrega.
+
+### v191 — plano de execução
+
+1. Aguardar conclusão dos workflows existentes e coletar falhas reais, sem cancelar a execução integrada com novas entregas de conteúdo.
+2. Corrigir qualquer regressão P0: acesso à tripulação/galeria nos três viewports, HUD e controle, contratos, backup/rollback, PWA offline.
+3. Adicionar teste browser de socorro e ecos no runtime real: spawn, radar, pausa, pulso, vitória/expiração, retorno e ouro; capturar screenshots desktop e mobile. Medir sobreposição do HUD, verificar que os eventos não disputam objetivos e não provocam picos de FPS.
+4. Aceite: Base Sólida (logic e browser) verde, sem regressões críticas; registrar limitações e dados de playtest, atualizar roadmap. Só então priorizar v192.
+
+## Histórico — Operação Base Sólida (v121)
+
+Esta seção registra a ordem de execução definida na auditoria de 03/12/2026 (histórico; consulte o quadro vigente acima). As seções históricas abaixo registram entregas e propostas anteriores; não substituem os critérios atuais. O jogo permanece pré-alfa.
 
 ### Diagnóstico verificado
 

@@ -83,7 +83,7 @@ const SEA_ATLAS = {
         if(!r||s.ended||s.sinking||s.pausedByCaptain||s.atlasOpen||s.islandDocked||
            !Number.isFinite(dt)||dt<=0||!Number.isFinite(s.elapsed))return null;
         if(!r.active){
-            if(r.spawned>=this.rescueTypes.length||s.elapsed<r.nextAt)return null;
+            if(r.spawned>=this.rescueTypes.length||s.elapsed<r.nextAt||s.horrorState?.active)return null;
             const spot=this.rescueSpot(s,r.spawned);
             if(!spot){r.nextAt=s.elapsed+5;return null;}
             const type=this.rescueTypes[r.spawned++];
@@ -107,6 +107,71 @@ const SEA_ATLAS = {
         r.chronicle.push({title:a.title,result:'rescued',gold:a.gold});
         if(typeof SEA_GUNNERY!=='undefined')SEA_GUNNERY.playerMoraleChange?.(s,a.morale);
         return {kind:'rescued',active:a};
+    },
+    // Supernatural hunts reuse real enemies and never overlap with distress calls.
+    horrorTypes:[
+        {type:'espectral',title:'A NAU SEM BANDEIRA',gold:160},
+        {type:'afogados',title:'O CORO DOS AFOGADOS',gold:220}
+    ],
+    horrorInit(s){
+        return s.rescueState?{nextAt:100,spawned:0,active:null,gold:0,defeated:0,missed:0,chronicle:[]}:null;
+    },
+    horrorHint(s){
+        const a=s.horrorState?.active,e=a?.enemy,p=s.player;
+        if(!a||!e||e.dead||!p)return null;
+        const dx=e.x-p.x,dy=e.y-p.y,distance=Math.hypot(dx,dy);
+        const bearing=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;
+        return {title:a.title,distance:Math.round(distance),cardinal:distance<1?'AQUI':['N','NE','L','SE','S','SO','O','NO'][Math.round(bearing/45)%8],
+            seconds:Math.max(0,Math.ceil(a.expires-s.elapsed)),hp:Math.max(0,Math.ceil(e.hp)),
+            pulse:a.pulseAt!=null&&!a.pulseUsed?Math.max(0,a.pulseAt-s.elapsed):null};
+    },
+    horrorResolve(s,e,direct){
+        const h=s.horrorState,a=h?.active;
+        if(!a||a.enemy!==e||s.ended||s.sinking)return null;
+        h.active=null;
+        if(direct){h.defeated++;h.gold+=a.gold;}
+        else h.missed++;
+        h.chronicle.push({title:a.title,result:direct?'defeated':'lost',gold:direct?a.gold:0});
+        return {kind:direct?'defeated':'lost',active:a};
+    },
+    horrorUpdate(s){
+        const h=s.horrorState;
+        if(!h||s.ended||s.sinking||s.pausedByCaptain||s.atlasOpen||s.islandDocked||!Number.isFinite(s.elapsed))return null;
+        if(!h.active){
+            if(h.spawned>=this.horrorTypes.length||s.elapsed<h.nextAt||s.rescueState?.active||
+               (s.enemies||[]).some(e=>!e.dead&&e.boss))return null;
+            const type=this.horrorTypes[h.spawned];
+            const enemy=s.spawnEnemy?.(type.type,320,{strictSpawn:true,forcedHostile:true});
+            if(!enemy){h.nextAt=s.elapsed+5;return null;}
+            // Spectral crews cannot surrender. Existing monster/ship physics and loot remain.
+            enemy.crewState=null;enemy.localDamage=null;enemy.capturable=false;
+            enemy.horrorEncounter=true;
+            h.spawned++;h.nextAt=s.elapsed+90;
+            h.active={...type,enemy,expires:s.elapsed+55,pulseAt:null,pulseUsed:false};
+            return {kind:'spawn',active:h.active};
+        }
+        const a=h.active,e=a.enemy;
+        if(e.dead)return this.horrorResolve(s,e,false);
+        if(s.elapsed>=a.expires){
+            e.dead=true;
+            for(const object of [e.ship,e.wake,e.bar,e.label])object?.destroy();
+            return this.horrorResolve(s,e,false);
+        }
+        const near=Math.hypot(e.x-s.player.x,e.y-s.player.y)<=230;
+        if(!a.pulseUsed&&a.pulseAt===null&&near){
+            a.pulseAt=s.elapsed+2;
+            return {kind:'warning',active:a};
+        }
+        if(!a.pulseUsed&&a.pulseAt!==null&&s.elapsed>=a.pulseAt){
+            a.pulseUsed=true;
+            if(near){
+                const delta=typeof SEA_FACTION_POLITICS!=='undefined'?SEA_FACTION_POLITICS.curseAdded(s,10):10;
+                s.curse=Math.min(100,Math.max(0,(s.curse||0)+delta));
+                if(typeof SEA_WEATHER!=='undefined')SEA_WEATHER.announceTier?.(s);
+            }
+            return {kind:near?'curse':'evaded',active:a};
+        }
+        return null;
     },
     // Report only untaken cargo already inside the existing square radar footprint.
     salvageHint(s) {
