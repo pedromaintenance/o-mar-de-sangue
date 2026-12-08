@@ -43,6 +43,71 @@ const SEA_ATLAS = {
         return {island,distance:Math.round(Math.hypot(dx,dy)),
             bearing:Math.round(bearing)%360,turn:Math.round(turn),cardinal};
     },
+    // Distress calls are independent of islands, cargo objectives and contracts.
+    rescueInit(s){
+        if(s.mode!=='sandbox'||s.contractId||s.contract||
+           (typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active))return null;
+        return {nextAt:45,spawned:0,rescued:0,missed:0,gold:0,active:null,chronicle:[]};
+    },
+    rescueTypes:[
+        {title:'BOTE DOS SOBREVIVENTES',gold:120,morale:8},
+        {title:'NÁUFRAGOS DA COSTA SUL',gold:150,morale:10},
+        {title:'ÚLTIMA LANTERNA',gold:180,morale:12}
+    ],
+    rescueSpot(s,index){
+        const p=s.player;
+        if(!p||![p.x,p.y,s.W,s.H].every(Number.isFinite))return null;
+        const range=Math.min(400,(s.shipStats?.radar||460)*.85);
+        if(range<220)return null;
+        // Rotate candidate locations around the bow. Never place a castaway on a reef.
+        for(let i=0;i<12;i++){
+            const a=(p.rotation||0)+(index+i)*Math.PI/6;
+            const x=p.x+Math.sin(a)*range,y=p.y-Math.cos(a)*range;
+            if(x<150||x>s.W-150||y<150||y>s.H-150)continue;
+            if((s.islands||[]).some(k=>Math.hypot(x-k.x,y-k.y)<k.radius+170))continue;
+            if((s.enemies||[]).some(e=>!e.dead&&!e.captured&&!e.neutral&&Math.hypot(x-e.x,y-e.y)<180))continue;
+            return {x,y};
+        }
+        return null;
+    },
+    rescueHint(s){
+        const a=s.rescueState?.active,p=s.player;
+        if(!a||!p)return null;
+        const dx=a.x-p.x,dy=a.y-p.y,dist=Math.hypot(dx,dy);
+        const bearing=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;
+        return {...a,distance:Math.round(dist),cardinal:dist<1?'AQUI':['N','NE','L','SE','S','SO','O','NO'][Math.round(bearing/45)%8],
+            seconds:Math.max(0,Math.ceil(a.expires-s.elapsed))};
+    },
+    rescueUpdate(s,dt){
+        const r=s.rescueState;
+        if(!r||s.ended||s.sinking||s.pausedByCaptain||s.atlasOpen||s.islandDocked||
+           !Number.isFinite(dt)||dt<=0||!Number.isFinite(s.elapsed))return null;
+        if(!r.active){
+            if(r.spawned>=this.rescueTypes.length||s.elapsed<r.nextAt)return null;
+            const spot=this.rescueSpot(s,r.spawned);
+            if(!spot){r.nextAt=s.elapsed+5;return null;}
+            const type=this.rescueTypes[r.spawned++];
+            r.active={...type,...spot,expires:s.elapsed+45,hold:0,condition:'APROXIME-SE'};
+            r.nextAt=s.elapsed+60;
+            return {kind:'spawn',active:r.active};
+        }
+        const a=r.active;
+        if(s.elapsed>=a.expires){
+            r.missed++;r.active=null;r.chronicle.push({title:a.title,result:'missed',gold:0});
+            return {kind:'missed',active:a};
+        }
+        const distance=Math.hypot(s.player.x-a.x,s.player.y-a.y);
+        const speed=Math.hypot(s.playerVelocity?.x??Infinity,s.playerVelocity?.y??Infinity);
+        const threatened=(s.enemies||[]).some(e=>!e.dead&&!e.neutral&&!e.captured&&!e.boardingDisabled&&
+            !(e.type==='olho_dagon'&&e.eyeHidden)&&Math.hypot(e.x-a.x,e.y-a.y)<170);
+        a.condition=distance>125?'APROXIME-SE':speed>70||s.impulseRemaining>0?'DESACELERE':threatened?'AFASTE OS INIMIGOS':'SALVANDO';
+        a.hold=a.condition==='SALVANDO'?Math.min(3,a.hold+Math.min(dt,.05)):0;
+        if(a.hold<3-1e-8)return null;
+        r.active=null;r.rescued++;r.gold+=a.gold;
+        r.chronicle.push({title:a.title,result:'rescued',gold:a.gold});
+        if(typeof SEA_GUNNERY!=='undefined')SEA_GUNNERY.playerMoraleChange?.(s,a.morale);
+        return {kind:'rescued',active:a};
+    },
     // Report only untaken cargo already inside the existing square radar footprint.
     salvageHint(s) {
         const player=s?.player,range=Number(s?.shipStats?.radar);
