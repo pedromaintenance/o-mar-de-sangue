@@ -363,6 +363,7 @@ const SEA_PORT_UI = {
     if(name==='contracts'){this.goto('contracts');return;}
     if(name==='council'){this.goto('council');return;}
     if(name==='crew'){this.goto('crew');return;}
+    if(name==='gallery'){this.goto('gallery');return;}
     if(name==='officer'&&scene.page==='crew'){
       if(id!=='none'&&!(typeof SEA_GUNNERY!=='undefined'&&SEA_GUNNERY.officer?.(id)))return;
       this.selectedOfficer=id==='none'?null:id;
@@ -658,7 +659,7 @@ const SEA_PORT_UI = {
   header(page,p) {
     const titles={menu:'O MAR DE SANGUE',yard:'ESTALEIRO',help:'DIÁRIO DE BORDO',
       reset:'O ESQUECIMENTO',result:'FIM DA EXPEDIÇÃO',
-      contracts:'CONTRATOS DA COSTA SUL',crew:'HOMENS DO CONVÉS',settings:'CONFIGURAÇÕES'};
+      contracts:'CONTRATOS DA COSTA SUL',crew:'HOMENS DO CONVÉS',gallery:'CRÔNICAS DO CAPITÃO',settings:'CONFIGURAÇÕES'};
     return '<header class="port-top">'+
       '<div class="port-top__brand"><span class="port-top__sigil" aria-hidden="true">✥</span>'+
       '<div><span class="port-eyebrow">CRÔNICAS DA CARCAÇA</span>'+
@@ -780,7 +781,30 @@ const SEA_PORT_UI = {
           ' · '+(identity?.trait||'')+'. '+(identity?.bio||'')+' '+SEA_GUNNERY.officerAffinity(o.id)+' · '+mission+(active?.id===o.id?' · A BORDO':''),o.icon,active?.id===o.id?'port-choice--primary':'');
       }).join('')+
         this.button('officer:none','DISPENSAR OFICIAL','Navegar sem bônus de oficial','×','')+
+        this.button('gallery','GALERIA DO CAPITÃO','Relíquias, conquistas e últimas expedições','✦','')+
         '</section><div class="port-page__foot">'+this.button('menu','VOLTAR AO PORTO','','←','port-choice--return')+'</div></main>';
+  },
+  gallery(p){
+    const g=typeof SEA_GUNNERY!=='undefined'?SEA_GUNNERY:null;
+    const relics=g?.officers?.()||[],achievements=g?.captainAchievements?.(p)||[];
+    const history=Array.isArray(p.captainChronicle)?p.captainChronicle.slice(0,12):[];
+    const section=(title,items,empty)=>'<section class="port-chronicle"><h2>'+this.text(title)+'</h2>'+
+      (items.length?'<ol>'+items.map(([a,b])=>'<li><strong>'+this.text(a)+'</strong><span>'+this.text(b)+'</span></li>').join('')+'</ol>':'<p>'+this.text(empty)+'</p>')+'</section>';
+    return '<main class="port-page" id="port-main"><div class="port-page__header"><span class="port-eyebrow">O MAR NÃO ESQUECE</span>'+
+      '<h1>GALERIA DO CAPITÃO</h1><p>Relíquias permanentes, marcos da campanha e as últimas 12 expedições reais. Conquistas reconhecem o progresso anterior; o diário começa na v188.</p></div>'+
+      section('RELÍQUIAS · '+relics.filter(o=>p.officerTrophies?.[o.id]===true).length+'/'+relics.length,
+        relics.map(o=>{const q=g.personalQuest(o.id),owned=p.officerTrophies?.[o.id]===true;
+          return [(owned?'✦ ':'○ ')+q.relic,(g.officerIdentity(o.id)?.name||o.name)+' · '+(owned?q.story+' · Lealdade inicial 70':q.goal)];}),'Nenhuma relíquia disponível.')+
+      section('CONQUISTAS · '+achievements.filter(a=>a.unlocked).length+'/'+achievements.length,
+        achievements.map(a=>[(a.unlocked?'✦ ':'○ ')+a.title,a.goal+' · '+this.num(a.current)+'/'+this.num(a.target)]),'Nenhuma conquista disponível.')+
+      section('DIÁRIO DE BORDO · '+history.length+'/12',history.map(e=>{
+        const mode=e.mode==='contract'?'CONTRATO':e.mode==='mission'?'MISSÃO '+e.stage:'MAR SEM FIM · ONDA '+e.wave;
+        const outcome=({won:'VITÓRIA',withdrawn:'RETIRADA',lost:'DERROTA'})[e.result]||'RETORNO';
+        return ['#'+e.sortie+' · '+mode+' · '+outcome,
+          this.num(e.gold)+' ouro creditado · '+e.kills+' abates · '+e.islands+' ilhas · '+e.survey+' marcos · '+e.captures+' rendições'+
+          (e.officer?' · '+(g?.officerIdentity(e.officer)?.name||'Oficial'):'')];
+      }),'Nenhuma expedição registrada desde a v188.')+
+      '<div class="port-page__foot">'+this.button('crew','VOLTAR À TRIPULAÇÃO','','←','port-choice--return')+'</div></main>';
   },
   home(p) {
     const stats=SeaProfile.stats(p);
@@ -1078,6 +1102,7 @@ const SEA_PORT_UI = {
       ['CANHÕES','SEGURE Q/E ou ESPAÇO até a salva sair (2 s no início). Soltar antes CANCELA. Segurar após o tiro não recarrega: solte e pressione novamente.'],
       ['CONTRABATERIA','Acerte os navios comuns nos 40% finais de sua preparação para interromper a salva. Cada alvo só pode ser interrompido uma vez a cada 5 s. Chefes e monstros são imunes.'],
       ['DOUTRINAS INIMIGAS','No mar comum: corsários antecipam sua trajetória (+15% saque), bombardeiros mantêm distância (+20%), galeões reduzem a marcha ao preparar salvas (+25%) e aríetes investem com maior aceleração quando alinhados (+20%). Contratos roteirizados, monstros e chefes conservam suas regras.'],
+      ['GALERIA DO CAPITÃO','Na Tripulação, abra a Galeria do Capitão para consultar as relíquias, conquistas permanentes e últimas 12 expedições. Conquistas são honoríficas e não alteram ouro ou atributos; o diário não inventa viagens anteriores à v188.'],
       ['MISSÕES PESSOAIS','Cada oficial tem um objetivo próprio por viagem. Cumpra-o e vença ou retorne voluntariamente após 30s para receber uma relíquia permanente. A relíquia eleva a lealdade inicial desse oficial de 60 para 70. Progresso parcial não passa para a próxima viagem. Contratos e laboratórios não participam.'],
       ['LEALDADE','Oficiais começam cada viagem com 60 de lealdade (70 após obter sua relíquia). Decisões afins: +10 lealdade e +3 moral; discordâncias: -10 lealdade e -6 moral, até 8 reações por viagem. A partir de 80, seus acontecimentos recuperam 6 moral; até 30, recuperam 2; nos demais casos, 4. A indicação L nas escolhas antecipa o efeito. Sem deserção, perda de XP ou alteração de ouro.'],
       ['VOZES DO CONVÉS','Cada oficial tem nome, personalidade e dois acontecimentos narrativos ligados às suas funções. Cada acontecimento ocorre uma vez por viagem, recupera 2, 4 ou 6 pontos de moral conforme a lealdade e é registrado no relatório. Não há custo, ouro extra ou interrupção da navegação.'],
@@ -1228,6 +1253,8 @@ const SEA_PORT_UI = {
     const opinionsHtml=opinions.length?'<section class="port-chronicle" aria-label="Dilemas do capitão">'+
       '<h2>DILEMAS DO CAPITÃO</h2><ol>'+opinions.map(e=>'<li><strong>'+this.text(e.choice)+' · '+(e.sign>0?'APROVAÇÃO':'DISCORDÂNCIA')+
       '</strong><span>'+this.text(e.line)+' · Lealdade '+this.text((e.delta>=0?'+':'')+e.delta)+' · Moral '+this.text((e.morale>=0?'+':'')+Math.round(e.morale*10)/10)+'</span></li>').join('')+'</ol></section>':'';
+    const unlocked=Array.isArray(r.newAchievements)?r.newAchievements:[];
+    const achievementsHtml=unlocked.length?'<section class="port-chronicle" aria-label="Novas conquistas"><h2>CONQUISTAS DESBLOQUEADAS</h2><ol>'+unlocked.map(a=>'<li><strong>'+this.text(a.title)+'</strong><span>'+this.text(a.goal)+'</span></li>').join('')+'</ol></section>':'';
     const quest=r.officerQuestResult;
     const questHtml=quest?'<section class="port-chronicle" aria-label="Missão pessoal"><h2>MISSÃO PESSOAL · '+this.text(quest.title)+'</h2>'+
       '<p>'+this.text(quest.completed?'RELÍQUIA CONQUISTADA: '+quest.relic+' · '+quest.story:
@@ -1285,7 +1312,7 @@ const SEA_PORT_UI = {
         (r.contractDiagnostics?.benchmark?'O navio e a missão foram simulados.':'O equipamento real do capitão foi utilizado.')+'</p>':'')+'</div>'+
       '<div class="port-result-grid">'+data.map(([title,value])=>
         '<div><span>'+this.text(title)+'</span><strong>'+(typeof value==='string'?this.text(value):this.num(value))+'</strong></div>').join('')+
-      '</div>'+chronicleHtml+officerHtml+opinionsHtml+questHtml+'<div class="port-result-actions">'+
+      '</div>'+chronicleHtml+officerHtml+opinionsHtml+questHtml+achievementsHtml+'<div class="port-result-actions">'+
       (r.laboratory&&r.contractDiagnostics?
         this.button('export-ct001','EXPORTAR TESTE CT-001 (JSON)',
           'Distância, tempo, resultado e recompensa simulada · sem alterar o save','↓',''):'')+
@@ -1308,7 +1335,7 @@ const SEA_PORT_UI = {
       page==='settings'?this.settings():
       page==='reset'?this.reset():page==='restore'?this.restore():
       page==='fps-compare'?this.fpsCompare():page==='contracts'?this.contracts():
-      page==='council'?this.council(p):page==='crew'?this.crew(p):
+      page==='council'?this.council(p):page==='crew'?this.crew(p):page==='gallery'?this.gallery(p):
        page==='result'?this.result(this.scene.report):this.home(p);
     ui.innerHTML='<div class="port-background" aria-hidden="true">'+
       '<span class="port-background__moon"></span><span class="port-background__sea"></span>'+

@@ -170,6 +170,34 @@ const SEA_GUNNERY = Object.freeze({
     if(rank===3)o.effect+=' · '+({gunner:'-10% intervalo de recarga',carpenter:'-5% dano residual de rochas',navigator:'+8% giro',boatswain:'-20% perda de moral por dano'})[id];
     return {...o,xp,rank,next:rank===1?30:rank===2?75:null};
   },
+  captainAchievements(p){
+    const value=n=>Number.isSafeInteger(n)&&n>=0?n:0;
+    const trophies=this.normalizeOfficerTrophies(p?.officerTrophies),xp=this.normalizeOfficerXP(p?.officerXP);
+    return [
+      ['first-victory','Primeira vitória','Vença uma expedição',value(p?.wins),1],
+      ['ten-victories','Capitão do Mar Rubro','Vença 10 expedições',value(p?.wins),10],
+      ['fifty-sinks','Cemitério de naus','Afunde 50 inimigos',value(p?.kills),50],
+      ['twenty-rams','Proa de ferro','Registre 20 abalroamentos fatais',value(p?.rammings),20],
+      ['ten-missions','Além da costa','Conclua a etapa 10 da campanha',value(p?.bestMission),10],
+      ['ten-waves','Contra a maré','Alcance a onda 10',value(p?.bestWave),10],
+      ['ten-thousand','Cofre dos condenados','Acumule 10.000 ouro creditado',value(p?.earned),10000],
+      ['four-relics','Companheiros do mar','Conquiste as quatro relíquias',Object.values(trophies).filter(Boolean).length,4],
+      ['four-masters','Conselho de veteranos','Leve os quatro oficiais ao nível 3',Object.values(xp).filter(n=>n===75).length,4]
+    ].map(([id,title,goal,current,target])=>({id,title,goal,current:Math.min(current,target),target,unlocked:current>=target}));
+  },
+  recordCaptainVoyage(p,opts,reward,previousAchievements=[]){
+    if(!Number.isSafeInteger(p?.sorties)||p.sorties<1||!['mission','sandbox'].includes(opts?.mode))return null;
+    const n=v=>Number.isFinite(v)?Math.min(Number.MAX_SAFE_INTEGER,Math.max(0,Math.floor(v))):0;
+    const entry={sortie:p.sorties,mode:opts.officerContract||opts.contractInstance?'contract':opts.mode,
+      result:opts.won?'won':opts.withdrawn?'withdrawn':'lost',
+      stage:n(opts.stage),wave:n(opts.wave),gold:n(reward),kills:n(opts.kills),
+      islands:n(opts.islands),survey:n(opts.surveyCount),captures:n(opts.surrenderCaptures),
+      officer:this.officer(opts.officerId)?.id||null};
+    const prior=Array.isArray(p.captainChronicle)?p.captainChronicle:[];
+    p.captainChronicle=[entry,...prior.filter(e=>e.sortie<entry.sortie)].slice(0,12);
+    const newAchievements=this.captainAchievements(p).filter(a=>a.unlocked&&!previousAchievements.includes(a.id));
+    return {entry,newAchievements};
+  },
   personalQuest(id){
     return ({
       gunner:{title:'A última salva',goal:'Interrompa a salva de 2 navios distintos',relic:'Medalha da Pólvora Silenciosa',story:'Iria grava os nomes das duas naus numa medalha de bronze.',target:2},

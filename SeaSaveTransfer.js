@@ -16,6 +16,21 @@ const SEA_SAVE_TRANSFER = {
       && Object.keys(value).length===fields.length
       && Object.keys(value).every(key=>fields.includes(key));
   },
+  chronicle(value,sorties){
+    const numbers=['sortie','stage','wave','gold','kills','islands','survey','captures'];
+    const fields=[...numbers,'mode','result','officer'];
+    if(!Array.isArray(value)||value.length>12)throw Error('Crônica do capitão inválida.');
+    let previous=Infinity;
+    return value.map(e=>{
+      if(!this.sameKeys(e,fields)||numbers.some(k=>!Number.isSafeInteger(e[k])||e[k]<0)||
+        e.sortie<1||e.sortie>sorties||e.sortie>=previous||
+        !['mission','sandbox','contract'].includes(e.mode)||
+        !['won','withdrawn','lost'].includes(e.result)||
+        ![null,'gunner','carpenter','navigator','boatswain'].includes(e.officer))
+        throw Error('Crônica do capitão inválida.');
+      previous=e.sortie;return {...e};
+    });
+  },
   profile(value) {
     // Accept canonical pre-alignment backups and newer v4 files with the
     // optional three-field alignment object. Never accept arbitrary extras.
@@ -25,7 +40,7 @@ const SEA_SAVE_TRANSFER = {
       [...this.profileFields,'contractProgress'],
       [...withAlignment,'contractProgress'],
       [...withFaction,'contractProgress']];
-    const accepted=allowed.flatMap(fields=>[fields,[...fields,'officerXP'],[...fields,'officerTrophies'],[...fields,'officerXP','officerTrophies']]);
+    const accepted=allowed.flatMap(fields=>[fields,[...fields,'officerXP'],[...fields,'officerTrophies'],[...fields,'officerXP','officerTrophies']]).flatMap(fields=>[fields,[...fields,'captainChronicle']]);
     if(!accepted.some(fields=>this.sameKeys(value,fields)))
       throw Error('O arquivo não tem os campos exatos do save v4.');
     if(value.version!==4)throw Error('Apenas saves v4 são aceitos nesta versão.');
@@ -100,6 +115,7 @@ const SEA_SAVE_TRANSFER = {
         throw Error('Relíquias dos oficiais inválidas.');
       cleaned.officerTrophies={...value.officerTrophies};
     }
+    if(Object.hasOwn(value,'captainChronicle'))cleaned.captainChronicle=this.chronicle(value.captainChronicle,value.sorties);
     return cleaned;
   },
   parse(text) {
@@ -149,7 +165,8 @@ const SEA_SAVE_TRANSFER = {
       ...(current.faction?['faction']:[]),
       ...(current.contractProgress?['contractProgress']:[]),
       ...(current.officerXP?['officerXP']:[]),
-      ...(current.officerTrophies?['officerTrophies']:[])];
+      ...(current.officerTrophies?['officerTrophies']:[]),
+      ...(current.captainChronicle?['captainChronicle']:[])];
     const previousProfile=this.profile(Object.fromEntries(
       previousFields.map(field=>[field,current[field]])));
     const snapshot=JSON.stringify({

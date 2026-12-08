@@ -47,7 +47,7 @@ const {chromium}=require('playwright-core');
    for(const [menu,selector] of [
       ['menu','.port-hero'],['yard','.port-upgrades'],
       ['help','.port-help-grid'],['council','.port-council__grid'],
-      ['contracts','.port-contracts'],['crew','[data-action="officer:gunner"]'],['settings','.port-settings'],['reset','.port-warning']
+      ['contracts','.port-contracts'],['crew','[data-action="officer:gunner"]'],['gallery','[aria-label="Diário de bordo"], .port-chronicle'],['settings','.port-settings'],['reset','.port-warning']
    ]){
     await page.evaluate(target=>{
       const ui=SEA_PORT_UI;

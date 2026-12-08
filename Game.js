@@ -232,6 +232,10 @@ const SeaProfile = {
             p.officerXP=SEA_GUNNERY.normalizeOfficerXP(raw.officerXP);
         if(Object.hasOwn(raw,'officerTrophies')&&typeof SEA_GUNNERY!=='undefined')
             p.officerTrophies=SEA_GUNNERY.normalizeOfficerTrophies(raw.officerTrophies);
+        if(Object.hasOwn(raw,'captainChronicle')&&typeof SEA_SAVE_TRANSFER!=='undefined'){
+            try{p.captainChronicle=SEA_SAVE_TRANSFER.chronicle(raw.captainChronicle,p.sorties);}
+            catch(_){delete p.captainChronicle;}
+        }
         if (!['mission', 'sandbox'].includes(p.mode)) p.mode = 'mission';
         return p;
     },
@@ -295,6 +299,9 @@ const SeaProfile = {
         if(opts.contractInstance&&!contractModel.canResolve(p,opts))
             throw Error('Instância de contrato não autorizada para liquidação.');
         const previousMission=p.mission;
+        const chronicleEnabled=typeof SEA_GUNNERY!=='undefined'&&typeof SEA_GUNNERY.recordCaptainVoyage==='function'&&
+            !(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active);
+        const previousAchievements=chronicleEnabled?SEA_GUNNERY.captainAchievements(p).filter(a=>a.unlocked).map(a=>a.id):[];
         const retention = won ? 1 : withdrawn ? .75 : .4;
         const grossReward = SEA_MATH.safe(Math.floor(opts.collected * retention * (1 + p.levels.cofre * .15)));
         // A campanha consome provisões; só a transferência ao banco muda.
@@ -317,8 +324,9 @@ const SeaProfile = {
             !(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active)?
             SEA_GUNNERY.officerExperience(p,opts):null;
         const officerQuestResult=officerProgress?SEA_GUNNERY.personalQuestReward(p,opts):null;
+        const captainRecord=chronicleEnabled?SEA_GUNNERY.recordCaptainVoyage(p,opts,reward,previousAchievements):null;
         this.store(p);
-        return { ...opts, ...(officerProgress?{officerProgress}:{}), ...(officerQuestResult?{officerQuestResult}:{}), reward, grossReward, campaignCost: grossReward - reward,
+        return { ...opts, ...(officerProgress?{officerProgress}:{}), ...(officerQuestResult?{officerQuestResult}:{}), ...(captainRecord?{newAchievements:captainRecord.newAchievements}:{}), reward, grossReward, campaignCost: grossReward - reward,
             payoutFactor, retention, bank: p.gold, mission: p.mission };
     },
     reset() { this.store(this.defaults()); }
