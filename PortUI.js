@@ -1207,7 +1207,9 @@ const SEA_PORT_UI = {
         '<ol>'+chronicle.map(entry=>'<li><strong>'+this.text(entry.text)+
         '</strong><span>'+this.text(entry.terms||'Consequência registrada')+
         '</span></li>').join('')+'</ol></section>':'';
+    const officer=typeof SEA_GUNNERY!=='undefined'?SEA_GUNNERY.officer?.(r.officerId):null;
     const data=[
+      ...(officer?[[ 'OFICIAL A BORDO',officer.name ]]:[]),
       ...(r.contractTitle?[[r.contractTitle,r.contractCompleted?(r.contractCapture?'CONTRATO CUMPRIDO':isHunt?'ALVO ABATIDO':'ENTREGUE'):
         r.contractEscaped?'FUGIU':r.contractSeized?'APREENDIDA':'NÃO ENTREGUE'],
         ['PRÊMIO DO CONTRATO',r.contractBounty||0],

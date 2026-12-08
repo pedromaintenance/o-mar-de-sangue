@@ -28,5 +28,5 @@ eq(damage.call(hit,20,0,0),false);eq(hit.crewMorale,63);
 const collect=new Function('SEA_GUNNERY','SEA_MATH','SEA_FACTION_POLITICS','SEA_AUDIO','return ({'+method('    collectTreasures(dt) {','    progressBattle(dt) {')+'}).collectTreasures;')(G,{safe:n=>n},{treasure:(s,v)=>v},{play(){}});
 const loot={crewMorale:70,gold:0,shipStats:{pickup:43},player:{x:0,y:0},treasures:[{x:0,y:0,value:10,coin:{destroy(){}}}],burst(){},splash(){}};
 collect.call(loot,.05);eq(loot.gold,20);eq(loot.crewMorale,73);collect.call(loot,.05);eq(loot.crewMorale,73);
-for(const [p,anchor] of [['Game.js','this.crewMorale=70'],['Game.js','SEA_GUNNERY.playerMoraleRest?.(this,dt)'],['Game.js','MORAL FINAL'],['SeaBoarding.js','playerMoraleChange?.(s,8)'],['SeaIslands.js','playerMoraleChange?.(s,8)'],['PortUI.js','MORAL FINAL DA TRIPULAÇÃO']]){if(anchor==='MORAL FINAL'&&p==='Game.js')continue;assert(read(p).includes(anchor));n++;}
+for(const [p,anchor] of [['Game.js','this.crewMorale=SEA_GUNNERY.officer?.(this.officerId)?.morale||70'],['Game.js','SEA_GUNNERY.playerMoraleRest?.(this,dt)'],['Game.js','MORAL FINAL'],['SeaBoarding.js','playerMoraleChange?.(s,8)'],['SeaIslands.js','playerMoraleChange?.(s,8)'],['PortUI.js','MORAL FINAL DA TRIPULAÇÃO']]){if(anchor==='MORAL FINAL'&&p==='Game.js')continue;assert(read(p).includes(anchor));n++;}
 console.log(n+' player crew morale checks passed');

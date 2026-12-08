@@ -594,8 +594,8 @@ class Game extends Phaser.Scene {
             (['rescue','smuggle','hunt'].includes(data?.contract) ||
             Object.hasOwn(SEA_FACTION_POLITICS.commissions,data?.contract||'')) ?
             data.contract : null;
-        this.officerId=SEA_GUNNERY.officerForVoyage?.(data?.officer,this.contractId,
-            typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active)?.id||null;
+        this.officerId=data?.officer&&typeof SEA_GUNNERY!=='undefined'?SEA_GUNNERY.officerForVoyage?.(data.officer,this.contractId,
+            typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active)?.id||null:null;
     }
     create() {
         seaCenterCanvas(this.game);
