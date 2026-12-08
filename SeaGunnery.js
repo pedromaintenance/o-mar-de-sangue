@@ -44,6 +44,27 @@ const SEA_GUNNERY = Object.freeze({
     return contractId||options.capturable||options.forcedHostile||options.huntTarget?null:
       {stern:0,battery:0,rudderBroken:false,batteryBroken:false};
   },
+  officers(){
+    return [
+      {id:'gunner',name:'Mestre Artilheiro',effect:'+8% dano base dos canhões',icon:'✹',stat:'cannonDamage',factor:1.08},
+      {id:'carpenter',name:'Carpinteiro de Convés',effect:'+0,5 PV/s de reparo fora de combate',icon:'⚒',stat:'repair',add:.5},
+      {id:'navigator',name:'Piloto da Maré',effect:'+8% velocidade máxima',icon:'✥',stat:'maxSpeed',factor:1.08},
+      {id:'boatswain',name:'Contramestre',effect:'Moral inicial 80 em vez de 70',icon:'⚑',morale:80}
+    ];
+  },
+  officer(id){
+    return this.officers().find(o=>o.id===id)||null;
+  },
+  officerForVoyage(id,contractId,experimental=false){
+    return contractId||experimental?null:this.officer(id);
+  },
+  officerStats(stats,id){
+    const o=this.officer(id);
+    if(!o?.stat)return {...stats};
+    const old=stats[o.stat];
+    if(!Number.isFinite(old))return {...stats};
+    return {...stats,[o.stat]:old*(o.factor||1)+(o.add||0)};
+  },
   // Player crew is voyage-local. Calm recovery approaches neutral morale,
   // never manufactures the high-morale combat bonus by waiting.
   playerMoraleFactor(value){

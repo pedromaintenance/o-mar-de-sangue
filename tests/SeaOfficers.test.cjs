@@ -1,0 +1,33 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const read=p=>fs.readFileSync(p,'utf8'),game=read('Game.js');
+const G=new Function(read('SeaGunnery.js')+'\nreturn SEA_GUNNERY;')();
+let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++;};const near=(a,b)=>{assert(Math.abs(a-b)<1e-8);n++;};
+const stats={cannonDamage:100,repair:0,maxSpeed:200,tactics:{steadyDamage:1.15}};
+eq(G.officers().length,4);eq(G.officer('invalid'),null);eq(G.officer('__proto__'),null);
+for(const o of G.officers()){
+ eq(G.officerForVoyage(o.id,null).id,o.id);
+ eq(G.officerForVoyage(o.id,'ct001'),null);
+ eq(G.officerForVoyage(o.id,null,true),null);
+ const before=JSON.stringify(stats),after=G.officerStats(stats,o.id);
+ eq(JSON.stringify(stats),before);eq(after.tactics,stats.tactics);
+ if(o.stat)near(after[o.stat],stats[o.stat]*(o.factor||1)+(o.add||0));
+ for(const k of ['cannonDamage','repair','maxSpeed'])if(k!==o.stat)eq(after[k],stats[k]);
+}
+eq(G.officer('boatswain').morale,80);eq(G.officerStats(stats,null),stats);
+const starts=[],profiles={mission:7,gold:55};
+const UI=new Function('SEA_GUNNERY','SeaProfile','SEA_FACTION_POLITICS',read('PortUI.js')+'\nreturn SEA_PORT_UI;')(G,{selectMode(){},load:()=>profiles},{commissions:{}});
+UI.scene={page:'crew',scene:{start(...a){starts.push(a);}}};UI.render=()=>{};UI.notify=()=>{};
+UI.action('officer:gunner');eq(UI.activeOfficer().id,'gunner');assert(UI.crew().includes('A BORDO'));n++;
+UI.action('officer:invalid');eq(UI.activeOfficer().id,'gunner');
+UI.start('mission');eq(starts.pop(),['Game',{mode:'mission',stage:7,officer:'gunner'}]);
+UI.start('sandbox');eq(starts.pop(),['Game',{mode:'sandbox',officer:'gunner'}]);
+UI.start('sandbox','hunt');eq(starts.pop(),['Game',{mode:'sandbox',contract:'hunt'}]);
+UI.action('officer:none');eq(UI.activeOfficer(),null);
+UI.start('mission');eq(starts.pop(),['Game',{mode:'mission',stage:7}]);
+UI.scene.page='menu';UI.action('officer:navigator');eq(UI.activeOfficer(),null);
+eq(profiles.gold,55);
+assert(game.includes('SEA_GUNNERY.officerStats(this.shipStats,this.officerId)'));n++;
+assert(game.includes('SEA_GUNNERY.officerForVoyage?.(data?.officer,this.contractId'));n++;
+assert(game.includes('SEA_GUNNERY.officer?.(this.officerId)?.morale||70'));n++;
+console.log(n+' officer recruitment checks passed');

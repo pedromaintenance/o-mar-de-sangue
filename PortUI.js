@@ -183,9 +183,10 @@ const SEA_PORT_UI = {
     }
     SeaProfile.selectMode(mode);
     const profile=SeaProfile.load();
+    const officer=!contract&&this.activeOfficer()?{officer:this.activeOfficer().id}:{};
     scene.scene.start('Game',mode==='mission'?
-      {mode:'mission',stage:profile.mission}:
-      {mode:'sandbox',...((['rescue','smuggle','hunt'].includes(contract)||Object.hasOwn(SEA_FACTION_POLITICS.commissions,contract||''))?{contract}:{})});
+      {mode:'mission',stage:profile.mission,...officer}:
+      {mode:'sandbox',...officer,...((['rescue','smuggle','hunt'].includes(contract)||Object.hasOwn(SEA_FACTION_POLITICS.commissions,contract||''))?{contract}:{})});
   },
   notify(message) {
     if(!this.root)return;
@@ -361,6 +362,14 @@ const SEA_PORT_UI = {
     }
     if(name==='contracts'){this.goto('contracts');return;}
     if(name==='council'){this.goto('council');return;}
+    if(name==='crew'){this.goto('crew');return;}
+    if(name==='officer'&&scene.page==='crew'){
+      if(id!=='none'&&!(typeof SEA_GUNNERY!=='undefined'&&SEA_GUNNERY.officer?.(id)))return;
+      this.selectedOfficer=id==='none'?null:id;
+      this.render('officer:'+id);
+      this.notify(id==='none'?'Vaga de oficial liberada.':'Oficial recrutado para as próximas expedições desta sessão.');
+      return;
+    }
     if(name==='faction'&&id){
       const result=SeaProfile.joinFaction(id);
       this.render('faction:'+id);
@@ -649,7 +658,7 @@ const SEA_PORT_UI = {
   header(page,p) {
     const titles={menu:'O MAR DE SANGUE',yard:'ESTALEIRO',help:'DIÁRIO DE BORDO',
       reset:'O ESQUECIMENTO',result:'FIM DA EXPEDIÇÃO',
-      contracts:'CONTRATOS DA COSTA SUL',settings:'CONFIGURAÇÕES'};
+      contracts:'CONTRATOS DA COSTA SUL',crew:'HOMENS DO CONVÉS',settings:'CONFIGURAÇÕES'};
     return '<header class="port-top">'+
       '<div class="port-top__brand"><span class="port-top__sigil" aria-hidden="true">✥</span>'+
       '<div><span class="port-eyebrow">CRÔNICAS DA CARCAÇA</span>'+
@@ -753,6 +762,20 @@ const SEA_PORT_UI = {
     const net=SEA_MATH.safe(Math.floor(gross*SEA_ECONOMY.missionPayoutMultiplier));
     return 'Etapa '+this.num(stage)+' · '+goal+' · Comissão líquida '+this.num(net)+' ouro + 25% do saque';
   },
+  activeOfficer(){
+    return typeof SEA_GUNNERY!=='undefined'?SEA_GUNNERY.officer?.(this.selectedOfficer)||null:null;
+  },
+  crew(){
+    const active=this.activeOfficer(),officers=typeof SEA_GUNNERY!=='undefined'?SEA_GUNNERY.officers?.()||[]:[];
+    return '<main class="port-page" id="port-main">'+
+      '<div class="port-page__header"><span class="port-eyebrow">COMPANHEIROS DO MAR RUBRO</span>'+
+      '<h1>HOMENS DO CONVÉS</h1><p>Uma vaga de oficial. Recrutamento gratuito, válido até recarregar a página. Missões e Mar Sem Fim; contratos e laboratórios não recebem o bônus.</p>'+
+      '<p role="status">A BORDO: '+this.text(active?.name||'NENHUM OFICIAL')+'</p></div>'+
+      '<section class="port-actions" aria-label="Recrutar oficial">'+officers.map(o=>
+        this.button('officer:'+o.id,o.name.toUpperCase(),o.effect+(active?.id===o.id?' · A BORDO':''),o.icon,active?.id===o.id?'port-choice--primary':'')).join('')+
+        this.button('officer:none','DISPENSAR OFICIAL','Navegar sem bônus de oficial','×','')+
+        '</section><div class="port-page__foot">'+this.button('menu','VOLTAR AO PORTO','','←','port-choice--return')+'</div></main>';
+  },
   home(p) {
     const stats=SeaProfile.stats(p);
     const labActive=typeof location!=='undefined'&&
@@ -781,7 +804,7 @@ const SEA_PORT_UI = {
             '" alt="Navio do capitão navegando pelas águas malditas">'+
           '<span class="port-hero__seal" aria-hidden="true">✦</span>'+
         '</section>'+
-        '<div class="port-section-label"><span>ESCOLHA O TEU DESTINO</span><span>✣</span></div>'+ 
+        '<div class="port-section-label"><span>ESCOLHA O TEU DESTINO</span><button class="port-mini" type="button" data-action="crew" aria-label="Recrutar oficial">⚑ '+this.text(this.activeOfficer()?.name||'TRIPULAÇÃO')+'</button></div>'+ 
         (coming.length?'<p class="port-contract-card__ledger" role="status"><strong>PRÓXIMA VIAGEM:</strong> '+
           coming.map(text=>this.text(text)).join(' · ')+'</p>':'')+
         '<div class="port-actions">'+
@@ -1048,6 +1071,7 @@ const SEA_PORT_UI = {
       ['CANHÕES','SEGURE Q/E ou ESPAÇO até a salva sair (2 s no início). Soltar antes CANCELA. Segurar após o tiro não recarrega: solte e pressione novamente.'],
       ['CONTRABATERIA','Acerte os navios comuns nos 40% finais de sua preparação para interromper a salva. Cada alvo só pode ser interrompido uma vez a cada 5 s. Chefes e monstros são imunes.'],
       ['DOUTRINAS INIMIGAS','No mar comum: corsários antecipam sua trajetória (+15% saque), bombardeiros mantêm distância (+20%), galeões reduzem a marcha ao preparar salvas (+25%) e aríetes investem com maior aceleração quando alinhados (+20%). Contratos roteirizados, monstros e chefes conservam suas regras.'],
+      ['OFICIAIS','Na tela do porto, abra TRIPULAÇÃO para escolher gratuitamente um oficial por viagem. A escolha dura até recarregar a página e vale para missões e Mar Sem Fim, sem afetar contratos ou laboratórios.'],
       ['MORAL A BORDO','Cada viagem começa com moral 70. Danos reais ao casco reduzem a moral; saques, abates diretos, rendições e primeiras decisões nas ilhas recuperam. Após 10s sem dano em mar sereno, a moral volta gradualmente até 70. A partir de 85: +10% dano dos canhões; abaixo de 35: -10%. Sem custos extras ou deserções.'],
       ['MORAL E RENDIÇÃO','No Mar Sem Fim, a moral acompanha o percentual de casco restante, menos 15 pontos por sistema avariado. Com 45 ou menos o inimigo foge e para de atirar; com 20 ou menos baixa a bandeira. Aproxime-se devagar e aceite a rendição para recolher um baú com 25% de saque adicional. Não conta como afundamento. Chefes, monstros, aliados traídos e contratos não participam.'],
       ['AVARIAS LOCALIZADAS','Nos navios comuns, acumule dano de canhão equivalente a 20% do casco máximo na popa para avariar o leme (-30% velocidade máxima, -20% giro); nos bordos, avarie a bateria (-25% dano dos projéteis). Não há dano extra ao casco. Aríetes não têm bateria; chefes, monstros, aliados traídos e navios roteirizados não recebem avarias.'],
@@ -1256,7 +1280,7 @@ const SEA_PORT_UI = {
       page==='settings'?this.settings():
       page==='reset'?this.reset():page==='restore'?this.restore():
       page==='fps-compare'?this.fpsCompare():page==='contracts'?this.contracts():
-      page==='council'?this.council(p):
+      page==='council'?this.council(p):page==='crew'?this.crew():
        page==='result'?this.result(this.scene.report):this.home(p);
     ui.innerHTML='<div class="port-background" aria-hidden="true">'+
       '<span class="port-background__moon"></span><span class="port-background__sea"></span>'+
