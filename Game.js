@@ -633,6 +633,7 @@ class Game extends Phaser.Scene {
         this.combatFeats=SEA_GUNNERY.newFeats();
         this.surrenderCaptures=0;
         this.crewMorale=SEA_GUNNERY.officer?.(this.officerId,this.officerXP)?.morale||70;this.crewLastHit=0;
+        this.officerChronicle=[];this.officerNotice=null;this.officerRepairTotal=0;
         this.impactMessage = null; this.pauseElements = null; this.huntKills=0;
         this.sandboxKrakenTriggered = false; // Kraken atualmente desperto no sandbox.
         this.sandboxDagonTriggered = false;
@@ -1672,6 +1673,8 @@ class Game extends Phaser.Scene {
         const hpBefore=this.shipHP;
         this.shipHP = Math.max(0, this.shipHP - amount);
         if(Number.isFinite(this.crewMorale))SEA_GUNNERY.playerMoraleHit?.(this,hpBefore-this.shipHP);
+        if(this.officerId==='carpenter'&&this.shipHP<=this.maxShipHP*.6)
+            SEA_GUNNERY.recordOfficerEvent(this,'hullCrisis');
         this.cameras.main.shake(120, .004); this.burst(x,y,'smoke',.75);
         this.splash(x, y, 0xffd4ad, 11);
         SEA_COMBAT.damagePlayer(this, x, y, amount);
@@ -1883,8 +1886,10 @@ class Game extends Phaser.Scene {
         this.kills++;
         if (this.objective === 'hunt' && enemy.type === 'fragata') this.huntKills = (this.huntKills || 0) + 1;
         this.totalKills = (this.totalKills || 0) + 1;
-        if(Number.isFinite(this.crewMorale)&&(ramming||enemy.featDirectKill)&&!enemy.provoked&&!enemy.neutral&&enemy.reward>0)
+        if(Number.isFinite(this.crewMorale)&&(ramming||enemy.featDirectKill)&&!enemy.provoked&&!enemy.neutral&&enemy.reward>0){
             SEA_GUNNERY.playerMoraleChange?.(this,enemy.boss?12:5);
+            if(this.officerId==='gunner'&&enemy.featDirectKill)SEA_GUNNERY.recordOfficerEvent(this,'directKill');
+        }
         if (enemy.boss) this.bossKills = (this.bossKills || 0) + 1;
         if (this.mode==='mission' && this.objective==='boss' &&
             enemy.type===this.missionBoss) this.missionBossDefeated = true;
@@ -1984,7 +1989,9 @@ class Game extends Phaser.Scene {
         this.elapsed += dt; this.waveElapsed += dt;
         // Discovery is only recorded while sailing; no persistent save writes.
         if(this.chartDiscovered && this.elapsed >= (this.chartScanAt||0)) {
-            SEA_ATLAS.discover(this);this.chartScanAt=this.elapsed+.5;
+            const discovered=SEA_ATLAS.discover(this);
+            if(discovered>0&&this.officerId==='navigator')SEA_GUNNERY.recordOfficerEvent(this,'survey');
+            this.chartScanAt=this.elapsed+.5;
         }
         if (this.waveElapsed > .065) { this.waveElapsed = 0; this.drawSea(this.elapsed); }
         SEA_PIXEL.seaUpdate(this,dt);
@@ -2051,7 +2058,12 @@ class Game extends Phaser.Scene {
         this.progressBattle(dt);
         if (this.ended) return;
         if (this.shipStats.repair > 0 && this.elapsed * 1000 - this.lastDamageTime > 5300) {
+            const before=this.shipHP;
             this.shipHP = Math.min(this.maxShipHP, this.shipHP + this.shipStats.repair * dt);
+            if(this.officerId==='carpenter'){
+                this.officerRepairTotal=(this.officerRepairTotal||0)+Math.max(0,this.shipHP-before);
+                if(this.officerRepairTotal>=this.maxShipHP*.1)SEA_GUNNERY.recordOfficerEvent(this,'repair');
+            }
         }
         this.updateHUD();
     }
@@ -2446,6 +2458,8 @@ class Game extends Phaser.Scene {
                             e.lastCounterbatteryAt=this.time.now;
                             e.counterbatteryNoticeUntil=this.time.now+650;
                             e.label?.setText(SEA_FOES[e.type].name+' · SALVA INTERROMPIDA');
+                            if(this.officerId==='gunner'&&!e.neutral&&!e.provoked&&e.reward>0)
+                                SEA_GUNNERY.recordOfficerEvent(this,'counter');
                             if(this.combatFeats&&!this.ended&&!this.sinking){
                                 const prize=SEA_GUNNERY.recordFeat(this.combatFeats,'counter',e,this.elapsed);
                                 if(prize)this.announce(prize.text);
@@ -2659,7 +2673,8 @@ class Game extends Phaser.Scene {
             const factor=SEA_GUNNERY.playerMoraleFactor?.(this.crewMorale)??1;
             const officer=SEA_GUNNERY.officer?.(this.officerId,this.officerXP);
             const text='MORAL '+Math.floor(this.crewMorale)+'% · '+(factor>1?'INSPIRADA +10% DANO':factor<1?'ABALADA -10% DANO':'FIRME')+
-                (officer?'\nOFICIAL: '+officer.name.toUpperCase()+' N'+officer.rank:'');
+                (officer?'\nOFICIAL: '+(SEA_GUNNERY.officerIdentity?.(officer.id)?.name||officer.name).toUpperCase()+' · N'+officer.rank:'')+
+                (this.officerNotice?.until>this.elapsed?'\n✦ '+this.officerNotice.title:'');
             if(this.crewReadout.text!==text)this.crewReadout.setText(text);
             const color=factor>1?'#a9d6bc':factor<1?'#e5a0a0':'#d6c4a8';
             if(this.crewReadout.style.color!==color)this.crewReadout.setColor(color);
@@ -2869,6 +2884,7 @@ class Game extends Phaser.Scene {
         report.contractEffectsUsed=SEA_CONTRACT_EFFECTS.report(this);
         report.contractEffectPreview=laboratory&&won?
             SEA_CONTRACT_EFFECTS.describeRoute(this.contract?.route):null;
+        report.officerChronicle=(this.officerChronicle||[]).slice(0,2).map(entry=>({...entry}));
         report.politicalChronicle=(this.politicalEvents||[]).slice(0,8).map(entry=>({
             text:String(entry.text||''),terms:String(entry.terms||'')
         }));

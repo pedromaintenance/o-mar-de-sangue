@@ -52,6 +52,49 @@ const SEA_GUNNERY = Object.freeze({
       {id:'boatswain',name:'Contramestre',effect:'Moral inicial 80 em vez de 70',icon:'⚑',morale:80}
     ];
   },
+  officerIdentity(id){
+    return ({
+      gunner:{name:'Iria Pólvora',trait:'Pragmática e obstinada',bio:'Antiga artilheira de uma escolta mercante da Costa Sul. Confia em pólvora seca, disciplina e contas bem feitas.'},
+      carpenter:{name:'Bram Sete-Cavilhas',trait:'Paciente e supersticioso',bio:'Carpinteiro sobrevivente de um naufrágio. Conversa com as tábuas como se fossem velhos amigos.'},
+      navigator:{name:'Nair dos Faróis',trait:'Curiosa e metódica',bio:'Piloto que recolhe cartas de navegantes desaparecidos. Anota até os lugares onde as bússolas mentem.'},
+      boatswain:{name:'Dália Corda-Firme',trait:'Solidária e intransigente',bio:'Contramestre que conhece o preço de cada mão a bordo. Não admite que a coragem seja confundida com desperdício de vidas.'}
+    })[id]||null;
+  },
+  officerEvents(id){
+    return ({
+      gunner:[
+        {id:'first-sink',title:'Pólvora bem gasta',line:'Um casco a menos, capitão. Agora contamos os barris.',trigger:'directKill'},
+        {id:'counter',title:'Silêncio nos canhões',line:'A melhor salva inimiga é a que nunca sai.',trigger:'counter'}
+      ],
+      carpenter:[
+        {id:'breach',title:'O casco ainda canta',line:'Ainda temos madeira entre nós e o fundo. Às bombas!',trigger:'hullCrisis'},
+        {id:'repair',title:'Costuras da nau',line:'Cada cavilha é mais um dia que roubamos do mar.',trigger:'repair'}
+      ],
+      navigator:[
+        {id:'survey',title:'Uma carta menos vazia',line:'Mais um marco. O mar não pode esconder tudo.',trigger:'survey'},
+        {id:'island',title:'Memória da costa',line:'Guardarei este lugar na carta, não só na memória.',trigger:'island'}
+      ],
+      boatswain:[
+        {id:'crisis',title:'Ninguém fica para trás',line:'Mãos no convés! Não vamos entregar ninguém ao mar.',trigger:'moraleCrisis'},
+        {id:'rally',title:'Uma só tripulação',line:'Ouça o convés, capitão. Ainda temos força para lutar.',trigger:'moraleRally'}
+      ]
+    })[id]||[];
+  },
+  recordOfficerEvent(s,trigger){
+    if(!s?.officerId||s.contractId||s.ended||s.sinking||!(s.shipHP>0)||
+       !Array.isArray(s.officerChronicle)||!Number.isFinite(s.crewMorale)||!Number.isFinite(s.elapsed))return null;
+    const identity=this.officerIdentity(s.officerId);
+    if(!identity)return null;
+    const event=this.officerEvents(s.officerId).find(e=>e.trigger===trigger);
+    if(!event||s.officerChronicle.some(e=>e.id===event.id)||s.officerChronicle.length>=2)return null;
+    const before=s.crewMorale;
+    s.crewMorale=Math.min(100,before+4);
+    const entry={id:event.id,officer:identity.name,title:event.title,text:event.line,
+      time:Math.floor(s.elapsed),morale:s.crewMorale-before};
+    s.officerChronicle.push(entry);
+    s.officerNotice={title:event.title,until:s.elapsed+6};
+    return entry;
+  },
   normalizeOfficerXP(raw){
     return Object.fromEntries(this.officers().map(o=>{
       const n=raw?.[o.id];
@@ -106,6 +149,10 @@ const SEA_GUNNERY = Object.freeze({
     if(!Number.isFinite(s?.crewMorale)||!Number.isFinite(delta)||s.ended||s.sinking)return 0;
     const previous=s.crewMorale;
     s.crewMorale=Math.max(0,Math.min(100,previous+delta));
+    if(s.officerId==='boatswain'){
+      if(previous>=35&&s.crewMorale<35)this.recordOfficerEvent(s,'moraleCrisis');
+      else if(delta>0&&s.crewMorale>previous&&s.crewMorale>=85)this.recordOfficerEvent(s,'moraleRally');
+    }
     return s.crewMorale-previous;
   },
   playerMoraleHit(s,lostHP){

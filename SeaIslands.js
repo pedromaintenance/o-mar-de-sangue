@@ -337,6 +337,8 @@ const SEA_ISLANDS = {
         if(!s.islandVisits.has(s.islandSelected.id)&&choice.destroysIsland!==true&&
            Number.isFinite(s.crewMorale)&&typeof SEA_GUNNERY!=='undefined')
             SEA_GUNNERY.playerMoraleChange?.(s,8);
+        if(s.officerId==='navigator'&&choice.destroysIsland!==true&&typeof SEA_GUNNERY!=='undefined')
+            SEA_GUNNERY.recordOfficerEvent?.(s,'island');
         s.islandVisits.add(s.islandSelected.id);
         if(choice.destroysIsland===true){
             s.islandSelected.destroyed=true;
