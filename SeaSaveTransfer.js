@@ -25,7 +25,7 @@ const SEA_SAVE_TRANSFER = {
       [...this.profileFields,'contractProgress'],
       [...withAlignment,'contractProgress'],
       [...withFaction,'contractProgress']];
-    const accepted=allowed.flatMap(fields=>[fields,[...fields,'officerXP']]);
+    const accepted=allowed.flatMap(fields=>[fields,[...fields,'officerXP'],[...fields,'officerTrophies'],[...fields,'officerXP','officerTrophies']]);
     if(!accepted.some(fields=>this.sameKeys(value,fields)))
       throw Error('O arquivo não tem os campos exatos do save v4.');
     if(value.version!==4)throw Error('Apenas saves v4 são aceitos nesta versão.');
@@ -94,6 +94,12 @@ const SEA_SAVE_TRANSFER = {
         throw Error('Experiência dos oficiais inválida.');
       cleaned.officerXP={...value.officerXP};
     }
+    if(Object.hasOwn(value,'officerTrophies')){
+      const ids=['gunner','carpenter','navigator','boatswain'];
+      if(!this.sameKeys(value.officerTrophies,ids)||ids.some(id=>typeof value.officerTrophies[id]!=='boolean'))
+        throw Error('Relíquias dos oficiais inválidas.');
+      cleaned.officerTrophies={...value.officerTrophies};
+    }
     return cleaned;
   },
   parse(text) {
@@ -142,7 +148,8 @@ const SEA_SAVE_TRANSFER = {
       ...(current.alignment?['alignment']:[]),
       ...(current.faction?['faction']:[]),
       ...(current.contractProgress?['contractProgress']:[]),
-      ...(current.officerXP?['officerXP']:[])];
+      ...(current.officerXP?['officerXP']:[]),
+      ...(current.officerTrophies?['officerTrophies']:[])];
     const previousProfile=this.profile(Object.fromEntries(
       previousFields.map(field=>[field,current[field]])));
     const snapshot=JSON.stringify({

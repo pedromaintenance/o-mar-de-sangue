@@ -230,6 +230,8 @@ const SeaProfile = {
         p.contractProgress=SEA_CONTRACT_STATE.normalize(raw.contractProgress);
         if(Object.hasOwn(raw,'officerXP')&&typeof SEA_GUNNERY!=='undefined')
             p.officerXP=SEA_GUNNERY.normalizeOfficerXP(raw.officerXP);
+        if(Object.hasOwn(raw,'officerTrophies')&&typeof SEA_GUNNERY!=='undefined')
+            p.officerTrophies=SEA_GUNNERY.normalizeOfficerTrophies(raw.officerTrophies);
         if (!['mission', 'sandbox'].includes(p.mode)) p.mode = 'mission';
         return p;
     },
@@ -314,8 +316,9 @@ const SeaProfile = {
         const officerProgress=opts.officerId&&typeof SEA_GUNNERY!=='undefined'&&
             !(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active)?
             SEA_GUNNERY.officerExperience(p,opts):null;
+        const officerQuestResult=officerProgress?SEA_GUNNERY.personalQuestReward(p,opts):null;
         this.store(p);
-        return { ...opts, ...(officerProgress?{officerProgress}:{}), reward, grossReward, campaignCost: grossReward - reward,
+        return { ...opts, ...(officerProgress?{officerProgress}:{}), ...(officerQuestResult?{officerQuestResult}:{}), reward, grossReward, campaignCost: grossReward - reward,
             payoutFactor, retention, bank: p.gold, mission: p.mission };
     },
     reset() { this.store(this.defaults()); }
@@ -635,6 +638,8 @@ class Game extends Phaser.Scene {
         this.crewMorale=SEA_GUNNERY.officer?.(this.officerId,this.officerXP)?.morale||70;this.crewLastHit=0;
         this.officerChronicle=[];this.officerNotice=null;this.officerRepairTotal=0;
         this.officerLoyalty=this.officerId?60:null;this.officerOpinions=[];
+        this.officerQuestCounters=new Set();
+        if(this.officerId&&this.profile.officerTrophies?.[this.officerId]===true)this.officerLoyalty=70;
         this.impactMessage = null; this.pauseElements = null; this.huntKills=0;
         this.sandboxKrakenTriggered = false; // Kraken atualmente desperto no sandbox.
         this.sandboxDagonTriggered = false;
@@ -2459,8 +2464,10 @@ class Game extends Phaser.Scene {
                             e.lastCounterbatteryAt=this.time.now;
                             e.counterbatteryNoticeUntil=this.time.now+650;
                             e.label?.setText(SEA_FOES[e.type].name+' · SALVA INTERROMPIDA');
-                            if(this.officerId==='gunner'&&!e.neutral&&!e.provoked&&e.reward>0)
+                            if(this.officerId==='gunner'&&!e.neutral&&!e.provoked&&e.reward>0){
                                 SEA_GUNNERY.recordOfficerEvent(this,'counter');
+                                if(this.officerQuestCounters?.size<2)this.officerQuestCounters.add(e);
+                            }
                             if(this.combatFeats&&!this.ended&&!this.sinking){
                                 const prize=SEA_GUNNERY.recordFeat(this.combatFeats,'counter',e,this.elapsed);
                                 if(prize)this.announce(prize.text);
@@ -2673,9 +2680,11 @@ class Game extends Phaser.Scene {
         if(this.crewReadout&&Number.isFinite(this.crewMorale)){
             const factor=SEA_GUNNERY.playerMoraleFactor?.(this.crewMorale)??1;
             const officer=SEA_GUNNERY.officer?.(this.officerId,this.officerXP);
+            const quest=officer?SEA_GUNNERY.personalQuestProgress?.(this):null;
             const text='MORAL '+Math.floor(this.crewMorale)+'% · '+(factor>1?'INSPIRADA +10% DANO':factor<1?'ABALADA -10% DANO':'FIRME')+
                 (officer?'\nOFICIAL: '+(SEA_GUNNERY.officerIdentity?.(officer.id)?.name||officer.name).toUpperCase()+' · N'+officer.rank+
                     (Number.isFinite(this.officerLoyalty)?' · L '+this.officerLoyalty:''):'')+
+                (quest&&!quest.owned?'\nMISSÃO: '+(quest.ready?'RETORNE AO PORTO':quest.detail):'')+
                 (this.officerNotice?.until>this.elapsed?'\n✦ '+this.officerNotice.title:'');
             if(this.crewReadout.text!==text)this.crewReadout.setText(text);
             const color=factor>1?'#a9d6bc':factor<1?'#e5a0a0':'#d6c4a8';
@@ -2860,6 +2869,7 @@ class Game extends Phaser.Scene {
             surrenderCaptures:this.surrenderCaptures||0,
             crewMorale:Number.isFinite(this.crewMorale)?Math.floor(this.crewMorale):70,
             officerId:this.officerId||null,officerElapsed:this.elapsed,officerContract:!!this.contractId,
+            officerQuest:this.officerId?SEA_GUNNERY.personalQuestProgress?.(this):null,
             rammings:this.rammingSinks,islands:this.islandVisits?.size||0,
             alignment:this.alignment,faction:this.faction};
         const laboratory=this.contract?.id==='ct001'&&this.contract.lab===true;

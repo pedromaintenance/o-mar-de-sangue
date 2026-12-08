@@ -29,6 +29,7 @@ const {chromium}=require('playwright-core');
    page.on('pageerror',e=>errors.push(String(e)));
    await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
    await page.locator('#sea-port-ui .port-hero').waitFor({timeout:40000});
+   assert(await page.locator('[data-action="crew"]').isVisible(),config.name+': crew must be reachable');
    const compact=await page.evaluate(()=>getComputedStyle(
       document.querySelector('.port-choice__copy strong')).fontSize);
    const heroHeight=await page.locator('.port-hero').evaluate(el=>el.getBoundingClientRect().height);
@@ -46,7 +47,7 @@ const {chromium}=require('playwright-core');
    for(const [menu,selector] of [
       ['menu','.port-hero'],['yard','.port-upgrades'],
       ['help','.port-help-grid'],['council','.port-council__grid'],
-      ['contracts','.port-contracts'],['settings','.port-settings'],['reset','.port-warning']
+      ['contracts','.port-contracts'],['crew','[data-action="officer:gunner"]'],['settings','.port-settings'],['reset','.port-warning']
    ]){
     await page.evaluate(target=>{
       const ui=SEA_PORT_UI;

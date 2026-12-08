@@ -772,10 +772,12 @@ const SEA_PORT_UI = {
       '<h1>HOMENS DO CONVÉS</h1><p>Uma vaga de oficial. Recrutamento gratuito; a escolha vale pela sessão, a experiência fica no save. Nível 2: 30 XP; nível 3: 75 XP. Missões e Mar Sem Fim; contratos e laboratórios não recebem o bônus.</p>'+
       '<p role="status">A BORDO: '+this.text(active?.name||'NENHUM OFICIAL')+'</p></div>'+
       '<section class="port-actions" aria-label="Recrutar oficial">'+officers.map(o=>{
-        const identity=SEA_GUNNERY.officerIdentity(o.id);
+        const identity=SEA_GUNNERY.officerIdentity(o.id),quest=SEA_GUNNERY.personalQuest(o.id);
+        const mission=p.officerTrophies?.[o.id]===true?'RELÍQUIA: '+quest.relic+' · Lealdade inicial 70':
+            'MISSÃO: '+quest.title+' — '+quest.goal;
         return this.button('officer:'+o.id,(identity?.name||o.name).toUpperCase()+' · N'+o.rank,
           o.name+' · '+(o.next===null?'MESTRE · ':o.xp+'/'+o.next+' XP · ')+o.effect+
-          ' · '+(identity?.trait||'')+'. '+(identity?.bio||'')+' '+SEA_GUNNERY.officerAffinity(o.id)+(active?.id===o.id?' · A BORDO':''),o.icon,active?.id===o.id?'port-choice--primary':'');
+          ' · '+(identity?.trait||'')+'. '+(identity?.bio||'')+' '+SEA_GUNNERY.officerAffinity(o.id)+' · '+mission+(active?.id===o.id?' · A BORDO':''),o.icon,active?.id===o.id?'port-choice--primary':'');
       }).join('')+
         this.button('officer:none','DISPENSAR OFICIAL','Navegar sem bônus de oficial','×','')+
         '</section><div class="port-page__foot">'+this.button('menu','VOLTAR AO PORTO','','←','port-choice--return')+'</div></main>';
@@ -808,7 +810,7 @@ const SEA_PORT_UI = {
             '" alt="Navio do capitão navegando pelas águas malditas">'+
           '<span class="port-hero__seal" aria-hidden="true">✦</span>'+
         '</section>'+
-        '<div class="port-section-label"><span>ESCOLHA O TEU DESTINO</span><button class="port-mini" type="button" data-action="crew" aria-label="Recrutar oficial">⚑ '+this.text(this.activeOfficer()?.name||'TRIPULAÇÃO')+'</button></div>'+ 
+        '<div class="port-section-label"><span>ESCOLHA O TEU DESTINO</span><span>✣</span></div>'+ 
         (coming.length?'<p class="port-contract-card__ledger" role="status"><strong>PRÓXIMA VIAGEM:</strong> '+
           coming.map(text=>this.text(text)).join(' · ')+'</p>':'')+
         '<div class="port-actions">'+
@@ -826,6 +828,7 @@ const SEA_PORT_UI = {
           this.button('council','CONSELHO DAS TRÊS BANDEIRAS',
             p.faction?.allegiance?'Bandeira atual: '+SEA_FACTIONS.definitions[p.faction.allegiance].label:
             'Faça alianças e transforme a sua embarcação','⚑','')+
+          this.button('crew','TRIPULAÇÃO',this.activeOfficer()?.name||'Recrute um oficial e cumpra sua missão pessoal','⚑','')+
         '</div>'+
         '<div class="port-statbar" aria-label="Estado da embarcação">'+
           '<div><span>CASCO</span><strong>'+this.num(stats.maxHP)+'</strong></div>'+
@@ -1075,7 +1078,8 @@ const SEA_PORT_UI = {
       ['CANHÕES','SEGURE Q/E ou ESPAÇO até a salva sair (2 s no início). Soltar antes CANCELA. Segurar após o tiro não recarrega: solte e pressione novamente.'],
       ['CONTRABATERIA','Acerte os navios comuns nos 40% finais de sua preparação para interromper a salva. Cada alvo só pode ser interrompido uma vez a cada 5 s. Chefes e monstros são imunes.'],
       ['DOUTRINAS INIMIGAS','No mar comum: corsários antecipam sua trajetória (+15% saque), bombardeiros mantêm distância (+20%), galeões reduzem a marcha ao preparar salvas (+25%) e aríetes investem com maior aceleração quando alinhados (+20%). Contratos roteirizados, monstros e chefes conservam suas regras.'],
-      ['LEALDADE','Oficiais começam cada viagem com 60 de lealdade. Decisões afins: +10 lealdade e +3 moral; discordâncias: -10 lealdade e -6 moral, até 8 reações por viagem. A partir de 80, seus acontecimentos recuperam 6 moral; até 30, recuperam 2; nos demais casos, 4. A indicação L nas escolhas antecipa o efeito. Sem deserção, perda de XP ou alteração de ouro.'],
+      ['MISSÕES PESSOAIS','Cada oficial tem um objetivo próprio por viagem. Cumpra-o e vença ou retorne voluntariamente após 30s para receber uma relíquia permanente. A relíquia eleva a lealdade inicial desse oficial de 60 para 70. Progresso parcial não passa para a próxima viagem. Contratos e laboratórios não participam.'],
+      ['LEALDADE','Oficiais começam cada viagem com 60 de lealdade (70 após obter sua relíquia). Decisões afins: +10 lealdade e +3 moral; discordâncias: -10 lealdade e -6 moral, até 8 reações por viagem. A partir de 80, seus acontecimentos recuperam 6 moral; até 30, recuperam 2; nos demais casos, 4. A indicação L nas escolhas antecipa o efeito. Sem deserção, perda de XP ou alteração de ouro.'],
       ['VOZES DO CONVÉS','Cada oficial tem nome, personalidade e dois acontecimentos narrativos ligados às suas funções. Cada acontecimento ocorre uma vez por viagem, recupera 2, 4 ou 6 pontos de moral conforme a lealdade e é registrado no relatório. Não há custo, ouro extra ou interrupção da navegação.'],
       ['OFICIAIS','Na tela do porto, abra TRIPULAÇÃO para escolher gratuitamente um oficial por viagem. A escolha dura até recarregar a página, mas a experiência é permanente. Vitória: 20 XP + até 10 por feitos; retirada: 10 + feitos; derrota: 5 + feitos. Retirada e derrota exigem 30s de viagem e ao menos um abate, ilha ou rendição. Níveis 2 (30 XP) e 3 (75 XP); o terceiro desbloqueia uma habilidade avançada. Contratos e laboratórios não concedem XP.'],
       ['MORAL A BORDO','Cada viagem começa com moral 70. Danos reais ao casco reduzem a moral; saques, abates diretos, rendições e primeiras decisões nas ilhas recuperam. Após 10s sem dano em mar sereno, a moral volta gradualmente até 70. A partir de 85: +10% dano dos canhões; abaixo de 35: -10%. Sem custos extras ou deserções.'],
@@ -1224,6 +1228,10 @@ const SEA_PORT_UI = {
     const opinionsHtml=opinions.length?'<section class="port-chronicle" aria-label="Dilemas do capitão">'+
       '<h2>DILEMAS DO CAPITÃO</h2><ol>'+opinions.map(e=>'<li><strong>'+this.text(e.choice)+' · '+(e.sign>0?'APROVAÇÃO':'DISCORDÂNCIA')+
       '</strong><span>'+this.text(e.line)+' · Lealdade '+this.text((e.delta>=0?'+':'')+e.delta)+' · Moral '+this.text((e.morale>=0?'+':'')+Math.round(e.morale*10)/10)+'</span></li>').join('')+'</ol></section>':'';
+    const quest=r.officerQuestResult;
+    const questHtml=quest?'<section class="port-chronicle" aria-label="Missão pessoal"><h2>MISSÃO PESSOAL · '+this.text(quest.title)+'</h2>'+
+      '<p>'+this.text(quest.completed?'RELÍQUIA CONQUISTADA: '+quest.relic+' · '+quest.story:
+        quest.owned?'RELÍQUIA JÁ CONQUISTADA: '+quest.relic:quest.detail+' · NÃO CONCLUÍDA NO RETORNO')+'</p></section>':'';
     const data=[
       ...(officer?[[ 'OFICIAL A BORDO',officerIdentity?officerIdentity.name+' · '+officer.name:officer.name ],
         ...(Number.isFinite(r.officerLoyalty)?[[ 'LEALDADE FINAL DO OFICIAL',r.officerLoyalty ]]:[]),
@@ -1277,7 +1285,7 @@ const SEA_PORT_UI = {
         (r.contractDiagnostics?.benchmark?'O navio e a missão foram simulados.':'O equipamento real do capitão foi utilizado.')+'</p>':'')+'</div>'+
       '<div class="port-result-grid">'+data.map(([title,value])=>
         '<div><span>'+this.text(title)+'</span><strong>'+(typeof value==='string'?this.text(value):this.num(value))+'</strong></div>').join('')+
-      '</div>'+chronicleHtml+officerHtml+opinionsHtml+'<div class="port-result-actions">'+
+      '</div>'+chronicleHtml+officerHtml+opinionsHtml+questHtml+'<div class="port-result-actions">'+
       (r.laboratory&&r.contractDiagnostics?
         this.button('export-ct001','EXPORTAR TESTE CT-001 (JSON)',
           'Distância, tempo, resultado e recompensa simulada · sem alterar o save','↓',''):'')+

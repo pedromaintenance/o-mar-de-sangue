@@ -518,7 +518,7 @@ const SEA_ISLANDS = {
                 const opinion=s.officerId&&typeof SEA_GUNNERY!=='undefined'?
                     SEA_GUNNERY.officerOpinion?.(s,choice):null;
                 // Short prefix in existing detail row; never hide the cost or beneficiary.
-                if(opinion)hint='[L '+(opinion.delta>=0?'+':'')+opinion.delta+'] '+(hint||'');
+                if(opinion&&(s.officerOpinions?.length||0)<8)hint='[L '+(opinion.delta>=0?'+':'')+opinion.delta+'] '+(hint||'');
                 const compact=actions.length>=4;
                 this.screenButton(s,root,x,top+(compact?327+i*49:385+i*72),
                     width-48,compact?45:63,choice.name,hint,i,

@@ -170,6 +170,46 @@ const SEA_GUNNERY = Object.freeze({
     if(rank===3)o.effect+=' · '+({gunner:'-10% intervalo de recarga',carpenter:'-5% dano residual de rochas',navigator:'+8% giro',boatswain:'-20% perda de moral por dano'})[id];
     return {...o,xp,rank,next:rank===1?30:rank===2?75:null};
   },
+  personalQuest(id){
+    return ({
+      gunner:{title:'A última salva',goal:'Interrompa a salva de 2 navios distintos',relic:'Medalha da Pólvora Silenciosa',story:'Iria grava os nomes das duas naus numa medalha de bronze.',target:2},
+      carpenter:{title:'Madeira que resiste',goal:'Repare 20% do casco máximo durante a navegação',relic:'Cavilha do Retorno',story:'Bram guarda uma cavilha do casco reparado como promessa de retorno.',target:20},
+      navigator:{title:'Onde as cartas terminam',goal:'Descubra 3 marcos premiados e explore 1 ilha',relic:'Carta dos Faróis Perdidos',story:'Nair costura a nova rota às cartas dos navegantes desaparecidos.',target:4},
+      boatswain:{title:'Nenhum homem ao mar',goal:'Obtenha 2 aprovações políticas e termine com moral 85 ou mais',relic:'Nó dos Companheiros',story:'Dália entrega ao capitão um nó feito com cordame de cada posto do convés.',target:3}
+    })[id]||null;
+  },
+  normalizeOfficerTrophies(raw){
+    return Object.fromEntries(this.officers().map(o=>[o.id,raw?.[o.id]===true]));
+  },
+  personalQuestProgress(s){
+    const q=this.personalQuest(s?.officerId);
+    if(!q||s.contractId)return null;
+    const owned=s.profile?.officerTrophies?.[s.officerId]===true;
+    let progress=0,detail='';
+    if(s.officerId==='gunner'){
+      progress=Math.min(2,s.officerQuestCounters?.size||0);detail=progress+'/2 contrabaterias';
+    }else if(s.officerId==='carpenter'){
+      progress=Math.min(20,Math.floor((s.officerRepairTotal||0)/Math.max(1,s.maxShipHP||1)*100+1e-8));detail=progress+'/20% reparado';
+    }else if(s.officerId==='navigator'){
+      const charts=Math.min(3,s.surveyPaid?.size||0),islands=Math.min(1,s.islandVisits?.size||0);
+      progress=charts+islands;detail=charts+'/3 marcos · '+islands+'/1 ilha';
+    }else if(s.officerId==='boatswain'){
+      const approvals=Math.min(2,(s.officerOpinions||[]).filter(e=>e.sign>0).length),inspired=s.crewMorale>=85;
+      progress=approvals+(inspired?1:0);detail=approvals+'/2 aprovações · moral '+Math.floor(s.crewMorale||0)+'/85';
+    }
+    return {...q,progress,detail,owned,ready:progress>=q.target};
+  },
+  personalQuestReward(profile,opts){
+    const id=opts?.officerId,q=this.personalQuest(id),progress=opts?.officerQuest;
+    if(!q||!progress||opts.officerContract||opts.contractInstance||
+       !['mission','sandbox'].includes(opts.mode))return null;
+    const trophies=this.normalizeOfficerTrophies(profile.officerTrophies);
+    const completed=!trophies[id]&&progress.progress===q.target&&
+        (opts.won||(opts.withdrawn&&opts.officerElapsed>=30));
+    if(completed){trophies[id]=true;profile.officerTrophies=trophies;}
+    return {...q,detail:String(progress.detail||''),progress:Math.min(q.target,Math.max(0,Number(progress.progress)||0)),
+        owned:trophies[id],completed:!!completed};
+  },
   officerExperience(profile,opts){
     const o=this.officer(opts?.officerId);
     if(!o||opts.contractInstance||opts.officerContract||!['mission','sandbox'].includes(opts.mode))return null;
