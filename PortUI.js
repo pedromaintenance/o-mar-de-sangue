@@ -775,7 +775,7 @@ const SEA_PORT_UI = {
         const identity=SEA_GUNNERY.officerIdentity(o.id);
         return this.button('officer:'+o.id,(identity?.name||o.name).toUpperCase()+' · N'+o.rank,
           o.name+' · '+(o.next===null?'MESTRE · ':o.xp+'/'+o.next+' XP · ')+o.effect+
-          ' · '+(identity?.trait||'')+'. '+(identity?.bio||'')+(active?.id===o.id?' · A BORDO':''),o.icon,active?.id===o.id?'port-choice--primary':'');
+          ' · '+(identity?.trait||'')+'. '+(identity?.bio||'')+' '+SEA_GUNNERY.officerAffinity(o.id)+(active?.id===o.id?' · A BORDO':''),o.icon,active?.id===o.id?'port-choice--primary':'');
       }).join('')+
         this.button('officer:none','DISPENSAR OFICIAL','Navegar sem bônus de oficial','×','')+
         '</section><div class="port-page__foot">'+this.button('menu','VOLTAR AO PORTO','','←','port-choice--return')+'</div></main>';
@@ -1075,7 +1075,8 @@ const SEA_PORT_UI = {
       ['CANHÕES','SEGURE Q/E ou ESPAÇO até a salva sair (2 s no início). Soltar antes CANCELA. Segurar após o tiro não recarrega: solte e pressione novamente.'],
       ['CONTRABATERIA','Acerte os navios comuns nos 40% finais de sua preparação para interromper a salva. Cada alvo só pode ser interrompido uma vez a cada 5 s. Chefes e monstros são imunes.'],
       ['DOUTRINAS INIMIGAS','No mar comum: corsários antecipam sua trajetória (+15% saque), bombardeiros mantêm distância (+20%), galeões reduzem a marcha ao preparar salvas (+25%) e aríetes investem com maior aceleração quando alinhados (+20%). Contratos roteirizados, monstros e chefes conservam suas regras.'],
-      ['VOZES DO CONVÉS','Cada oficial tem nome, personalidade e dois acontecimentos narrativos ligados às suas funções. Cada acontecimento ocorre uma vez por viagem, recupera até 4 pontos de moral e é registrado no relatório. Não há custo, ouro extra ou interrupção da navegação.'],
+      ['LEALDADE','Oficiais começam cada viagem com 60 de lealdade. Decisões afins: +10 lealdade e +3 moral; discordâncias: -10 lealdade e -6 moral, até 8 reações por viagem. A partir de 80, seus acontecimentos recuperam 6 moral; até 30, recuperam 2; nos demais casos, 4. A indicação L nas escolhas antecipa o efeito. Sem deserção, perda de XP ou alteração de ouro.'],
+      ['VOZES DO CONVÉS','Cada oficial tem nome, personalidade e dois acontecimentos narrativos ligados às suas funções. Cada acontecimento ocorre uma vez por viagem, recupera 2, 4 ou 6 pontos de moral conforme a lealdade e é registrado no relatório. Não há custo, ouro extra ou interrupção da navegação.'],
       ['OFICIAIS','Na tela do porto, abra TRIPULAÇÃO para escolher gratuitamente um oficial por viagem. A escolha dura até recarregar a página, mas a experiência é permanente. Vitória: 20 XP + até 10 por feitos; retirada: 10 + feitos; derrota: 5 + feitos. Retirada e derrota exigem 30s de viagem e ao menos um abate, ilha ou rendição. Níveis 2 (30 XP) e 3 (75 XP); o terceiro desbloqueia uma habilidade avançada. Contratos e laboratórios não concedem XP.'],
       ['MORAL A BORDO','Cada viagem começa com moral 70. Danos reais ao casco reduzem a moral; saques, abates diretos, rendições e primeiras decisões nas ilhas recuperam. Após 10s sem dano em mar sereno, a moral volta gradualmente até 70. A partir de 85: +10% dano dos canhões; abaixo de 35: -10%. Sem custos extras ou deserções.'],
       ['MORAL E RENDIÇÃO','No Mar Sem Fim, a moral acompanha o percentual de casco restante, menos 15 pontos por sistema avariado. Com 45 ou menos o inimigo foge e para de atirar; com 20 ou menos baixa a bandeira. Aproxime-se devagar e aceite a rendição para recolher um baú com 25% de saque adicional. Não conta como afundamento. Chefes, monstros, aliados traídos e contratos não participam.'],
@@ -1219,8 +1220,13 @@ const SEA_PORT_UI = {
       '<h2>VOZES DO CONVÉS</h2><ol>'+officerChronicle.map(e=>'<li><strong>'+this.text(e.officer+' · '+e.title)+
         '</strong><span>'+this.text(e.text)+' · '+this.text(e.time)+'s · +'+this.text(Math.round(e.morale*10)/10)+' moral</span></li>').join('')+
       '</ol></section>':'';
+    const opinions=Array.isArray(r.officerOpinions)?r.officerOpinions.slice(0,8):[];
+    const opinionsHtml=opinions.length?'<section class="port-chronicle" aria-label="Dilemas do capitão">'+
+      '<h2>DILEMAS DO CAPITÃO</h2><ol>'+opinions.map(e=>'<li><strong>'+this.text(e.choice)+' · '+(e.sign>0?'APROVAÇÃO':'DISCORDÂNCIA')+
+      '</strong><span>'+this.text(e.line)+' · Lealdade '+this.text((e.delta>=0?'+':'')+e.delta)+' · Moral '+this.text((e.morale>=0?'+':'')+Math.round(e.morale*10)/10)+'</span></li>').join('')+'</ol></section>':'';
     const data=[
       ...(officer?[[ 'OFICIAL A BORDO',officerIdentity?officerIdentity.name+' · '+officer.name:officer.name ],
+        ...(Number.isFinite(r.officerLoyalty)?[[ 'LEALDADE FINAL DO OFICIAL',r.officerLoyalty ]]:[]),
         ...(r.officerProgress?[[ 'EXPERIÊNCIA DO OFICIAL','+'+r.officerProgress.earned+' XP · N'+r.officerProgress.rank+' · '+r.officerProgress.xp+'/75'+(r.officerProgress.promoted?' · PROMOVIDO':'') ]]:[])]:[]),
       ...(r.contractTitle?[[r.contractTitle,r.contractCompleted?(r.contractCapture?'CONTRATO CUMPRIDO':isHunt?'ALVO ABATIDO':'ENTREGUE'):
         r.contractEscaped?'FUGIU':r.contractSeized?'APREENDIDA':'NÃO ENTREGUE'],
@@ -1271,7 +1277,7 @@ const SEA_PORT_UI = {
         (r.contractDiagnostics?.benchmark?'O navio e a missão foram simulados.':'O equipamento real do capitão foi utilizado.')+'</p>':'')+'</div>'+
       '<div class="port-result-grid">'+data.map(([title,value])=>
         '<div><span>'+this.text(title)+'</span><strong>'+(typeof value==='string'?this.text(value):this.num(value))+'</strong></div>').join('')+
-      '</div>'+chronicleHtml+officerHtml+'<div class="port-result-actions">'+
+      '</div>'+chronicleHtml+officerHtml+opinionsHtml+'<div class="port-result-actions">'+
       (r.laboratory&&r.contractDiagnostics?
         this.button('export-ct001','EXPORTAR TESTE CT-001 (JSON)',
           'Distância, tempo, resultado e recompensa simulada · sem alterar o save','↓',''):'')+

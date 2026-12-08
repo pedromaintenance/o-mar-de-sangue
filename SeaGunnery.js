@@ -60,6 +60,62 @@ const SEA_GUNNERY = Object.freeze({
       boatswain:{name:'Dália Corda-Firme',trait:'Solidária e intransigente',bio:'Contramestre que conhece o preço de cada mão a bordo. Não admite que a coragem seja confundida com desperdício de vidas.'}
     })[id]||null;
   },
+  officerAffinity(id){
+    return ({
+      gunner:'Valoriza acordos comerciais com a Corte; condena vender vidas, devastação e pactos com o Culto.',
+      carpenter:'Apoia os Sobreviventes e a preservação dos abrigos; rejeita devastação e o Culto.',
+      navigator:'Valoriza cartas e rotas; rejeita a destruição de marcos e pactos com o Culto.',
+      boatswain:'Apoia os Sobreviventes; rejeita a Corte e o Culto quando fortalecidos pelas decisões.'
+    })[id]||'';
+  },
+  officerOpinion(s,choice){
+    if(!s?.officerId||s.contractId||!Number.isFinite(s.officerLoyalty)||!choice||choice.contractAction)return null;
+    const id=s.officerId,identity=this.officerIdentity(id);
+    if(!identity)return null;
+    // Use explicit political beneficiaries, including formula-only echoes.
+    const formula=typeof choice.formula==='string'?choice.formula:'';
+    const factions=['sobreviventes','corte','culto'];
+    const codes={FS:'sobreviventes',FC:'corte',FD:'culto'};
+    const inferred=[...new Set(formula.split(',').map(x=>/^([A-Z]{2}):([0-9]+(?:\.\d+)?)$/.exec(x.trim())).filter(m=>m&&codes[m[1]]&&Number(m[2])>0).map(m=>codes[m[1]]))];
+    const faction=factions.includes(choice.faction)?choice.faction:inferred.length===1?inferred[0]:null;
+    const exploitation=['parley_2','parley_5','refugees_2','refugees_5','ritual_5','echo_ref_inform_2','echo_ref_inform_4','echo_ref_shelter_4','echo_ritual_free_4','echo_ritual_free_5','echo_convoy_hide_5','echo_ritual_pact_4'].includes(choice.id)||
+      (choice.politicalEvent==='refugees'&&choice.id==='inform');
+    const maps=Number(choice.radar)>0||/(?:^|,)R:[1-9]\d*(?:\.\d+)?(?:,|$)/.test(formula);
+    let sign=0,reason='';
+    if(id==='gunner'){
+      if(exploitation||choice.destroysIsland===true||faction==='culto'){sign=-1;reason='Não vendemos gente nem a própria nau por um punhado de pólvora.';}
+      else if(faction==='corte'){sign=1;reason='Um acordo comercial calculado vale mais que uma salva perdida.';}
+    }else if(id==='carpenter'){
+      if(choice.destroysIsland===true||faction==='culto'){sign=-1;reason='O que destruímos hoje pode ser o abrigo que faltará amanhã.';}
+      else if(faction==='sobreviventes'){sign=1;reason='É assim que se mantém gente viva nesta costa.';}
+    }else if(id==='navigator'){
+      if(choice.destroysIsland===true||faction==='culto'){sign=-1;reason='Cada marco perdido é uma rota a menos para quem vem depois.';}
+      else if(maps){sign=1;reason='Uma carta compartilhada abre mais caminhos do que um canhão.';}
+    }else if(id==='boatswain'){
+      if(faction==='sobreviventes'){sign=1;reason='Aqueles que vivem do convés não podem abandonar uns aos outros.';}
+      else if(faction==='corte'||faction==='culto'||exploitation){sign=-1;reason='Não entregarei o povo do convés aos senhores da costa ou do abismo.';}
+    }
+    if(!sign)return null;
+    const next=Math.max(0,Math.min(100,s.officerLoyalty+sign*10));
+    return {officer:identity.name,sign,delta:next-s.officerLoyalty,next,morale:sign>0?3:-6,line:reason};
+  },
+  recordOfficerOpinion(s,choice,islandId){
+    if(s?.ended||s?.sinking||!Array.isArray(s?.officerOpinions)||!Number.isFinite(s.crewMorale)||
+       islandId==null||s.officerOpinions.some(e=>e.islandId===islandId)||s.officerOpinions.length>=8)return null;
+    const o=this.officerOpinion(s,choice);
+    if(!o)return null;
+    s.officerLoyalty=o.next;
+    const before=s.crewMorale;
+    s.crewMorale=Math.max(0,Math.min(100,before+o.morale));
+    const entry={...o,morale:s.crewMorale-before,islandId,choice:String(choice.name||choice.id||'Decisão'),
+      time:Math.floor(s.elapsed||0)};
+    s.officerOpinions.push(entry);
+    s.officerNotice={title:o.sign>0?'OFICIAL APROVA':'OFICIAL DISCORDA',until:(s.elapsed||0)+6};
+    return entry;
+  },
+  officerEventMorale(loyalty){
+    return !Number.isFinite(loyalty)?4:loyalty>=80?6:loyalty<=30?2:4;
+  },
   officerEvents(id){
     return ({
       gunner:[
@@ -88,7 +144,7 @@ const SEA_GUNNERY = Object.freeze({
     const event=this.officerEvents(s.officerId).find(e=>e.trigger===trigger);
     if(!event||s.officerChronicle.some(e=>e.id===event.id)||s.officerChronicle.length>=2)return null;
     const before=s.crewMorale;
-    s.crewMorale=Math.min(100,before+4);
+    s.crewMorale=Math.min(100,before+this.officerEventMorale(s.officerLoyalty));
     const entry={id:event.id,officer:identity.name,title:event.title,text:event.line,
       time:Math.floor(s.elapsed),morale:s.crewMorale-before};
     s.officerChronicle.push(entry);

@@ -337,6 +337,8 @@ const SEA_ISLANDS = {
         if(!s.islandVisits.has(s.islandSelected.id)&&choice.destroysIsland!==true&&
            Number.isFinite(s.crewMorale)&&typeof SEA_GUNNERY!=='undefined')
             SEA_GUNNERY.playerMoraleChange?.(s,8);
+        const opinion=s.officerId&&typeof SEA_GUNNERY!=='undefined'?
+            SEA_GUNNERY.recordOfficerOpinion?.(s,choice,s.islandSelected.id):null;
         if(s.officerId==='navigator'&&choice.destroysIsland!==true&&typeof SEA_GUNNERY!=='undefined')
             SEA_GUNNERY.recordOfficerEvent?.(s,'island');
         s.islandVisits.add(s.islandSelected.id);
@@ -367,7 +369,8 @@ const SEA_ISLANDS = {
         const result=choice.formula?
             'O pacto foi firmado. O navio carrega as consequências.':
             changes.join('  ·  ')||'Os ventos mudaram.';
-        s.islandOutcome=choice.outcome?choice.outcome+'\n'+result:result;
+        s.islandOutcome=(choice.outcome?choice.outcome+'\n'+result:result)+
+            (opinion?'\n'+opinion.officer+': '+(opinion.sign>0?'APROVA':'DISCORDA')+' · Lealdade '+(opinion.delta>=0?'+':'')+opinion.delta+' · Moral '+(opinion.morale>=0?'+':'')+Math.round(opinion.morale*10)/10:'');
         s.lastDamageTime=s.time.now;
         s.updateHUD();
         if(s.drawHullScars)s.drawHullScars();
@@ -508,10 +511,14 @@ const SEA_ISLANDS = {
                 const choice=actions[i];
                 const quote=choice.formula&&typeof SEA_ISLAND_RULES!=='undefined'?
                     SEA_ISLAND_RULES.preview(s,choice):null;
-                const hint=quote?this.decisionHint(choice,quote):
+                let hint=quote?this.decisionHint(choice,quote):
                     ((type==='parley'||event)&&choice.faction
                     ? '['+this.factionLabels[choice.faction]+'] '+choice.hint
                     : choice.hint);
+                const opinion=s.officerId&&typeof SEA_GUNNERY!=='undefined'?
+                    SEA_GUNNERY.officerOpinion?.(s,choice):null;
+                // Short prefix in existing detail row; never hide the cost or beneficiary.
+                if(opinion)hint='[L '+(opinion.delta>=0?'+':'')+opinion.delta+'] '+(hint||'');
                 const compact=actions.length>=4;
                 this.screenButton(s,root,x,top+(compact?327+i*49:385+i*72),
                     width-48,compact?45:63,choice.name,hint,i,

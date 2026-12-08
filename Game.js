@@ -634,6 +634,7 @@ class Game extends Phaser.Scene {
         this.surrenderCaptures=0;
         this.crewMorale=SEA_GUNNERY.officer?.(this.officerId,this.officerXP)?.morale||70;this.crewLastHit=0;
         this.officerChronicle=[];this.officerNotice=null;this.officerRepairTotal=0;
+        this.officerLoyalty=this.officerId?60:null;this.officerOpinions=[];
         this.impactMessage = null; this.pauseElements = null; this.huntKills=0;
         this.sandboxKrakenTriggered = false; // Kraken atualmente desperto no sandbox.
         this.sandboxDagonTriggered = false;
@@ -2673,7 +2674,8 @@ class Game extends Phaser.Scene {
             const factor=SEA_GUNNERY.playerMoraleFactor?.(this.crewMorale)??1;
             const officer=SEA_GUNNERY.officer?.(this.officerId,this.officerXP);
             const text='MORAL '+Math.floor(this.crewMorale)+'% · '+(factor>1?'INSPIRADA +10% DANO':factor<1?'ABALADA -10% DANO':'FIRME')+
-                (officer?'\nOFICIAL: '+(SEA_GUNNERY.officerIdentity?.(officer.id)?.name||officer.name).toUpperCase()+' · N'+officer.rank:'')+
+                (officer?'\nOFICIAL: '+(SEA_GUNNERY.officerIdentity?.(officer.id)?.name||officer.name).toUpperCase()+' · N'+officer.rank+
+                    (Number.isFinite(this.officerLoyalty)?' · L '+this.officerLoyalty:''):'')+
                 (this.officerNotice?.until>this.elapsed?'\n✦ '+this.officerNotice.title:'');
             if(this.crewReadout.text!==text)this.crewReadout.setText(text);
             const color=factor>1?'#a9d6bc':factor<1?'#e5a0a0':'#d6c4a8';
@@ -2885,6 +2887,8 @@ class Game extends Phaser.Scene {
         report.contractEffectPreview=laboratory&&won?
             SEA_CONTRACT_EFFECTS.describeRoute(this.contract?.route):null;
         report.officerChronicle=(this.officerChronicle||[]).slice(0,2).map(entry=>({...entry}));
+        report.officerOpinions=(this.officerOpinions||[]).slice(0,8).map(entry=>({...entry}));
+        report.officerLoyalty=this.officerId?this.officerLoyalty:null;
         report.politicalChronicle=(this.politicalEvents||[]).slice(0,8).map(entry=>({
             text:String(entry.text||''),terms:String(entry.terms||'')
         }));
