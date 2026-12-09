@@ -70,8 +70,63 @@ const SEA_ATLAS = {
         }
         return null;
     },
+    rescueDilemmaChoices(s){
+        const harbor=(s.islands||[]).filter(i=>!i.destroyed&&['demeter','monastery'].includes(i.kind))
+            .sort((a,b)=>Math.hypot(a.x-s.player.x,a.y-s.player.y)-Math.hypot(b.x-s.player.x,b.y-s.player.y))[0]||null;
+        return [
+            {id:'rescue_welcome',name:'ACOLHER OS NÁUFRAGOS',hint:'+5 Sobreviventes · +5 moral',faction:'sobreviventes',reputation:5,morale:5},
+            {id:'rescue_escort',name:'ESCOLTAR ATÉ UM ABRIGO',hint:harbor?'+12 Sobreviventes · +3 moral na chegada':'Nenhum abrigo seguro disponível',faction:'sobreviventes',reputation:12,morale:3,harbor,disabled:!harbor},
+            {id:'rescue_court',name:'ENTREGAR OS NÁUFRAGOS À CORTE',hint:'+8 Corte · -5 moral',faction:'corte',reputation:8,morale:-5}
+        ];
+    },
+    beginRescueDilemma(s){
+        const r=s.rescueState,entry=r?.chronicle?.at(-1);
+        if(!r||s.ended||s.sinking||s.islandDocked||r.pending||r.escort||entry?.result!=='rescued'||entry.decision)return false;
+        r.pending={entry,index:r.spawned};return true;
+    },
+    rescuePoliticalEffect(s,choice,entry,index){
+        const faction=choice.faction;
+        s.alignment={...s.alignment,[faction]:Math.min(100,Math.max(0,(Number(s.alignment?.[faction])||0)+choice.reputation))};
+        if(typeof SEA_GUNNERY!=='undefined'){
+            SEA_GUNNERY.playerMoraleChange?.(s,choice.morale);
+            SEA_GUNNERY.recordOfficerOpinion?.(s,choice,'rescue:'+index);
+        }
+        entry.decision=choice.id;entry.decisionStatus='completed';
+    },
+    chooseRescueDilemma(s,id){
+        const r=s.rescueState,pending=r?.pending;
+        if(!pending||s.ended||s.sinking)return false;
+        if(id==='defer'){
+            pending.entry.decision='defer';pending.entry.decisionStatus='closed';r.pending=null;return true;
+        }
+        const choice=this.rescueDilemmaChoices(s).find(c=>c.id===id&&!c.disabled);
+        if(!choice)return false;
+        r.pending=null;
+        if(id==='rescue_escort'){
+            pending.entry.decision=id;pending.entry.decisionStatus='underway';
+            r.escort={entry:pending.entry,index:pending.index,choice,harbor:choice.harbor,
+                x:choice.harbor.x,y:choice.harbor.y,title:'ESCOLTA · ABRIGO SEGURO',
+                expires:s.elapsed+60,hold:0,condition:'SIGA PARA O ABRIGO'};
+        }else this.rescuePoliticalEffect(s,choice,pending.entry,pending.index);
+        return true;
+    },
+    updateRescueEscort(s,dt){
+        const r=s.rescueState,a=r?.escort;
+        if(!a||s.ended||s.sinking||s.pausedByCaptain||s.atlasOpen||s.islandDocked||!Number.isFinite(dt)||dt<=0)return null;
+        if(s.elapsed>=a.expires||a.harbor.destroyed||!(s.islands||[]).includes(a.harbor)){
+            a.entry.decisionStatus='failed';r.escort=null;return {kind:'escortFailed',active:a};
+        }
+        const distance=Math.hypot(s.player.x-a.x,s.player.y-a.y),speed=Math.hypot(s.playerVelocity?.x??Infinity,s.playerVelocity?.y??Infinity);
+        const hostile=(s.enemies||[]).some(e=>!e.dead&&!e.neutral&&!e.captured&&!e.boardingDisabled&&
+            !(e.type==='olho_dagon'&&e.eyeHidden)&&Math.hypot(e.x-s.player.x,e.y-s.player.y)<170);
+        a.condition=distance>a.harbor.radius+125?'SIGA PARA O ABRIGO':speed>70||s.impulseRemaining>0?'DESACELERE':hostile?'AFASTE OS INIMIGOS':'SALVANDO';
+        a.hold=a.condition==='SALVANDO'?Math.min(3,a.hold+Math.min(dt,.05)):0;
+        if(a.hold<3-1e-8)return null;
+        this.rescuePoliticalEffect(s,a.choice,a.entry,a.index);r.escort=null;
+        return {kind:'escortCompleted',active:a};
+    },
     rescueHint(s){
-        const a=s.rescueState?.active,p=s.player;
+        const a=s.rescueState?.active||s.rescueState?.escort,p=s.player;
         if(!a||!p)return null;
         const dx=a.x-p.x,dy=a.y-p.y,dist=Math.hypot(dx,dy);
         const bearing=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;
@@ -82,6 +137,8 @@ const SEA_ATLAS = {
         const r=s.rescueState;
         if(!r||s.ended||s.sinking||s.pausedByCaptain||s.atlasOpen||s.islandDocked||
            !Number.isFinite(dt)||dt<=0||!Number.isFinite(s.elapsed))return null;
+        if(r.pending)return null;
+        if(r.escort)return this.updateRescueEscort(s,dt);
         if(!r.active){
             if(r.spawned>=this.rescueTypes.length||s.elapsed<r.nextAt||s.horrorState?.active)return null;
             const spot=this.rescueSpot(s,r.spawned);
@@ -141,7 +198,7 @@ const SEA_ATLAS = {
         const h=s.horrorState;
         if(!h||s.ended||s.sinking||s.pausedByCaptain||s.atlasOpen||s.islandDocked||!Number.isFinite(s.elapsed))return null;
         if(!h.active){
-            if(h.spawned>=this.horrorTypes.length||s.elapsed<h.nextAt||s.rescueState?.active||
+            if(h.spawned>=this.horrorTypes.length||s.elapsed<h.nextAt||s.rescueState?.active||s.rescueState?.pending||s.rescueState?.escort||
                (s.enemies||[]).some(e=>!e.dead&&e.boss))return null;
             const type=this.horrorTypes[h.spawned];
             const enemy=s.spawnEnemy?.(type.type,320,{strictSpawn:true,forcedHostile:true});
@@ -179,6 +236,9 @@ const SEA_ATLAS = {
     // A voyage may end before the next event tick. Record the unfinished
     // operation exactly once, without paying its bonus or inventing a kill.
     finishEmergent(s){
+        const r=s.rescueState;
+        if(r?.pending){r.pending.entry.decision='defer';r.pending.entry.decisionStatus='closed';r.pending=null;}
+        if(r?.escort){r.escort.entry.decisionStatus='failed';r.escort=null;}
         for(const [state,kind] of [[s.rescueState,'rescue'],[s.horrorState,'horror']]){
             if(!state?.active)continue;
             const a=state.active;

@@ -78,7 +78,7 @@ const SEA_GUNNERY = Object.freeze({
     const codes={FS:'sobreviventes',FC:'corte',FD:'culto'};
     const inferred=[...new Set(formula.split(',').map(x=>/^([A-Z]{2}):([0-9]+(?:\.\d+)?)$/.exec(x.trim())).filter(m=>m&&codes[m[1]]&&Number(m[2])>0).map(m=>codes[m[1]]))];
     const faction=factions.includes(choice.faction)?choice.faction:inferred.length===1?inferred[0]:null;
-    const exploitation=['parley_2','parley_5','refugees_2','refugees_5','ritual_5','echo_ref_inform_2','echo_ref_inform_4','echo_ref_shelter_4','echo_ritual_free_4','echo_ritual_free_5','echo_convoy_hide_5','echo_ritual_pact_4'].includes(choice.id)||
+    const exploitation=['rescue_court','parley_2','parley_5','refugees_2','refugees_5','ritual_5','echo_ref_inform_2','echo_ref_inform_4','echo_ref_shelter_4','echo_ritual_free_4','echo_ritual_free_5','echo_convoy_hide_5','echo_ritual_pact_4'].includes(choice.id)||
       (choice.politicalEvent==='refugees'&&choice.id==='inform');
     const maps=Number(choice.radar)>0||/(?:^|,)R:[1-9]\d*(?:\.\d+)?(?:,|$)/.test(formula);
     let sign=0,reason='';
@@ -86,11 +86,11 @@ const SEA_GUNNERY = Object.freeze({
       if(exploitation||choice.destroysIsland===true||faction==='culto'){sign=-1;reason='Não vendemos gente nem a própria nau por um punhado de pólvora.';}
       else if(faction==='corte'){sign=1;reason='Um acordo comercial calculado vale mais que uma salva perdida.';}
     }else if(id==='carpenter'){
-      if(choice.destroysIsland===true||faction==='culto'){sign=-1;reason='O que destruímos hoje pode ser o abrigo que faltará amanhã.';}
+      if(choice.id==='rescue_court'||choice.destroysIsland===true||faction==='culto'){sign=-1;reason='O que destruímos hoje pode ser o abrigo que faltará amanhã.';}
       else if(faction==='sobreviventes'){sign=1;reason='É assim que se mantém gente viva nesta costa.';}
     }else if(id==='navigator'){
       if(choice.destroysIsland===true||faction==='culto'){sign=-1;reason='Cada marco perdido é uma rota a menos para quem vem depois.';}
-      else if(maps){sign=1;reason='Uma carta compartilhada abre mais caminhos do que um canhão.';}
+      else if(maps||choice.id==='rescue_escort'){sign=1;reason='Uma carta compartilhada abre mais caminhos do que um canhão.';}
     }else if(id==='boatswain'){
       if(faction==='sobreviventes'){sign=1;reason='Aqueles que vivem do convés não podem abandonar uns aos outros.';}
       else if(faction==='corte'||faction==='culto'||exploitation){sign=-1;reason='Não entregarei o povo do convés aos senhores da costa ou do abismo.';}

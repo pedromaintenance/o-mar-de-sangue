@@ -230,8 +230,35 @@ const SEA_ISLANDS = {
         this.render(s);
         return true;
     },
+    openRescueDilemma(s){
+        if(!SEA_ATLAS.beginRescueDilemma(s))return false;
+        s.touchReset();s.resetCannonCharge?.();
+        s.playerVelocity.x=0;s.playerVelocity.y=0;s.speed=0;
+        s.islandDocked=true;s.islandSelected={kind:'rescueDilemma'};
+        s.islandOutcome='';s.islandError='';s.islandChoiceIndex=0;
+        s.anchorButton?.setVisible(false);s.anchorText?.setVisible(false);
+        s.anchorHint?.setVisible(false);s.anchorPulse?.clear();
+        this.render(s);return true;
+    },
+    renderRescueDilemma(s){
+        const x=SEA_VIEW.width/2,y=SEA_VIEW.height/2,width=660;
+        const root=s.add.container(0,0).setScrollFactor(0).setDepth(430);
+        s.islandOverlay=root;s.islandOptions=[];
+        root.add(s.add.rectangle(x,y,SEA_VIEW.width,SEA_VIEW.height,0x05080b,.94));
+        root.add(s.add.rectangle(x,y,width,560,0x101719,.995).setStrokeStyle(2,0x957356));
+        const label=(yy,t,size,color)=>root.add(s.add.text(x,yy,t,{fontFamily:'Georgia',fontSize:size,color,align:'center',wordWrap:{width:width-45}}).setOrigin(.5));
+        label(135,'O DESTINO DOS NÁUFRAGOS','26px','#e6d0b2');
+        label(200,'Os resgatados temem voltar aos senhores da Corte. A tripulação aguarda a decisão do capitão. O prêmio do resgate já está reservado para a liquidação.','17px','#e5d3bc');
+        SEA_ATLAS.rescueDilemmaChoices(s).forEach((choice,i)=>{
+            const opinion=typeof SEA_GUNNERY!=='undefined'&&SEA_GUNNERY.officerOpinion?.(s,choice);
+            const hint=choice.hint+(opinion&&!choice.disabled&&(s.officerOpinions?.length||0)<8?' · L '+(opinion.delta>=0?'+':'')+opinion.delta:'');
+            this.screenButton(s,root,x,300+i*82,width-48,69,choice.name,hint,i,!!choice.disabled,choice);
+        });
+        this.screenButton(s,root,x,570,width-48,49,'ENCERRAR SEM ACORDO','Sem benefício político adicional',-1);
+    },
     close(s) {
         if(!s.islandDocked)return;
+        if(s.islandSelected?.kind==='rescueDilemma')SEA_ATLAS.chooseRescueDilemma(s,'defer');
         if(s.islandOverlay){s.islandOverlay.destroy(true);s.islandOverlay=null;}
         const leaveFx=s.islandDepartureFx, leaveAt=s.islandSelected;
         s.islandDocked=false;s.islandSelected=null;s.islandOptions=[];s.islandOutcome='';
@@ -244,6 +271,10 @@ const SEA_ISLANDS = {
     },
     apply(s,choice) {
         if(!s.islandDocked||s.islandOutcome||!choice||!s.islandSelected)return false;
+        if(s.islandSelected.kind==='rescueDilemma'){
+            if(!SEA_ATLAS.chooseRescueDilemma(s,choice.id))return false;
+            this.close(s);s.announce?.(choice.id==='rescue_escort'?'ESCOLTA INICIADA · CONSULTE O RADAR':'DECISÃO REGISTRADA NO DIÁRIO');return true;
+        }
         if(choice.contractAction){
             const result=SEA_CONTRACTS.apply(s,choice);
             if(result){SEA_AUDIO.play('gold',.55);this.render(s);}
@@ -447,6 +478,7 @@ const SEA_ISLANDS = {
         const island=s.islandSelected;
         if(!island)return;
         const type=island.kind;
+        if(type==='rescueDilemma')return this.renderRescueDilemma(s);
         const event=typeof SEA_POLITICAL_EVENTS!=='undefined'?
             SEA_POLITICAL_EVENTS.encounter(s,island):null;
         const x=SEA_VIEW.width/2,ymid=SEA_VIEW.height/2;

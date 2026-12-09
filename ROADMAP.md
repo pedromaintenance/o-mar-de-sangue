@@ -2,7 +2,7 @@
 
 **Identidade:** horror naval, horror cósmico e conflito político no universo da **Carcaça**.  
 **Plataforma atual:** jogo web estático (GitHub Pages), PWA offline, Phaser + porto HTML/CSS.  
-**Atualização:** 8 de dezembro de 2026.  
+**Atualização:** 9 de dezembro de 2026.  
 **Fase do produto:** **PRÉ-ALFA**. GitHub Pages é ambiente público de testes, **não lançamento comercial**.  
 
 ## Política de desenvolvimento — pré-alfa (decisão de produto de 26/10/2026)
@@ -13,9 +13,9 @@
 - **Limite da regra:** ao entrar em beta com testadores externos, reavaliar política de resets; no lançamento efetivo, formalizar compatibilidade e migração de saves.
 - **Definição de pronto:** uma entrega precisa ser jogável, passar regressões e ter riscos conhecidos declarados. Checklists históricos que exigem preservação do save v4 descrevem decisões das versões antigas, e **não têm precedência** sobre esta política.
 
-## Roadmap vigente — v192 e próximos ciclos
+## Roadmap vigente — v193 e próximos ciclos
 
-**Versão entregue para testes: v192 — Base Sólida II (interface e regressões).** Este quadro substitui a ordem vigente da auditoria v121, preservada abaixo como histórico. Publicação direta na main para teste pré-alfa; aceite de qualidade continua condicionado ao CI completo e playtest.
+**Versão entregue para testes: v193 — Dilemas da Maré.** Este quadro substitui a ordem vigente da auditoria v121, preservada abaixo como histórico. Publicação direta na main para teste pré-alfa; aceite de qualidade continua condicionado ao CI completo e playtest.
 
 | Versão | Entrega | Estado |
 |---|---|---|
@@ -25,9 +25,10 @@
 | v188–v189 | Galeria, diário persistente e socorro em alto-mar | Integrados; QA completo pendente |
 | v190 | A Nau sem Bandeira e O Coro dos Afogados; alvos reais, pulso de maldição, radar, relatório e recompensa | Implementado; CI e playtest pendentes |
 | v191 | Base Sólida: operações emergentes e interface | CI concluído: 28/33 workflows aprovados; browser de eventos aprovado |
-| v192 | **Base Sólida II: interface e regressões dos sete atalhos** | Correções implementadas; CI da v192 pendente |
-| v193 | Dilemas da Maré: decisões após salvamentos | Próximo ciclo, condicionado a P0 verde |
-| v194 | Horrores Viscerais: identidade visual e sonora; revisão de performance | Planejado |
+| v192 | Base Sólida II: interface e regressões dos sete atalhos | CI concluído: 33/33 workflows verdes |
+| v193 | **Dilemas da Maré: decisões após salvamentos** | Implementado; CI/playtest pendentes |
+| v194 | Horrores Viscerais: identidade visual e sonora; revisão de performance | Próximo ciclo, condicionado a P0 verde |
+| v195 | Registro ampliado de decisões e consequências políticas | Planejado |
 
 ### v190 — escopo e critérios de aceite
 
@@ -49,11 +50,17 @@
 - Tripulação ocupa a linha completa no porto, com descrição legível. HUD de eventos evita escritas repetidas de visibilidade. Testes ampliados para recrutamento, galeria, capturas de tela, HUD de socorro/pulso, expiração e retorno com operação pendente.
 - Sem alterações no save ou economia. O CI da v192 e o novo percurso browser precisam concluir antes de declarar P0 verde. Não antecipar conteúdo narrativo enquanto o gate estiver vermelho.
 
-### v193 — Dilemas da Maré (próximo ciclo, condicionado)
-1. Conferir os 33 workflows e a regressão integrada da v192. Se houver falha, corrigir primeiro; não declarar QA aprovado por testes direcionados.
-2. Com P0 verde, implementar um dilema após salvamento: acolher (+moral e afinidade dos Sobreviventes), escoltar (objetivo de chegada seguro) ou entregar à Corte (reputação e reação dos oficiais). Valores serão definidos após revisar as regras de facção. Uma decisão por operação, sem duplicar prêmio do resgate.
-3. Interface acessível por toque, teclado e controle, com pausa de simulação enquanto houver escolha explícita; testar bloqueio, cancelamento, abandono, persistência e liquidação. Medir custo de frame e revisar o HUD.
-4. Publicar, atualizar roadmap e priorizar v194 (VFX/sonoplastia) apenas após estabilização. Manter Phaser/Playwright; adiar novas dependências até justificativa técnica.
+### v193 — Dilemas da Maré: execução
+- Gate v192 confirmado: 33/33 workflows concluídos com sucesso, zero falhas e zero pendências.
+- Após salvamento no Mar Sem Fim, modal reutiliza toque, teclado e controle das ilhas e pausa a simulação. Acolher: +5 reputação Sobreviventes e +5 moral. Entregar à Corte: +8 Corte e -5 moral. Escoltar: +12 Sobreviventes e +3 moral apenas ao chegar ao templo/mosteiro seguro mais próximo, com prazo de 60s e permanência de 3s em baixa velocidade sem hostis. Sem abrigo, opção indisponível.
+- Reações dos oficiais seguem limites existentes; nenhum novo ouro, prova de facção automática ou alteração de save. Reputação segue liquidação existente. Cancelar/abandonar não paga benefício político adicional; escolta bloqueia novos SOS/ecos, não combate nem navegação.
+- Relatório inclui destino dos resgatados. Testes de lógica e ampliação do cenário Chromium existente; CI/browser da v193 pendentes. Playtest e medição de FPS ainda necessários.
+
+### v194 — Horrores Viscerais (próximo ciclo)
+1. Conferir CI v193, corrigir regressões P0 antes de ampliar conteúdo. Validar modal e escolta no toque/teclado/controle, legibilidade, pausa e persistência.
+2. Com gate verde: diferenciar visualmente SOS, escolta e eco, com sinalizadores de lanterna, aura espectral e anel de pulso visível no mundo; reaproveitar sprites/FX/áudio locais, sem dependências novas.
+3. Adicionar feedback sonoro curto respeitando mute/volume e limites de partículas; medir FPS e contagem de objetos em desktop e mobile; confirmar limpeza de marcadores ao concluir/expirar/retornar.
+4. Publicar, atualizar roadmap e priorizar v195: crônica persistente de decisões políticas com limites de armazenamento, somente após validação do ciclo visual.
 
 ## Histórico — Operação Base Sólida (v121)
 

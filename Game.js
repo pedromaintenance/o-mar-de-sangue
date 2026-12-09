@@ -2080,6 +2080,7 @@ class Game extends Phaser.Scene {
         if (this.ended) return;
         this.collectTreasures(dt);
         if(this.rescueState)this.updateSeaRescue(dt);
+        if(this.islandDocked){this.updateHUD();return;}
         if(this.horrorState)this.updateSeaHorror();
         this.progressBattle(dt);
         if (this.ended) return;
@@ -2681,6 +2682,9 @@ class Game extends Phaser.Scene {
         const event=SEA_ATLAS.rescueUpdate(this,dt);
         if(!event)return;
         const a=event.active;
+        if(event.kind==='escortCompleted'||event.kind==='escortFailed'){
+            this.announce(event.kind==='escortCompleted'?'ESCOLTA CONCLUÍDA · REPUTAÇÃO DOS SOBREVIVENTES':'ESCOLTA INTERROMPIDA · SEM REPUTAÇÃO EXTRA');return;
+        }
         if(event.kind==='spawn'){
             const marker=this.add.container(a.x,a.y).setDepth(12);
             marker.add(this.add.circle(0,0,38,0x102b30,.7).setStrokeStyle(3,0x9bdcd3,.95));
@@ -2693,6 +2697,7 @@ class Game extends Phaser.Scene {
             if(event.kind==='rescued'){
                 this.announce('SALVAMENTO CONCLUÍDO · +'+a.gold+' OURO NO RETORNO');
                 this.splash(a.x,a.y,0xb9f2dc,12);
+                SEA_ISLANDS.openRescueDilemma?.(this);
             }else this.announce('A LANTERNA SE APAGOU · SALVAMENTO PERDIDO');
         }
     }
@@ -2839,7 +2844,7 @@ class Game extends Phaser.Scene {
             const dx = (t.x - this.player.x) / range * (size / 2), dy = (t.y - this.player.y) / range * (size / 2);
             if (Math.abs(dx) <= 37 && Math.abs(dy) <= 37) { g.fillStyle(0xddba82, 1); g.fillCircle(x + dx, y + 5 + dy, 1.8); }
         }
-        const rescue=this.rescueState?.active;
+        const rescue=this.rescueState?.active||this.rescueState?.escort;
         if(rescue){
             const dx=(rescue.x-this.player.x)/range*37,dy=(rescue.y-this.player.y)/range*37;
             const edge=Math.max(1,Math.abs(dx)/32,Math.abs(dy)/32);

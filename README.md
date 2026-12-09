@@ -8,7 +8,7 @@ Acesse a [galeria de auditoria](https://pedromaintenance.github.io/o-mar-de-sang
 
 PWA offline de combate naval na Carcaça. Consulte [ROADMAP.md](ROADMAP.md) para prioridades, entregas e critérios de conclusão.
 
-**v192 — Base Sólida II (pré-alfa):** tripulação em linha própria no porto, correções das três causas de falha do CI v191 e cobertura ampliada de HUD, expiração e retorno. O CI v192 ainda precisa concluir. Próximo ciclo: v193, Dilemas da Maré, condicionado à estabilização P0.
+**v193 — Dilemas da Maré (pré-alfa):** decisões políticas após salvamentos, escolta até abrigo seguro, moral, reputação e reações dos oficiais. CI v192: 33/33. CI v193 pendente. Próximo ciclo: v194, Horrores Viscerais.
 
 A identidade oficial é **Porto 3.0 — A Maré Negra**. O layout clássico
 continua acessível com `?theme=classic`.
