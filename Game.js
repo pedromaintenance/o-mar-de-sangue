@@ -753,6 +753,7 @@ class Game extends Phaser.Scene {
         SEA_ATLAS.init(this);
         this.rescueState=SEA_ATLAS.rescueInit?.(this)||null;this.rescueMarker=null;
         this.horrorState=SEA_ATLAS.horrorInit?.(this)||null;
+        this.emergentFx=null;this.emergentFxKind=null;this.emergentFxAt=-Infinity;
         const contractReady=SEA_CONTRACTS.init(this,this.contractId);
         if(this.contractFlowOffer){
             if(!contractReady){
@@ -827,6 +828,7 @@ class Game extends Phaser.Scene {
             this.input.keyboard.off('keydown-F', this.onDock);
             this.input.keyboard.off('keydown-M', this.onAtlas);
             this.input.keyboard.off('keydown-F3', this.onPerformance);
+            if(typeof SEA_EMERGENT_FX!=='undefined')SEA_EMERGENT_FX.clear(this);
             SEA_PERFORMANCE.detach(this);
             this.input.keyboard.off('keydown', this.onPauseMenuKey);
         });
@@ -1921,6 +1923,7 @@ class Game extends Phaser.Scene {
         this.splash(enemy.x, enemy.y, 0xffc697, 16);
         if(enemy.horrorEncounter){
             const event=SEA_ATLAS.horrorResolve(this,enemy,ramming||enemy.featDirectKill);
+            if(event&&typeof SEA_EMERGENT_FX!=='undefined')SEA_EMERGENT_FX.clear(this);
             if(event)this.announce(event.kind==='defeated'?'HORROR VENCIDO · +'+event.active.gold+' OURO NO RETORNO':'O HORROR SE DISSIPOU');
         }
         SEA_CONTRACTS.onSink(this,enemy);
@@ -2680,22 +2683,26 @@ class Game extends Phaser.Scene {
     }
     updateSeaRescue(dt){
         const event=SEA_ATLAS.rescueUpdate(this,dt);
+        if(typeof SEA_EMERGENT_FX!=='undefined')SEA_EMERGENT_FX.sync(this);
         if(!event)return;
         const a=event.active;
         if(event.kind==='escortCompleted'||event.kind==='escortFailed'){
+            if(event.kind==='escortCompleted')SEA_AUDIO.play('escortBell',.8);
             this.announce(event.kind==='escortCompleted'?'ESCOLTA CONCLUÍDA · REPUTAÇÃO DOS SOBREVIVENTES':'ESCOLTA INTERROMPIDA · SEM REPUTAÇÃO EXTRA');return;
         }
         if(event.kind==='spawn'){
             const marker=this.add.container(a.x,a.y).setDepth(12);
-            marker.add(this.add.circle(0,0,38,0x102b30,.7).setStrokeStyle(3,0x9bdcd3,.95));
+            marker.add(this.add.circle(0,0,26,0x102b30,.7).setStrokeStyle(2,0x9bdcd3,.95));
             marker.add(this.add.rectangle(0,0,40,18,0x91694c,.95).setStrokeStyle(2,0xd4c9a5));
             marker.add(this.add.text(0,-48,'SOS · '+a.title,{fontFamily:'monospace',fontSize:'12px',color:'#b9f2dc',backgroundColor:'#101014dd'}).setOrigin(.5));
             this.rescueMarker=marker;
+            SEA_AUDIO.play('rescueBeacon',.8);
             this.announce('PEDIDO DE SOCORRO · CONSULTE O RADAR');
         }else{
             this.rescueMarker?.destroy(true);this.rescueMarker=null;
             if(event.kind==='rescued'){
                 this.announce('SALVAMENTO CONCLUÍDO · +'+a.gold+' OURO NO RETORNO');
+                SEA_AUDIO.play('escortBell',.7);
                 this.splash(a.x,a.y,0xb9f2dc,12);
                 SEA_ISLANDS.openRescueDilemma?.(this);
             }else this.announce('A LANTERNA SE APAGOU · SALVAMENTO PERDIDO');
@@ -2703,15 +2710,19 @@ class Game extends Phaser.Scene {
     }
     updateSeaHorror(){
         const event=SEA_ATLAS.horrorUpdate(this);
+        if(typeof SEA_EMERGENT_FX!=='undefined')SEA_EMERGENT_FX.sync(this);
         if(!event)return;
         const a=event.active,e=a.enemy;
         if(event.kind==='spawn'){
             e.label?.setText(a.title)?.setColor?.('#d8b3fa');
+            SEA_AUDIO.play('horrorEcho',.85);
             this.announce('ECO SOBRENATURAL · '+a.title);
         }else if(event.kind==='warning'){
+            SEA_AUDIO.play('curseWarning',.9);
             this.announce('PULSO DE MALDIÇÃO · AFASTE-SE 230u EM 2s');
             this.burst(e.x,e.y,'violet',1.5);
         }else if(event.kind==='curse'||event.kind==='evaded'){
+            SEA_AUDIO.play('curseRelease',event.kind==='curse'?.85:.4);
             this.announce(event.kind==='curse'?'O MAR MARCOU A NAU · MALDIÇÃO':'PULSO EVITADO');
             this.splash(e.x,e.y,0xc397e8,12);
         }else if(event.kind==='lost')this.announce('O HORROR DESAPARECEU NA MARÉ');
@@ -2738,12 +2749,12 @@ class Game extends Phaser.Scene {
         this.updateLootReadout();
         if(this.rescueReadout){
             const rescue=SEA_ATLAS.rescueHint?.(this),horror=SEA_ATLAS.horrorHint?.(this);
-            const text=rescue?'SOS · '+rescue.title+' · '+rescue.seconds+'s\n'+
+            const text=rescue?(this.rescueState?.escort?'ROTA · ':'SOS · ')+rescue.title+' · '+rescue.seconds+'s\n'+
                 rescue.distance+'u '+rescue.cardinal+' · '+rescue.condition+
                 (rescue.condition==='SALVANDO'?' '+Math.floor(rescue.hold/3*100)+'%':''):
                 horror?'ECO · '+horror.title+' · '+horror.seconds+'s\n'+horror.distance+'u '+horror.cardinal+' · '+horror.hp+' PV'+
                     (horror.pulse!==null?' · PULSO '+horror.pulse.toFixed(1)+'s':''):'';
-            const eventColor=horror?'#d8b3fa':'#b9f2dc';
+            const eventColor=horror?'#d8b3fa':this.rescueState?.escort?'#f6d19b':'#b9f2dc';
             if((horror||rescue)&&this.rescueReadout.style.color!==eventColor)this.rescueReadout.setColor(eventColor);
             if(this.rescueReadout.text!==text)this.rescueReadout.setText(text);
             const visible=!!(rescue||horror);
@@ -2849,8 +2860,14 @@ class Game extends Phaser.Scene {
             const dx=(rescue.x-this.player.x)/range*37,dy=(rescue.y-this.player.y)/range*37;
             const edge=Math.max(1,Math.abs(dx)/32,Math.abs(dy)/32);
             const mx=x+dx/edge,my=y+5+dy/edge;
-            g.lineStyle(2,0x9bdcd3,1).strokeCircle(mx,my,4.5);
-            g.lineBetween(mx-3,my,mx+3,my);g.lineBetween(mx,my-3,mx,my+3);
+            if(this.rescueState.escort){
+                g.lineStyle(2,0xf6d19b,1);
+                g.lineBetween(mx,my-6,mx+6,my);g.lineBetween(mx+6,my,mx,my+6);
+                g.lineBetween(mx,my+6,mx-6,my);g.lineBetween(mx-6,my,mx,my-6);
+            }else{
+                g.lineStyle(2,0x9bdcd3,1).strokeCircle(mx,my,4.5);
+                g.lineBetween(mx-3,my,mx+3,my);g.lineBetween(mx,my-3,mx,my+3);
+            }
         }
         const horror=this.horrorState?.active?.enemy;
         if(horror&&!horror.dead){
@@ -2943,6 +2960,8 @@ class Game extends Phaser.Scene {
         if (this.pauseElements) { this.pauseElements.destroy(true); this.pauseElements = null; }
         if (this.atlasOpen) SEA_ATLAS.close(this);
         SEA_ATLAS.finishEmergent?.(this);
+        if(typeof SEA_EMERGENT_FX!=='undefined')SEA_EMERGENT_FX.clear(this);
+        this.rescueMarker?.destroy(true);this.rescueMarker=null;
         let commission = 0;
         if (won && this.mode === 'mission') commission = SEA_ECONOMY.missionCommission(this.stage);
         const contractBounty=won&&this.contract?.completed ? this.contract.bounty : 0;

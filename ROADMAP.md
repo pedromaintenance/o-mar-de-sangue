@@ -2,7 +2,7 @@
 
 **Identidade:** horror naval, horror cósmico e conflito político no universo da **Carcaça**.  
 **Plataforma atual:** jogo web estático (GitHub Pages), PWA offline, Phaser + porto HTML/CSS.  
-**Atualização:** 9 de dezembro de 2026.  
+**Atualização:** 10 de dezembro de 2026.  
 **Fase do produto:** **PRÉ-ALFA**. GitHub Pages é ambiente público de testes, **não lançamento comercial**.  
 
 ## Política de desenvolvimento — pré-alfa (decisão de produto de 26/10/2026)
@@ -13,9 +13,9 @@
 - **Limite da regra:** ao entrar em beta com testadores externos, reavaliar política de resets; no lançamento efetivo, formalizar compatibilidade e migração de saves.
 - **Definição de pronto:** uma entrega precisa ser jogável, passar regressões e ter riscos conhecidos declarados. Checklists históricos que exigem preservação do save v4 descrevem decisões das versões antigas, e **não têm precedência** sobre esta política.
 
-## Roadmap vigente — v193 e próximos ciclos
+## Roadmap vigente — v194 e próximos ciclos
 
-**Versão entregue para testes: v193 — Dilemas da Maré.** Este quadro substitui a ordem vigente da auditoria v121, preservada abaixo como histórico. Publicação direta na main para teste pré-alfa; aceite de qualidade continua condicionado ao CI completo e playtest.
+**Versão entregue para testes: v194 — Horrores Viscerais.** Este quadro substitui a ordem vigente da auditoria v121, preservada abaixo como histórico. Publicação direta na main para teste pré-alfa; aceite de qualidade continua condicionado ao CI completo e playtest.
 
 | Versão | Entrega | Estado |
 |---|---|---|
@@ -26,9 +26,10 @@
 | v190 | A Nau sem Bandeira e O Coro dos Afogados; alvos reais, pulso de maldição, radar, relatório e recompensa | Implementado; CI e playtest pendentes |
 | v191 | Base Sólida: operações emergentes e interface | CI concluído: 28/33 workflows aprovados; browser de eventos aprovado |
 | v192 | Base Sólida II: interface e regressões dos sete atalhos | CI concluído: 33/33 workflows verdes |
-| v193 | **Dilemas da Maré: decisões após salvamentos** | Implementado; CI/playtest pendentes |
-| v194 | Horrores Viscerais: identidade visual e sonora; revisão de performance | Próximo ciclo, condicionado a P0 verde |
-| v195 | Registro ampliado de decisões e consequências políticas | Planejado |
+| v193 | Dilemas da Maré: decisões após salvamentos | CI concluído: 33/33 workflows verdes |
+| v194 | **Horrores Viscerais: sinais visuais e sonoros de eventos** | Implementado; CI/playtest pendentes |
+| v195 | Memórias da Maré: registro persistente de decisões políticas | Próximo ciclo, condicionado a P0 verde |
+| v196 | Ecos das escolhas: consequências narrativas de decisões passadas | Planejado |
 
 ### v190 — escopo e critérios de aceite
 
@@ -56,12 +57,19 @@
 - Reações dos oficiais seguem limites existentes; nenhum novo ouro, prova de facção automática ou alteração de save. Reputação segue liquidação existente. Cancelar/abandonar não paga benefício político adicional; escolta bloqueia novos SOS/ecos, não combate nem navegação.
 - Relatório inclui destino dos resgatados. Testes de lógica e ampliação do cenário Chromium existente; CI/browser da v193 pendentes. Playtest e medição de FPS ainda necessários.
 
-### v194 — Horrores Viscerais (próximo ciclo)
-1. Conferir CI v193, corrigir regressões P0 antes de ampliar conteúdo. Validar modal e escolta no toque/teclado/controle, legibilidade, pausa e persistência.
-2. Com gate verde: diferenciar visualmente SOS, escolta e eco, com sinalizadores de lanterna, aura espectral e anel de pulso visível no mundo; reaproveitar sprites/FX/áudio locais, sem dependências novas.
-3. Adicionar feedback sonoro curto respeitando mute/volume e limites de partículas; medir FPS e contagem de objetos em desktop e mobile; confirmar limpeza de marcadores ao concluir/expirar/retornar.
-4. Publicar, atualizar roadmap e priorizar v195: crônica persistente de decisões políticas com limites de armazenamento, somente após validação do ciclo visual.
+### v194 — Horrores Viscerais: execução
+- Gate da v193: 33/33 workflows aprovados, nenhuma falha ou pendência.
+- SOS com lanterna pulsante e raio real de 125u; escolta com losango dourado no radar, leitura ROTA e círculo do abrigo; eco com aura violeta e anel de 230u durante o aviso real de maldição.
+- Um Graphics reutilizável por operação ativa, geometria atualizada no máximo a cada 50ms de tempo de viagem, posição acompanhando o alvo a cada tick. Sem emissores, tweens ou novos assets; limpeza no fim do evento, abate, retorno e shutdown.
+- Cinco sinais de áudio sintetizados pelo SEA_AUDIO, disparados somente em transições; respeitam mute, volume e cooldown. Sem alteração de regras, economia ou save.
+- Testes direcionados de geometria, limite de objetos e limpeza; cenário Chromium ampliado com captura e amostra de frames com evento visível e simulação pausada. Medição real do novo código, teste em hardware móvel e playtest ainda pendentes.
 
+### v195 — Memórias da Maré (próximo ciclo)
+1. Conferir CI da v194 e resultados das amostras Chromium; corrigir P0 antes de avançar. Verificar visibilidade dos sinais e áudio em jogo real, inclusive escolta e saída da área do pulso.
+2. Com gate verde, registrar até 24 decisões políticas recentes (ilhas e dilemas de resgate), vinculadas ao número da expedição, facção beneficiada, tipo de decisão, resultado e efeito efetivamente aplicado. Não inventar registros de versões anteriores.
+3. Exibir histórico na Galeria do Capitão com filtros por facção e origem; manter tamanho limitado, validar importação/exportação/rollback e exclusão de labs.
+4. Testar deduplicação, cancelamentos, escoltas fracassadas, integridade do save e navegação em três viewports. Publicar e atualizar roadmap; v196 avaliará consequências narrativas das escolhas registradas, sem punir retroativamente o jogador.
+ 
 ## Histórico — Operação Base Sólida (v121)
 
 Esta seção registra a ordem de execução definida na auditoria de 03/12/2026 (histórico; consulte o quadro vigente acima). As seções históricas abaixo registram entregas e propostas anteriores; não substituem os critérios atuais. O jogo permanece pré-alfa.

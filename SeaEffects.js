@@ -70,7 +70,8 @@ const SEA_AUDIO = {
         if (!ctx || ctx.state !== 'running') return;
         const now = ctx.currentTime;
         const cooldown = { cannon: .075, enemy: .18, hit: .065, hurt: .22,
-            ram: .25, rock: .26, sink: .3, gold: .11, victory: .9, defeat: .9 };
+            ram: .25, rock: .26, sink: .3, gold: .11, victory: .9, defeat: .9,
+            rescueBeacon: .8, escortBell: .8, horrorEcho: 1, curseWarning: 1, curseRelease: .8 };
         if (now - (this.last[kind] ?? -100) < (cooldown[kind] ?? .1)) return;
         this.last[kind] = now;
         const v = Math.max(.002, Math.min(.47, .28 * power / (1 + Math.max(0, distance) / 640)));
@@ -109,6 +110,16 @@ const SEA_AUDIO = {
                 noise(.68, v * .66, 540); tone(165, 39, .81, v * .68, 'sine'); tone(93, 30, .75, v * .44);
             } else if (kind === 'gold') {
                 tone(540, 800, .12, v * .38, 'sine'); tone(800, 1120, .16, v * .32, 'sine', .09);
+            } else if(kind==='rescueBeacon'){
+                tone(660,520,.27,v*.38,'sine');tone(660,520,.32,v*.32,'sine',.35);
+            }else if(kind==='escortBell'){
+                tone(392,390,.42,v*.36,'sine');tone(587,580,.33,v*.25,'sine',.12);
+            }else if(kind==='horrorEcho'){
+                tone(92,49,.62,v*.45,'triangle');tone(137,73,.55,v*.26,'sine',.09);
+            }else if(kind==='curseWarning'){
+                tone(180,260,.35,v*.38,'triangle');tone(260,390,.48,v*.31,'triangle',.4);
+            }else if(kind==='curseRelease'){
+                tone(100,42,.38,v*.36,'sine');
             } else if (kind === 'victory') {
                 [392, 523, 659, 784].forEach((n, i) => tone(n, n * 1.01, .24, v * .44, 'sine', i * .13));
             } else if (kind === 'defeat') {
@@ -256,5 +267,60 @@ const SEA_COMBAT = {
         s.tweens.add({targets:s.playerVisual, alpha:0, scale:.56, y:43,
             duration:1270, ease:'Sine.easeIn'});
         s.time.delayedCall(1350, ()=>s.finish(false));
+    }
+};
+
+/* v194 — One reusable world-space Graphics for emergent operations.
+ * No tweens, particles, audio loops or external assets. Position follows
+ * the target every tick; geometry refresh is bounded to 20 Hz of voyage time.
+ * The exact 230u warning boundary is independent of decorative animation.
+ */
+const SEA_EMERGENT_FX={
+    describe(s){
+        const a=s.rescueState?.active,escort=s.rescueState?.escort,h=s.horrorState?.active;
+        if(a)return {kind:'rescue',x:a.x,y:a.y,radius:125};
+        if(escort)return {kind:'escort',x:escort.x,y:escort.y,radius:escort.harbor.radius+125};
+        if(h?.enemy&&!h.enemy.dead)return {kind:h.pulseAt!==null&&h.pulseAt!==undefined&&!h.pulseUsed?'pulse':'horror',
+            x:h.enemy.x,y:h.enemy.y,radius:230,pulseAt:h.pulseAt};
+        return null;
+    },
+    clear(s){
+        if(s.emergentFx?.active)s.emergentFx.destroy();
+        s.emergentFx=null;s.emergentFxKind=null;s.emergentFxAt=-Infinity;
+    },
+    sync(s){
+        const target=!s.ended&&!s.sinking?this.describe(s):null;
+        if(!target||![target.x,target.y,target.radius,s.elapsed].every(Number.isFinite)){this.clear(s);return;}
+        let g=s.emergentFx;
+        if(!g?.active){
+            g=s.add.graphics().setDepth(9);s.emergentFx=g;s.emergentFxKind=null;
+            s.emergentFxAt=-Infinity;
+        }
+        g.setPosition(target.x,target.y);
+        if(s.emergentFxKind===target.kind&&s.elapsed<s.emergentFxAt)return;
+        s.emergentFxKind=target.kind;s.emergentFxAt=s.elapsed+.05;
+        const phase=(1+Math.sin(s.elapsed*5))*.5;
+        g.clear();
+        if(target.kind==='rescue'){
+            g.fillStyle(0x9bdcd3,.045+.035*phase).fillCircle(0,0,125);
+            g.lineStyle(2,0x9bdcd3,.4+.35*phase).strokeCircle(0,0,125);
+            g.lineStyle(2,0xf6d19b,.6+.3*phase).strokeCircle(0,0,25+phase*20);
+            g.fillStyle(0xffd48a,.15+.25*phase).fillCircle(0,-24,24);
+            g.fillStyle(0xffe5ae,.95).fillCircle(0,-24,5);
+        }else if(target.kind==='escort'){
+            g.lineStyle(3,0xf6d19b,.55+.25*phase).strokeCircle(0,0,target.radius);
+            for(const [x,y] of [[-1,0],[1,0],[0,-1],[0,1]]){
+                g.lineBetween(x*target.radius,y*target.radius,x*(target.radius-18),y*(target.radius-18));
+            }
+        }else{
+            g.fillStyle(0xb98be4,.07+.05*phase).fillCircle(0,0,64);
+            g.lineStyle(2,0xd8b3fa,.5+.35*phase).strokeCircle(0,0,64+phase*22);
+            if(target.kind==='pulse'){
+                const progress=Math.max(0,Math.min(1,1-(target.pulseAt-s.elapsed)/2));
+                g.fillStyle(0xa15bcc,.07+.09*progress).fillCircle(0,0,230);
+                g.lineStyle(3,0xf0b5ff,.95).strokeCircle(0,0,230);
+                g.lineStyle(2,0xd8b3fa,.7).strokeCircle(0,0,Math.max(1,230*progress));
+            }
+        }
     }
 };

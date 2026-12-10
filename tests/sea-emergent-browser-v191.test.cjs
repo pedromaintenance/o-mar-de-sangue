@@ -23,10 +23,21 @@ const {chromium}=require('playwright-core');
    s.player.setPosition(s.W/2,s.H/2);s.playerVelocity.x=s.playerVelocity.y=0;
    s.islands=[];s.elapsed=45;s.pausedByCaptain=false;s.updateSeaRescue(.05);s.pausedByCaptain=true;s.updateHUD();
    const a=s.rescueState.active;
+   if(s.emergentFxKind!=='rescue'||!s.emergentFx?.active)throw Error('Lanterna SOS ausente');
    return {active:!!a,marker:!!s.rescueMarker,visible:s.rescueReadout.visible,text:s.rescueReadout.text};
   });
   assert(spawn.active&&spawn.marker&&spawn.visible&&spawn.text.includes('SOS'),name+': rescue spawn '+JSON.stringify(spawn));
-  await page.screenshot({path:'port-artifacts/v191-'+name+'-rescue.png'});
+  await page.screenshot({path:'port-artifacts/v194-'+name+'-rescue.png'});
+  // Measure rendered frames with the event visible and simulation paused.
+  // This is an indicative headless sample, not a hardware FPS acceptance gate.
+  const renderSample=await page.evaluate(()=>new Promise(resolve=>{
+    const s=game.scene.getScene('Game'),start=performance.now();let frames=0;
+    const tick=now=>{frames++;if(now-start<1100)requestAnimationFrame(tick);
+      else resolve({frames,ms:Math.round(now-start),fxObjects:s.emergentFx?.active?1:0});};
+    requestAnimationFrame(tick);
+  }));
+  assert(renderSample.frames>0&&renderSample.fxObjects===1,name+': event render sample');
+  console.log('v194 render sample (paused, headless):',name,JSON.stringify(renderSample));
   const result=await page.evaluate(()=>{
    const s=game.scene.getScene('Game'),a=s.rescueState.active;s.player.setPosition(a.x,a.y);
    s.playerVelocity.x=s.playerVelocity.y=0;s.impulseRemaining=0;
@@ -35,14 +46,16 @@ const {chromium}=require('playwright-core');
    const rescued=s.rescueState.rescued,gold=s.rescueState.gold;
    const modal=s.islandDocked&&s.islandSelected.kind==='rescueDilemma'&&s.islandOptions.length===4;
    if(!modal)throw Error('Dilema não abriu');
+   if(s.emergentFx||s.rescueMarker)throw Error('Marcador de SOS não removido');
    const priorReputation=s.alignment.sobreviventes;SEA_ISLANDS.select(s);
    if(s.islandDocked||s.alignment.sobreviventes!==Math.min(100,priorReputation+5)||s.rescueState.gold!==gold)throw Error('Decisão não aplicada');
    s.elapsed=100;s.updateSeaHorror();const h=s.horrorState.active;
    if(!h){s.pausedByCaptain=true;return {paused,rescued,gold,spawn:false};}
    s.elapsed=105;s.updateSeaRescue(.05);const exclusive=!s.rescueState.active;
    s.player.setPosition(h.enemy.x,h.enemy.y);s.updateSeaHorror();s.updateHUD();
-   const warning=s.rescueReadout.text.includes('PULSO');
+   const warning=s.rescueReadout.text.includes('PULSO')&&s.emergentFxKind==='pulse'&&s.emergentFx?.active;
    s.elapsed=107;const before=s.curse;s.updateSeaHorror();const curse=s.curse-before;
+   if(s.emergentFxKind!=='horror')throw Error('Anel de pulso não removido');
    s.pausedByCaptain=true;s.updateHUD();return {paused,rescued,gold,spawn:true,exclusive,warning,curse};
   });
   assert.deepEqual(result,{paused:true,rescued:1,gold:120,spawn:true,exclusive:true,warning:true,curse:10},name);
@@ -50,14 +63,14 @@ const {chromium}=require('playwright-core');
   const expected=await page.evaluate(()=>{
    const s=game.scene.getScene('Game'),e=s.horrorState.active.enemy;
    s.pausedByCaptain=false;e.featDirectKill=true;e.hp=0;s.sinkEnemy(e);
-   if(s.horrorState.gold!==160)throw Error('Recompensa do horror não creditada');
+   if(s.horrorState.gold!==160||s.emergentFx)throw Error('Recompensa ou limpeza do horror incorreta');
    // Expire the second horror in the real scene without a kill or extra reward.
    s.elapsed=s.horrorState.nextAt;s.updateSeaHorror();
    const second=s.horrorState.active;
    if(!second||second.type!=='afogados')throw Error('Segundo eco não apareceu');
    const kills=s.kills;
    s.elapsed=second.expires;s.updateSeaHorror();
-   if(s.horrorState.active||!second.enemy.dead||s.horrorState.missed!==1||s.horrorState.gold!==160||s.kills!==kills)
+   if(s.horrorState.active||s.emergentFx||!second.enemy.dead||s.horrorState.missed!==1||s.horrorState.gold!==160||s.kills!==kills)
      throw Error('Expiração do segundo eco incorreta');
    // Start the second distress call, then leave without completing it.
    s.updateSeaRescue(.05);

@@ -273,7 +273,12 @@ const SEA_ISLANDS = {
         if(!s.islandDocked||s.islandOutcome||!choice||!s.islandSelected)return false;
         if(s.islandSelected.kind==='rescueDilemma'){
             if(!SEA_ATLAS.chooseRescueDilemma(s,choice.id))return false;
-            this.close(s);s.announce?.(choice.id==='rescue_escort'?'ESCOLTA INICIADA · CONSULTE O RADAR':'DECISÃO REGISTRADA NO DIÁRIO');return true;
+            this.close(s);
+            if(choice.id==='rescue_escort'){
+                if(typeof SEA_EMERGENT_FX!=='undefined')SEA_EMERGENT_FX.sync(s);
+                if(typeof SEA_AUDIO!=='undefined')SEA_AUDIO.play('escortBell',.8);
+            }
+            s.announce?.(choice.id==='rescue_escort'?'ESCOLTA INICIADA · CONSULTE O RADAR':'DECISÃO REGISTRADA NO DIÁRIO');return true;
         }
         if(choice.contractAction){
             const result=SEA_CONTRACTS.apply(s,choice);

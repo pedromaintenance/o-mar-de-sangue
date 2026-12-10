@@ -8,7 +8,7 @@ Acesse a [galeria de auditoria](https://pedromaintenance.github.io/o-mar-de-sang
 
 PWA offline de combate naval na Carcaça. Consulte [ROADMAP.md](ROADMAP.md) para prioridades, entregas e critérios de conclusão.
 
-**v193 — Dilemas da Maré (pré-alfa):** decisões políticas após salvamentos, escolta até abrigo seguro, moral, reputação e reações dos oficiais. CI v192: 33/33. CI v193 pendente. Próximo ciclo: v194, Horrores Viscerais.
+**v194 — Horrores Viscerais (pré-alfa):** sinais de lanterna, escolta dourada, aura espectral e anel de maldição, com sons sintetizados. CI v193: 33/33. CI v194 pendente. Próximo ciclo: v195, Memórias da Maré.
 
 A identidade oficial é **Porto 3.0 — A Maré Negra**. O layout clássico
 continua acessível com `?theme=classic`.
