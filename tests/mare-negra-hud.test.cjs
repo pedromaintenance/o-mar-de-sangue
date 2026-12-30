@@ -62,8 +62,8 @@ for(const touch of [false,true]){
  const SEA_GUNNERY=new Function(fs.readFileSync('SeaGunnery.js','utf8')+'\nreturn SEA_GUNNERY;')();
  const SEA_IMPULSE={cooldown:()=>10};
  const build=new Function('SEA_TOUCH','SEA_DESKTOP','SEA_VIEW','SEA_MISSION_TITLES','SEA_MATH',
-   'SEA_WEATHER','SEA_ATLAS','SEA_GUNNERY','SEA_IMPULSE','return ({'+createHUD+','+method('updateBatteryReadouts','updateSeaRescue')+','+method('updateLootReadout','updateHUD')+','+updateHUD+'});');
- const ui=build(touch,SEA_DESKTOP,SEA_VIEW,SEA_MISSION_TITLES,SEA_MATH,SEA_WEATHER,SEA_ATLAS,SEA_GUNNERY,SEA_IMPULSE);
+   'SEA_WEATHER','SEA_ATLAS','SEA_GUNNERY','SEA_IMPULSE','SEA_CONTROL_MODE','return ({'+createHUD+','+method('updateBatteryReadouts','updateSeaRescue')+','+method('updateLootReadout','updateHUD')+','+updateHUD+'});');
+ const ui=build(touch,SEA_DESKTOP,SEA_VIEW,SEA_MISSION_TITLES,SEA_MATH,SEA_WEATHER,SEA_ATLAS,SEA_GUNNERY,SEA_IMPULSE,{touchEnabled:()=>touch});
  Object.assign(s,{updateBatteryReadouts:ui.updateBatteryReadouts,updateLootReadout:ui.updateLootReadout});
  ui.createHUD.call(s);
  assert.deepEqual(s.pauseButtonHitbox,{x:desktop?454:412,y:78,w:120,h:40});

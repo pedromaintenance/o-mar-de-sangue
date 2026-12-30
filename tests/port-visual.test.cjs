@@ -27,24 +27,12 @@ const {chromium}=require('playwright-core');
       // Real keyboard arrows must follow the layout, not DOM order.
       const focused=()=>page.evaluate(()=>document.activeElement?.dataset?.action);
       assert.equal(await focused(),'mission',label+': initial focus');
-      if(isMobile){
-        // V121: retrato estreito usa uma coluna legível. O foco deve
-        // percorrer todos os sete atalhos na ordem espacial, inclusive fora da dobra.
-        for(const expected of ['sandbox','yard:armas','help','contracts','council','crew']){
-          await page.keyboard.press('ArrowDown');
-          assert.equal(await focused(),expected,label+': vertical mobile focus');
-        }
-        for(const expected of ['council','contracts','help','yard:armas','sandbox','mission']){
-          await page.keyboard.press('ArrowUp');
-          assert.equal(await focused(),expected,label+': vertical mobile return');
-        }
-      }else{
-        for(const [key,expected] of [
-          ['ArrowRight','sandbox'],['ArrowDown','help'],
-          ['ArrowLeft','yard:armas'],['ArrowUp','mission']]){
-          await page.keyboard.press(key);
-          assert.equal(await focused(),expected,label+': spatial '+key);
-        }
+      // Both desktop and compact portrait use a spatial grid.
+      for(const [key,expected] of [
+        ['ArrowRight','sandbox'],['ArrowDown','help'],
+        ['ArrowLeft','yard:armas'],['ArrowUp','mission']]){
+        await page.keyboard.press(key);
+        assert.equal(await focused(),expected,label+': spatial '+key);
       }
       const ui=page.locator('#sea-port-ui');
       assert.equal(await ui.locator('[data-action="mission"]').count(),1);

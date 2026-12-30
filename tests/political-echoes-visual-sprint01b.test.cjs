@@ -89,6 +89,8 @@ const {chromium}=require('playwright-core');
      s.toggleCaptainMenu();
      s.finish(false,true);
    });
+   await page.locator('[data-action="result-details"]').waitFor({timeout:15000});
+   await page.locator('[data-action="result-details"]').click();
    await page.locator('.port-chronicle li').first().waitFor({timeout:15000});
    assert.equal(await page.locator('.port-chronicle li').count(),6,
      'All six choices must survive the return to port as a voyage result');

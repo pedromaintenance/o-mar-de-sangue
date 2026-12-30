@@ -31,7 +31,7 @@ const {chromium}=require('playwright-core');
       focused:s.pausePadIndex,depth:s.pauseElements?.depth};
    });
    assert.equal(pause.paused,true);
-   assert.equal(pause.options,3);
+   assert.equal(pause.options,4);
    assert.equal(pause.focused,0);
    const pauseGuide=await page.evaluate(()=>{
      const scene=game.scene.getScene('Game');
@@ -41,7 +41,7 @@ const {chromium}=require('playwright-core');
    });
    assert(pauseGuide.text.includes('ENTER/A: CONFIRMAR'));
    assert(pauseGuide.text.includes('ESC/P/B: VOLTAR'));
-   assert.equal(pauseGuide.options.length,3,'Help copy cannot create an action');
+   assert.equal(pauseGuide.options.length,4,'Help copy cannot create an action');
    const lastPause=pauseGuide.options.at(-1);
    assert(pauseGuide.bounds&&pauseGuide.bounds.y>lastPause.y+lastPause.h/2,
      label+': pause guidance overlaps final button '+JSON.stringify({guide:pauseGuide.bounds,last:lastPause}));

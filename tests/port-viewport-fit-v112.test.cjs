@@ -49,27 +49,15 @@ const {chromium}=require('playwright-core');
     assert(Math.abs(state.cards[4].w-state.cards[5].w)<2,
       'desktop: contratos e conselho precisam ter largura equivalente');
    }else if(v.h>v.w){
-    assert(state.cards[5].top>state.cards[4].top,
-      'mobile retrato: contratos e conselho devem ficar em linhas distintas');
+    assert(Math.abs(state.cards[5].top-state.cards[4].top)<2,'portrait uses two compact columns');
    }
    if(v.mobile){
     assert(state.settingsVisible&&state.settingsHeight>=43.5,'Settings must have a mobile-sized tap target');
     assert(state.cards.every(x=>x.h>=43.5),'undersized action target');
-    if(v.h>v.w&&v.w<=420){
-      assert(state.cards.every((card,i)=>!i||card.top>=state.cards[i-1].bottom-2),
-        v.name+': portrait single-column geometry');
-      assert(state.cards.every(x=>x.h>=64),'Readable portrait action targets');
-      // In a short viewport scrolling is allowed; every control must be reachable.
-      const crewButton=page.locator('[data-action="crew"]');
-      await crewButton.scrollIntoViewIfNeeded();
-      assert(await crewButton.isVisible(),'Last action remains reachable');
-      const last=await crewButton.boundingBox();
-      assert(last&&last.y>=-2&&last.y+last.height<=v.h+2,'Last action visible after scroll');
-    }else{
-      assert(Math.abs(state.cards[0].top-state.cards[1].top)<2,'two-column mobile actions');
-      assert(state.cards[2].top>=state.cards[0].bottom-2,'two-column mobile next row');
-    }
-    assert(state.font>=15&&state.font<=18,'Readable V121 menu font');
+    assert(Math.abs(state.cards[0].top-state.cards[1].top)<2,'compact mobile grid');
+    assert(state.cards.every(c=>c.top>=-2&&c.bottom<=v.h+2),v.name+': all main actions fit on screen');
+    assert(state.cards[6].w>state.cards[0].w*1.8,'crew spans full row');
+    assert(state.font>=11&&state.font<=14,'Compact menu font');
     assert.equal(state.footerButtons,0,'No footer action buttons');
     await page.locator('[data-action="settings"]').click();
     await page.locator('.port-settings').waitFor();

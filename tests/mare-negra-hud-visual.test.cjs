@@ -85,7 +85,9 @@ const {chromium}=require('playwright-core');
      s.keys.R.isDown=false;s.impulseKeyHeld=false;
      s.profile.levels.impulso=0;
      const start=s.handleCaptainPointer(hit.x,hit.y);
+     if(!SEA_TOUCH)s.keys.R.isDown=true;
      const fired=s.updateImpulse(.016,{just:{}});
+     s.keys.R.isDown=false;
      const velocity=Math.hypot(s.playerVelocity.x,s.playerVelocity.y);
      const cap=s.shipStats.maxSpeed*SEA_IMPULSE.speedFactor(s.impulseRemaining);
      s.updateHUD();
@@ -100,7 +102,7 @@ const {chromium}=require('playwright-core');
        cooldown:SEA_IMPULSE.cooldown(0)};
    });
    assert(dash.hit&&dash.hit.x===1104&&
-     dash.hit.y===630&&dash.start&&dash.fired&&
+     dash.hit.y===630&&dash.start===isMobile&&dash.fired&&
      dash.velocity>0&&dash.velocity<=dash.cap+1&&
      dash.labelAtBurst.includes('ARRANCADA')&&!dash.tooSoon&&
      dash.padFired&&dash.cooldown===10,
@@ -192,9 +194,11 @@ const {chromium}=require('playwright-core');
    assert(before.quest.length>0&&before.badge.includes('MALDIÇÃO'));
    assert.deepEqual(before.pause,{x:454,y:78,w:120,h:40});
    assert.equal(before.x,1154);assert.equal(before.y,239);
-   assert.deepEqual(before.touch?.joystick,{x:140,y:576,radius:94});
-   assert.deepEqual(before.touch?.port,{x:1051,y:548,radius:48});
-   assert.deepEqual(before.touch?.starboard,{x:1158,y:548,radius:48});
+   if(isMobile){
+    assert.deepEqual(before.touch?.joystick,{x:140,y:576,radius:94});
+    assert.deepEqual(before.touch?.port,{x:1051,y:548,radius:48});
+    assert.deepEqual(before.touch?.starboard,{x:1158,y:548,radius:48});
+   }else assert.equal(before.touch,null,'Desktop has no touch hitboxes');
    // 3.6k: validate deterministic sea cache inside a real running Phaser
    // scene and prove that same-tick draws make no redundant hash calls.
    const pixelCacheTest=await page.evaluate(()=>{
@@ -356,7 +360,7 @@ const {chromium}=require('playwright-core');
     return {...result,closed:!s.pausedByCaptain};
    });
    assert(pause.handled&&pause.paused&&pause.closed);
-   assert.equal(pause.options,3);
+   assert.equal(pause.options,4);
    if(errors.length)throw Error(label+' runtime errors: '+errors.join(' | '));
    // 3.6h: complete the real voyage and verify the browser downloads a
    // bounded, read-only FPS report without mutating SeaProfile.

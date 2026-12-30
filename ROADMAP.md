@@ -15,7 +15,7 @@
 
 ## Roadmap vigente — v194 e próximos ciclos
 
-**Versão entregue para testes: v194.1 — Modo Gamepad (hotfix da v194).** Este quadro substitui a ordem vigente da auditoria v121, preservada abaixo como histórico. Publicação direta na main para teste pré-alfa; aceite de qualidade continua condicionado ao CI completo e playtest.
+**Versão entregue para testes: v194.2 — Porto compacto (hotfix da v194).** Este quadro substitui a ordem vigente da auditoria v121, preservada abaixo como histórico. Publicação direta na main para teste pré-alfa; aceite de qualidade continua condicionado ao CI completo e playtest.
 
 | Versão | Entrega | Estado |
 |---|---|---|
@@ -28,7 +28,8 @@
 | v192 | Base Sólida II: interface e regressões dos sete atalhos | CI concluído: 33/33 workflows verdes |
 | v193 | Dilemas da Maré: decisões após salvamentos | CI concluído: 33/33 workflows verdes |
 | v194 | **Horrores Viscerais: sinais visuais e sonoros de eventos** | Implementado; CI/playtest pendentes |
-| v194.1 | Controles táteis apenas no mobile; Gamepad na pausa e configurações | Hotfix de interface; CI/playtest pendentes |
+| v194.1 | Controles táteis apenas no mobile; Gamepad na pausa e configurações | CI com falhas: nomenclatura decimal de cache e expectativas antigas de controles; corrigidas na v194.2 |
+| v194.2 | Três ações no resultado; relatório colapsado; densidade e geometria mobile; correção de cache v194.1 | Implementado; CI e playtest pendentes |
 | v195 | Memórias da Maré: registro persistente de decisões políticas | Próximo ciclo, condicionado a P0 verde |
 | v196 | Ecos das escolhas: consequências narrativas de decisões passadas | Planejado |
 
@@ -64,6 +65,11 @@
 - Um Graphics reutilizável por operação ativa, geometria atualizada no máximo a cada 50ms de tempo de viagem, posição acompanhando o alvo a cada tick. Sem emissores, tweens ou novos assets; limpeza no fim do evento, abate, retorno e shutdown.
 - Cinco sinais de áudio sintetizados pelo SEA_AUDIO, disparados somente em transições; respeitam mute, volume e cooldown. Sem alteração de regras, economia ou save.
 - Testes direcionados de geometria, limite de objetos e limpeza; cenário Chromium ampliado com captura e amostra de frames com evento visível e simulação pausada. Medição real do novo código, teste em hardware móvel e playtest ainda pendentes.
+
+### v194.2 — Porto compacto
+- Resultado: Melhorar Navio, Jogar de Novo e Menu Principal acima de qualquer métrica; resumo e relatório expansível no rodapé. Ferramentas de exportação técnicas somente nos laboratórios explícitos ou `?debug=1`.
+- Menu principal em duas colunas no retrato, três na paisagem de celular, com Tripulação em linha inteira; alvos de toque de pelo menos 44 px e opção de leitura ampliada preservada. Corrigidos os limites de cabeçalho, abas do estaleiro, cartões e retorno de rolagem entre páginas.
+- PWA: nome inteiro v194-hotfix2, compatível com as verificações históricas; adicionada folha final ao precache. Testes de lógica locais aprovados: resultado, Porto, HUD, overlays. Testes Chromium de regressão adicionados/atualizados, execução em CI e aparelho físico pendentes.
 
 ### v195 — Memórias da Maré (próximo ciclo)
 1. Conferir CI da v194 e resultados das amostras Chromium; corrigir P0 antes de avançar. Verificar visibilidade dos sinais e áudio em jogo real, inclusive escolta e saída da área do pulso.

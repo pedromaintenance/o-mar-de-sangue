@@ -1,0 +1,103 @@
+/* v194.2 — actions first, compact responsive Porto. Loaded last by design. */
+.port-ui .port-page--result{width:min(860px,100%);gap:12px;flex:0 0 auto;margin:auto auto 0}
+.port-ui .port-page--result .port-page__header{padding:14px 20px}
+.port-ui .port-page--result h1{font-size:clamp(23px,3vw,34px);line-height:1.13;letter-spacing:.035em;margin:0 0 4px}
+.port-ui .port-page--result .port-page__header p{font-size:13px;line-height:1.3;margin:0}
+.port-ui .port-result-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.port-ui .port-result-actions .port-choice{min-width:0;min-height:66px;padding:9px 25px 9px 10px;gap:8px}
+.port-ui .port-result-actions .port-choice__icon{width:34px;height:34px;flex:0 0 34px;font-size:19px}
+.port-ui .port-result-actions .port-choice__copy strong{font-size:clamp(12px,1.3vw,16px);letter-spacing:.02em;overflow-wrap:anywhere}
+.port-ui .port-result-actions .port-choice__copy small{font-size:11px;line-height:1.2}
+.port-ui .port-result-actions .port-choice__arrow{right:7px;font-size:14px}
+.port-ui .port-result-footer{border-top:1px solid #584536;padding-top:8px;display:grid;gap:6px;min-width:0}
+.port-ui .port-result-grid{grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:4px}
+.port-ui .port-result-grid>div{min-width:0;padding:7px 5px;gap:3px;overflow-wrap:anywhere}
+.port-ui .port-result-grid span{font-size:9px;letter-spacing:.035em;line-height:1.15}
+.port-ui .port-result-grid strong{font-size:15px;line-height:1.2}
+.port-ui .port-result-summary strong{font-size:18px}
+.port-ui .port-result-note{margin:0;font-size:11px;color:#c0a78f}
+.port-ui .port-result-toggle{width:100%;padding:6px 10px;min-height:38px;color:#d8bb96;background:#10191d;border:1px solid #604936;font-weight:700;font-size:11px;letter-spacing:.04em}
+.port-ui #port-result-details[hidden]{display:none!important}
+.port-ui .port-result-debug{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:5px}
+.port-ui .port-result-debug .port-choice{min-height:44px;padding:5px 15px;font-size:10px}
+.port-ui .port-result-debug .port-choice__copy strong{font-size:10px}
+.port-ui.port-ui--readable .port-result-actions .port-choice__copy strong{font-size:17px}
+.port-ui.port-ui--readable .port-result-grid span{font-size:12px}
+.port-ui.port-ui--readable .port-result-grid strong{font-size:17px}
+.port-ui.port-ui--readable .port-result-toggle{font-size:13px}
+@media(max-width:780px),(hover:none) and (pointer:coarse) and (max-width:1024px){
+ .port-ui .port-container{width:100%;padding:5px max(8px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));gap:5px}
+ .port-ui .port-top{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;padding:0 0 4px;align-items:center}
+ .port-ui .port-top__brand,.port-ui .port-top__brand>div{min-width:0;overflow-wrap:anywhere}
+ .port-ui .port-top__right{min-width:0;gap:4px;max-width:100%;justify-content:flex-end}
+ .port-ui .port-top__right .port-mini{min-height:44px;max-width:98px;white-space:normal;line-height:1.13;padding:4px 6px}
+ .port-ui .port-top__title{font-size:clamp(11px,2.7vw,15px)}
+ .port-ui .port-page,.port-ui .port-center,.port-ui .port-layout,.port-ui .port-actions,.port-ui .port-upgrades,.port-ui .port-settings__grid{min-width:0;max-width:100%}
+ .port-ui .port-layout--home .port-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .port-ui .port-layout--home .port-actions .port-choice{min-width:0;min-height:46px;padding:5px 16px 5px 7px;gap:6px}
+ .port-ui .port-layout--home .port-actions .port-choice__icon{width:26px;height:26px;flex:0 0 26px;font-size:15px}
+ .port-ui .port-layout--home .port-actions .port-choice__copy strong{font-size:clamp(11px,3.4vw,14px);line-height:1.15;letter-spacing:.015em;overflow-wrap:anywhere}
+ .port-ui .port-layout--home .port-actions .port-choice__copy small{font-size:10px;line-height:1.15}
+ .port-ui .port-layout--home .port-actions .port-choice__arrow{right:4px;font-size:12px}
+ .port-ui .port-layout--home .port-actions .port-choice--crew{grid-column:1/-1}
+ .port-ui .port-page--result{margin:0 auto;gap:7px}
+ .port-ui .port-page--result .port-page__header{padding:8px 12px}
+ .port-ui .port-page--result h1{font-size:clamp(19px,5vw,24px)}
+ .port-ui .port-page--result .port-page__header p{font-size:11px}
+ .port-ui .port-result-actions{gap:5px}
+ .port-ui .port-result-actions .port-choice{min-height:48px;padding:5px 16px 5px 7px;gap:5px}
+ .port-ui .port-result-actions .port-choice__icon{width:26px;height:26px;flex:0 0 26px;font-size:15px}
+ .port-ui .port-result-actions .port-choice__copy strong{font-size:12px;line-height:1.12}
+ .port-ui .port-result-actions .port-choice__copy small{font-size:10px}
+ .port-ui .port-result-footer{padding-top:5px;gap:4px}
+ .port-ui .port-result-grid{grid-template-columns:repeat(auto-fit,minmax(min(95px,100%),1fr));gap:4px}
+ .port-ui .port-result-grid>div{padding:5px 3px;gap:2px}
+ .port-ui .port-result-grid strong{font-size:13px}
+ .port-ui .port-result-summary strong{font-size:15px}
+ .port-ui .port-result-toggle{min-height:44px}
+ .port-ui .port-page--yard .port-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+ .port-ui .port-page--yard .port-tabs__hint{grid-column:1/-1;white-space:normal;min-width:0}
+ .port-ui .port-page--yard .port-tabs button{min-width:0;width:100%;white-space:normal;padding:3px}
+ .port-ui .port-page--yard .port-upgrade{min-width:0;padding:6px;gap:3px 6px}
+ .port-ui .port-page--yard .port-upgrade h2{font-size:13px;line-height:1.15;overflow-wrap:anywhere}
+ .port-ui .port-page--yard .port-upgrade p{font-size:10px;line-height:1.2;overflow-wrap:anywhere}
+ .port-ui .port-upgrade__foot{min-width:0;flex-wrap:wrap;gap:4px}
+ .port-ui .port-upgrade__foot button{min-height:44px}
+ .port-ui .port-contract-card{gap:5px;padding:8px}
+ .port-ui .port-contract-card__terms>div{min-width:0;padding:4px;overflow-wrap:anywhere}
+ .port-ui .port-contract-card__pitch,.port-ui .port-contract-card__ledger{font-size:11px;line-height:1.25}
+ .port-ui .port-settings__card{gap:6px;padding:8px}
+ .port-ui .port-settings__heading{padding-bottom:4px}
+ .port-ui .port-settings__button{min-width:0;min-height:44px;padding:5px 6px;overflow-wrap:anywhere}
+ .port-ui .port-settings__button small{line-height:1.2}
+ .port-ui .port-chronicle,.port-ui .port-contract-card,.port-ui .port-faction-card,.port-ui .port-help,.port-ui .port-choice{min-width:0;overflow-wrap:anywhere}
+ .port-ui .port-choice__copy{max-width:100%}
+ .port-ui .port-statbar span,.port-ui .port-statbar strong{text-align:center;overflow-wrap:anywhere}
+ .port-ui.port-ui--readable .port-layout--home .port-actions .port-choice__copy strong{font-size:16px}
+ .port-ui.port-ui--readable .port-layout--home .port-actions .port-choice__copy small{font-size:12px}
+ .port-ui.port-ui--readable .port-layout--home .port-actions .port-choice{min-height:52px}
+ .port-ui.port-ui--readable .port-result-actions .port-choice__copy strong{font-size:15px}
+ .port-ui.port-ui--readable .port-page--yard .port-upgrade h2{font-size:17px}
+ .port-ui.port-ui--readable .port-page--yard .port-upgrade p{font-size:13px}
+}
+@media(max-width:480px) and (orientation:portrait){
+ .port-ui .port-result-actions{grid-template-columns:minmax(0,1fr)}
+ .port-ui .port-result-actions .port-choice{min-height:48px}
+ .port-ui .port-layout--home .port-actions .port-choice:not(.port-choice--crew) .port-choice__copy small{display:none}
+ .port-ui.port-ui--readable .port-layout--home .port-actions .port-choice:not(.port-choice--crew) .port-choice__copy small{display:block}
+ .port-ui .port-top__coins{display:none}
+ .port-ui .port-result-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(hover:none) and (pointer:coarse) and (orientation:landscape) and (max-width:1024px){
+ .port-ui .port-layout--home .port-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .port-ui .port-layout--home .port-actions .port-choice{min-height:44px;padding:4px 16px 4px 6px}
+ .port-ui .port-layout--home .port-actions .port-choice__copy strong{font-size:13px}
+ .port-ui .port-layout--home .port-actions .port-choice:not(.port-choice--crew) .port-choice__copy small{display:none}
+ .port-ui .port-layout--home .port-actions .port-choice--crew{grid-column:1/-1}
+ .port-ui .port-contracts__grid,.port-ui .port-settings__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .port-ui .port-contract-card--commission{grid-column:1/-1}
+ .port-ui .port-result-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .port-ui .port-result-actions .port-choice{min-height:48px}
+ .port-ui .port-result-footer{gap:3px}
+ .port-ui .port-page--result .port-page__header{padding:7px 10px}
+}

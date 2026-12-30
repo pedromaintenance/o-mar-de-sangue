@@ -35,6 +35,7 @@ function makeScene(){
   seaEvent:'calm',curse:23,pausedByCaptain:true,pausePadOptions:[],
   objectiveText:()=> 'Derrotar o arauto abissal',
   setPausePadFocus(index){this.initialFocus=index;},
+  syncTouchControls(){this.modeSynced=true;},
   toggleCaptainMenu(){this.continued=(this.continued||0)+1;},
   finish(...args){this.lastFinish=args;},
   islandSelected:{kind:'reef',id:'reef-test'},islandChoiceIndex:0,
@@ -49,6 +50,7 @@ function load(desktop){
    SEA_PLAYER_SHIP:{frameHeight:360,stage:()=>1},
    SeaProfile:{load:()=>({levels:{}})},
    SEA_WEATHER:{names:{calm:'MAR SERENO'}},
+   SEA_CONTROL_MODE:{gamepad:false,toggle(){this.gamepad=!this.gamepad;return this.gamepad;}},
    SEA_AUDIO:{enabled:true,toggle(){this.enabled=!this.enabled;return this.enabled;}},
    };
  vm.createContext(ctx);
@@ -64,11 +66,11 @@ for(const desktop of [true,false]){
  const root=ctx.pause(scene);
  assert.equal(root,scene.pauseElements,'pause must attach the container');
  assert.equal(scene.initialFocus,0,'first option remains focused');
- assert.equal(scene.pausePadOptions.length,3,'continue, audio, return');
+ assert.equal(scene.pausePadOptions.length,4,'continue, audio, gamepad, return');
  assert.equal(scene.pausePadOptions[0].hit.x,ctx.SEA_VIEW.width/2);
- assert.deepEqual(scene.pausePadOptions.map(o=>o.hit.h),[55,55,55]);
+ assert.deepEqual(scene.pausePadOptions.map(o=>o.hit.h),[46,46,46,46]);
  assert.deepEqual(scene.pausePadOptions.map(o=>o.hit.w),
-   Array(3).fill(desktop?520:392));
+   Array(4).fill(desktop?520:392));
  assert(scene.pausePadOptions[0].hit.y<scene.pausePadOptions[1].hit.y);
  assert(scene.pausePadOptions[1].hit.y<scene.pausePadOptions[2].hit.y);
  assert(all.some(o=>o.kind==='rectangle'&&o.interactive&&
@@ -100,16 +102,17 @@ for(const desktop of [true,false]){
       'diary must reflect recorded '+expected+' decision');
     assert(political.some(t=>String(t).startsWith('Termos:')),
       'diary must distinguish resource terms from political reputation');
-    assert.equal(scene.pausePadOptions.length,3,
+    assert.equal(scene.pausePadOptions.length,4,
       'political notes must not add pause button/hitbox');
  }
  scene.politicalChoice=null;
  scene.pausePadOptions=[];
  ctx.pause(scene);
- const [resume,audio,withdraw]=scene.pausePadOptions;
+ const [resume,audio,gamepad,withdraw]=scene.pausePadOptions;
  resume.onTap();assert.equal(scene.continued,1);
  audio.onTap();assert.equal(ctx.SEA_AUDIO.enabled,false);
  assert(audio.text.text.includes('ATIVAR ÁUDIO'));
+ gamepad.onTap();assert.equal(ctx.SEA_CONTROL_MODE.gamepad,true);assert(scene.modeSynced);assert(gamepad.text.text.includes('ATIVADO'));
  withdraw.onTap();
  assert.deepEqual(Array.from(scene.lastFinish),[false,true],
    'withdrawal commission contract preserved');

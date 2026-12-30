@@ -38,7 +38,7 @@ const {chromium}=require('playwright-core');
     desktop={font:parseFloat(compact),hero:heroHeight};
     assert(heroHeight>=200,'Desktop hero must not be compact');
    } else {
-    assert(parseFloat(compact)>=15&&parseFloat(compact)<=18,config.name+': choices outside readable range: '+compact);
+    assert(parseFloat(compact)>=11&&parseFloat(compact)<=14,config.name+': choices outside readable range: '+compact);
     assert(heroHeight<=165,config.name+': hero still dominates screen: '+heroHeight);
     assert(choiceHeight>=44,config.name+': finger target too small');
     assert(choiceHeight<=90,config.name+': choice card still oversized: '+choiceHeight);
@@ -76,6 +76,10 @@ const {chromium}=require('playwright-core');
       if(menu==='council')assert(measure.cards.every(x=>x<=112),
         'Council ship previews should not occupy 170-190px each');
     }
+    if(menu==='menu'&&config.mobile){
+      const all=await page.locator('.port-layout--home .port-actions .port-choice').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().bottom<=window.innerHeight+2));
+      assert(all,config.name+': primary navigation should fit without scroll');
+    }
     if(['menu','yard','council','contracts','crew','gallery'].includes(menu))
       await page.screenshot({path:path.join('port-artifacts',
        'mobile-compact-'+config.name+'-'+menu+'.png'),fullPage:true});
@@ -96,8 +100,8 @@ const {chromium}=require('playwright-core');
     await page.evaluate(()=>{SEA_PORT_UI.scene.page='menu';SEA_PORT_UI.render()});
     const readable=await page.locator('.port-choice__copy strong').first()
       .evaluate(x=>parseFloat(getComputedStyle(x).fontSize));
-    assert(readable>=17&&readable<=19,
-      'Expanded reading must not shrink V121 menu text: '+readable);
+    assert(readable>=16&&readable<=19,
+      'Expanded reading must remain available: '+readable);
    }
    assert.deepEqual(errors,[],config.name+': page runtime errors');
    await page.close();

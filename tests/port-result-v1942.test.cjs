@@ -1,0 +1,35 @@
+/* Regression for the new result hierarchy and compact mobile UI. */
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync('PortUI.js','utf8');
+const ctx={SEA_MATH:{nice:n=>String(Math.floor(n||0))},URLSearchParams,location:{search:''}};
+vm.createContext(ctx);vm.runInContext(source+';this.ui=SEA_PORT_UI;',ctx);
+const ui=ctx.ui;
+const report={won:true,mode:'mission',reward:150,bank:400,kills:3,stage:2,
+  politicalChronicle:[{text:'Pacto de <porto>',terms:'Válido'}],economyTelemetry:{x:1}};
+let html=ui.result(report);
+const actions=html.match(/<nav class="port-result-actions"[^>]*>(.*?)<\/nav>/s)[1];
+assert.deepEqual([...actions.matchAll(/data-action="([^"]+)"/g)].map(m=>m[1]),['yard:armas','next','menu']);
+assert(actions.includes('MELHORAR NAVIO')&&actions.includes('JOGAR DE NOVO')&&actions.includes('MENU PRINCIPAL'));
+assert(!html.includes('data-action="export-economy"'));
+assert(html.indexOf('port-result-actions')<html.indexOf('port-result-footer'));
+assert(html.includes('id="port-result-details" hidden'));
+assert(html.includes('Pacto de &lt;porto&gt;'));
+assert(!ui.header('result',{gold:400}).includes('data-action="menu"'));
+assert(!ui.header('result',{gold:400}).includes('data-action="settings"'));
+assert(ui.result({...report,contractTitle:'Caçada',contractCompleted:true,contractHunt:true,contractBounty:480}).includes('data-action="contracts"'));
+assert(ui.result({...report,contractTitle:'Caçada',contractCompleted:true,contractHunt:true,contractBounty:480}).includes('ALVO ABATIDO'));
+ctx.location.search='?debug=1';
+assert(ui.result(report).includes('data-action="export-economy"'));
+ctx.location.search='';
+assert(ui.result({...report,economyLab:{}}).includes('data-action="export-economy-lab"'));
+const detail={hidden:true},toggle={setAttribute(k,v){this[k]=v}};
+ui.scene={page:'result'};
+ui.root={querySelector:s=>s==='#port-result-details'?detail:toggle};
+ui.action('result-details');assert.equal(detail.hidden,false);assert.equal(toggle['aria-expanded'],'true');
+ui.action('result-details');assert.equal(detail.hidden,true);assert.equal(toggle['aria-expanded'],'false');
+const css=fs.readFileSync('PortFinalLayout.css','utf8'),index=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
+assert(css.includes('#port-result-details[hidden]'));
+assert(index.indexOf('PortFinalLayout.css')>index.indexOf('PortMobileReadability.css'));
+assert(sw.includes('./PortFinalLayout.css'));assert(/omar-mar-de-sangue-v\d+-/.test(sw));
+console.log('PASS result hierarchy, actions, optional report, no production debug, lab opt-in, cache contract');

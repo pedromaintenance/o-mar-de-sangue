@@ -27,7 +27,7 @@ const SEA_PORT_UI = {
     this.unmount();
     const shell=document.getElementById('app-shell');
     if(!shell)return false;
-    this.scene=scene;
+    this.scene=scene;this.renderedPage=null;
     // Independent accessibility preference; never part of SeaProfile v4.
     try{this.readable=localStorage.getItem(this.readableKey)==='1';}
     catch(_){this.readable=false;}
@@ -160,7 +160,7 @@ const SEA_PORT_UI = {
     }
     if(this.onKey&&typeof window!=='undefined')window.removeEventListener('keydown',this.onKey);
     if(typeof document!=='undefined')document.body.classList.remove('port-ui-open');
-    this.root=null;this.scene=null;
+    this.root=null;this.scene=null;this.renderedPage=null;
     this.pendingRestore=null;this.restoreArmed=false;this.comparedFps=null;
     this.lastYardFocus=null;
   },
@@ -457,6 +457,15 @@ const SEA_PORT_UI = {
       catch(_){this.notify('Não foi possível apagar a cópia anterior. Reset cancelado.');return;}
       SeaProfile.reset();this.goto('menu');return;
     }
+    if(name==='result-details'){
+      const toggle=this.root?.querySelector('[data-action="result-details"]');
+      const detail=this.root?.querySelector('#port-result-details');
+      if(scene.page!=='result'||!toggle||!detail)return;
+      detail.hidden=!detail.hidden;
+      toggle.setAttribute('aria-expanded',String(!detail.hidden));
+      toggle.textContent=detail.hidden?'VER RELATÓRIO DA VIAGEM ▾':'RECOLHER RELATÓRIO ▴';
+      return;
+    }
     if(name==='next'){
       const report=scene.report;
       const mode=report?.mode==='sandbox'?'sandbox':'mission';this.start(mode);
@@ -667,7 +676,7 @@ const SEA_PORT_UI = {
       '<span class="port-top__title">'+(titles[page]||titles.menu)+'</span></div></div>'+
       '<div class="port-top__right">'+
       '<span class="port-top__coins"><span aria-hidden="true">◈</span> '+this.num(p.gold)+' OURO</span>'+
-      (page==='settings'?
+      (page==='result'?'':page==='settings'?
         '<button type="button" class="port-mini" data-action="settings-back">← VOLTAR AO PORTO</button>':
         '<button type="button" class="port-mini port-mini--settings" data-action="settings" aria-label="Abrir configurações">⚙ CONFIGURAÇÕES</button>'+
         (page!=='menu'?'<button type="button" class="port-mini" data-action="menu">← VOLTAR AO PORTO</button>':''))+
@@ -1283,7 +1292,7 @@ const SEA_PORT_UI = {
           r.contractRoute==='hidden'?'CLANDESTINA':
           r.contractRoute==='inform'?'DENÚNCIA À CORTE':'SUBORNO À CORTE' ]]:[])]:[]),
       ...(r.laboratory?[[ 'PAGAMENTO SIMULADO (NÃO CREDITADO)',r.previewReward||0 ]]:[]),
-      ...(r.contractDiagnostics?.initialWindow?[ 
+      ...(r.laboratory&&r.contractDiagnostics?.initialWindow?[ 
         ['CENÁRIO DE QA', 'MISSÃO '+r.contractDiagnostics.stage+
           (r.contractDiagnostics.benchmark?' · NAVIO SIMULADO':' · NAVIO REAL')],
         ['SEMENTE DO TESTE',r.contractDiagnostics.seed??'PADRÃO'],
@@ -1321,32 +1330,47 @@ const SEA_PORT_UI = {
           r.mode==='mission'?r.stage:r.wave],
       ['ILHAS EXPLORADAS',r.islands]
     ];
+    const rewardLabel=r.economyLab?'CRÉDITO EXPERIMENTAL':'OURO RECUPERADO';
+    const bankLabel=r.economyLab?'COFRE TEMPORÁRIO':'COFRE DO CAPITÃO';
+    const summary=[[rewardLabel,r.reward],[bankLabel,r.bank],['INIMIGOS AFUNDADOS',r.kills],
+      ...(r.contractTitle?[[r.contractTitle,r.contractCompleted?(r.contractCapture?'CONTRATO CUMPRIDO':isHunt?'ALVO ABATIDO':'ENTREGUE'):
+        r.contractEscaped?'FUGIU':r.contractSeized?'APREENDIDA':'NÃO ENTREGUE'],['PRÊMIO DO CONTRATO',r.contractBounty||0]]:[])];
+    const metric=([title,value])=>'<div><span>'+this.text(title)+'</span><strong>'+
+      (typeof value==='string'?this.text(value):this.num(value))+'</strong></div>';
+    const summaryLabels=new Set(summary.map(([title])=>title));
+    // A telemetria continua disponível exclusivamente em ambientes de teste opt-in.
+    const debug=typeof location!=='undefined'&&new URLSearchParams(location.search).get('debug')==='1';
+    const debugActions=(r.laboratory&&r.contractDiagnostics?
+      this.button('export-ct001','EXPORTAR TESTE CT-001 (JSON)','','↓',''):'')+
+      (r.economyLab?this.button('export-economy-lab','EXPORTAR TESTE ECONÔMICO (JSON)','','↓',''):'')+
+      (debug&&r.economyTelemetry?this.button('export-economy','EXPORTAR ECONOMIA (JSON)','','↓',''):'');
     return '<main class="port-page port-page--result" id="port-main">'+
-      '<div class="port-page__header"><span class="port-eyebrow">CRÔNICAS DOS QUE REGRESSARAM</span>'+
-      '<h1>'+this.text(state)+'</h1><p>'+this.text(desc)+'</p>'+ 
-      (r.laboratory?'<p><strong>LABORATÓRIO CT-001:</strong> resultado apenas experimental. Nenhum ouro, estatística, reputação ou avanço de campanha foi gravado. '+
-        (r.contractDiagnostics?.benchmark?'O navio e a missão foram simulados.':'O equipamento real do capitão foi utilizado.')+'</p>':'')+'</div>'+
-      '<div class="port-result-grid">'+data.map(([title,value])=>
-        '<div><span>'+this.text(title)+'</span><strong>'+(typeof value==='string'?this.text(value):this.num(value))+'</strong></div>').join('')+
-      '</div>'+chronicleHtml+officerHtml+opinionsHtml+questHtml+achievementsHtml+rescueHtml+horrorHtml+'<div class="port-result-actions">'+
-      (r.laboratory&&r.contractDiagnostics?
-        this.button('export-ct001','EXPORTAR TESTE CT-001 (JSON)',
-          'Distância, tempo, resultado e recompensa simulada · sem alterar o save','↓',''):'')+
-        (r.economyLab?this.button('export-economy-lab','EXPORTAR TESTE ECONÔMICO (JSON)','Créditos experimentais · campanha recebe zero','↓',''):'')+
-        (r.economyTelemetry?this.button('export-economy','EXPORTAR ECONOMIA (JSON)',
-          'Tempo ativo, saque e ouro creditado · sem alterar o save','↓',''):'')+
-        this.button('yard:armas','MELHORAR O NAVIO','Abrir estaleiro','⚒','')+
-        this.button(r.contractTitle?'contracts':'next',r.contractTitle?'OUTRO CONTRATO':r.mode==='mission'?'PRÓXIMA MISSÃO':'NOVA JORNADA','Voltar ao Mar de Sangue','⚔','port-choice--primary')+
+      '<div class="port-page__header"><h1>'+this.text(state)+'</h1><p>'+this.text(desc)+'</p></div>'+
+      '<nav class="port-result-actions" aria-label="Próxima ação">'+
+        this.button('yard:armas','MELHORAR NAVIO','Estaleiro','⚒','port-choice--primary')+
+        this.button(r.contractTitle?'contracts':'next','JOGAR DE NOVO',r.contractTitle?'Escolher contrato':r.mode==='mission'?(won?'Próxima missão':'Tentar novamente'):'Nova jornada','⚔','')+
         this.button('menu','MENU PRINCIPAL','','←','')+
-      '</div></main>';
+      '</nav>'+
+      '<footer class="port-result-footer" aria-label="Resumo da expedição">'+
+      '<div class="port-result-grid port-result-summary">'+summary.map(metric).join('')+'</div>'+
+      (r.laboratory?'<p class="port-result-note">LABORATÓRIO CT-001 · Resultado experimental; nenhum progresso da campanha foi gravado.</p>':'')+
+      '<button type="button" class="port-result-toggle" data-action="result-details" aria-expanded="false" aria-controls="port-result-details">VER RELATÓRIO DA VIAGEM ▾</button>'+
+      '<section id="port-result-details" hidden>'+
+        '<div class="port-result-grid">'+data.filter(([title])=>!summaryLabels.has(title)).map(metric).join('')+'</div>'+
+        chronicleHtml+officerHtml+opinionsHtml+questHtml+achievementsHtml+rescueHtml+horrorHtml+
+      '</section>'+
+      (debugActions?'<aside class="port-result-debug" aria-label="Ferramentas do laboratório">'+debugActions+'</aside>':'')+
+      '</footer></main>';
   },
   render(preferred=null) {
     if(!this.root||!this.scene)return;
     const ui=this.root;
     ui.classList.toggle('port-ui--readable',this.readable);
-    const scroll=ui.scrollTop;
-    const active=preferred||document.activeElement?.dataset?.action||null;
     const p=SeaProfile.load(),page=this.scene.page;
+    const samePage=this.renderedPage===page;
+    const scroll=samePage?ui.scrollTop:0;
+    const active=preferred||(samePage?document.activeElement?.dataset?.action:null)||null;
+    this.renderedPage=page;
     const body=page==='yard'?this.yard(p):page==='help'?this.help():
       page==='settings'?this.settings():
       page==='reset'?this.reset():page==='restore'?this.restore():
@@ -1368,5 +1392,6 @@ const SEA_PORT_UI = {
        '<input id="sea-port-fps-compare" hidden type="file" multiple accept=".json,application/json">';
     ui.scrollTop=scroll;
     if(active)this.focusByAction(active);
+    else if(!samePage&&page==='result')this.focusByAction('yard:armas');
   }
 };

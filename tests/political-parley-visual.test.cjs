@@ -32,7 +32,7 @@ const {chromium}=require('playwright-core');
      sc.toggleCaptainMenu();
      return {labels,options};
    });
-   assert.equal(neutral.options,3,'Unchanged pause actions before parley');
+   assert.equal(neutral.options,4,'Four pause actions before parley');
    assert(neutral.labels.some(t=>t.includes('REGISTRO POLÍTICO · NENHUM ACORDO')));
    assert(!neutral.labels.some(t=>t.includes('NOMES ENTREGUES')),
      'Journal must not spoil the undiscovered parley');
@@ -105,8 +105,8 @@ const {chromium}=require('playwright-core');
      return {labels,options,save:saved,
        choice:sc.politicalChoice,paused:sc.pausedByCaptain};
    });
-   assert(journal.paused&&journal.options===3,
-     'Captain journal must keep three original actions');
+   assert(journal.paused&&journal.options===4,
+     'Captain journal must keep the four pause actions');
    assert(journal.labels.some(t=>t.includes('CRÔNICA POLÍTICA · 1 DECISÃO')));
    assert(journal.labels.some(t=>t.includes('TRÊS BANDEIRAS: VENDER OS NOMES')));
    assert(journal.labels.some(t=>t.includes('+60 ouro · +20 maldição')));
