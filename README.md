@@ -8,6 +8,8 @@ Acesse a [galeria de auditoria](https://pedromaintenance.github.io/o-mar-de-sang
 
 PWA offline de combate naval na Carcaça. Consulte [ROADMAP.md](ROADMAP.md) para prioridades, entregas e critérios de conclusão.
 
+**v194.1 — Modo Gamepad (pré-alfa):** controles táteis exclusivos de dispositivos móveis; opção Gamepad persistente no Porto e no Diário do Capitão. Teclado e gamepad continuam disponíveis em ambos os modos.
+
 **v194 — Horrores Viscerais (pré-alfa):** sinais de lanterna, escolta dourada, aura espectral e anel de maldição, com sons sintetizados. CI v193: 33/33. CI v194 pendente. Próximo ciclo: v195, Memórias da Maré.
 
 A identidade oficial é **Porto 3.0 — A Maré Negra**. O layout clássico

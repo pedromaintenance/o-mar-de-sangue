@@ -18,6 +18,22 @@ const SEA_DESKTOP = true;
 const SEA_TOUCH = typeof window !== 'undefined' && (
     /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
     !!window.matchMedia?.('(pointer: coarse)').matches);
+// Preferência de interface, independente do save e da entrada do gamepad.
+const SEA_CONTROL_MODE = {
+    key: 'carcaca.mar-de-sangue.gamepad-mode',
+    gamepad: false,
+    load() {
+        try { this.gamepad = localStorage.getItem(this.key) === '1'; } catch (_) {}
+        return this.gamepad;
+    },
+    toggle() {
+        this.gamepad = !this.gamepad;
+        try { localStorage.setItem(this.key, this.gamepad ? '1' : '0'); } catch (_) {}
+        return this.gamepad;
+    },
+    touchEnabled() { return SEA_TOUCH && !this.gamepad; }
+};
+SEA_CONTROL_MODE.load();
 const SEA_VIEW = { width: 1280, height: 720 };
 // V109: +300% área de mapa, +20% visão por eixo, +400% PV dos chefes.
 const SEA_WORLD_SCALE = Object.freeze({ linear: 2, vision: 1.2, bossHP: 5 });
@@ -664,6 +680,10 @@ class Game extends Phaser.Scene {
         // Controle independente por dedo: a mão do leme não impede a dos canhões.
         this.joystick = { id: null, x: 0, y: 0, centerX: 140, centerY: 576, radius: 55, deadzone: .12 };
         this.cannonPointers = new Map();
+        this.touchControlObjects = [];
+        this.touchLayout = null;
+        this.cannonHighlights = null;
+        this.cannonUiFx = null;
         this.cannonCharge = {port:0,starboard:0};
         // Um único disparo por acionamento: soltar é obrigatório para rearmar.
         this.cannonNeedsRelease = {port:false,starboard:false};
@@ -774,6 +794,7 @@ class Game extends Phaser.Scene {
         SEA_MUSIC.load();
         SEA_AUDIO.bind(this, SEA_DESKTOP ? 520 : 468, 22, true);
         this.createTouchControls();
+        this.syncTouchControls();
         if (this.bossAlert) this.announce(this.bossAlert);
         this.keys = this.input.keyboard.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,SPACE,Q,E,R,ESC,P,ENTER,F,M');
         // Não vincular eventos de disparo imediato: updateCannonCharge
@@ -1246,10 +1267,11 @@ class Game extends Phaser.Scene {
     }
     createTouchControls() {
         // HUDs separados: os desenhos podem ser redimensionados sem mudar as áreas de toque.
-        // Em desktop, aparecem também para manter a identidade visual unificada.
-        this.add.image(140, 573, 'hud-helm-landscape')
+        // No PC, a interface de toque nunca é criada.
+        if (!SEA_TOUCH) return;
+        const helm=this.add.image(140, 573, 'hud-helm-landscape')
             .setDisplaySize(270, 270).setScrollFactor(0).setDepth(102).setAlpha(.94);
-        this.add.image(1104, 576, 'hud-combat-landscape')
+        const combat=this.add.image(1104, 576, 'hud-combat-landscape')
             .setDisplaySize(320, 240).setScrollFactor(0).setDepth(102).setAlpha(.96);
         const jc={x:140,y:576}, port={x:1051,y:548}, starboard={x:1158,y:548};
         this.joystick.centerX=jc.x; this.joystick.centerY=jc.y; this.joystick.radius=55;
@@ -1270,6 +1292,16 @@ class Game extends Phaser.Scene {
             starboard:{x:starboard.x,y:starboard.y,radius:48}
         };
         this.cannonUiFx={port,starboard};
+        this.touchControlObjects.push(helm,combat,shadow,knob,inner,...Object.values(this.cannonHighlights));
+    }
+    syncTouchControls() {
+        const visible=SEA_CONTROL_MODE.touchEnabled();
+        if (!visible) this.touchReset();
+        for (const obj of this.touchControlObjects) obj.setVisible(visible);
+        // Leituras de recarga continuam úteis com teclado e controle,
+        // mas ficam numa faixa discreta, fora do painel tátil.
+        this.batteryReadouts?.port?.setPosition(1051,visible?437:655);
+        this.batteryReadouts?.starboard?.setPosition(1158,visible?437:655);
     }
     isNativeTouchPointer(pointer) {
         const event = pointer?.event;
@@ -1312,7 +1344,7 @@ class Game extends Phaser.Scene {
     }
     touchStart(pointer) {
         if (this.ended || this.pausedByCaptain || this.islandDocked || this.atlasOpen || !pointer) return;
-        if (!this.touchLayout) return; // mouse no desktop não é um joystick virtual
+        if (!SEA_CONTROL_MODE.touchEnabled() || !this.touchLayout) return;
         const { joystick, port, starboard } = this.touchLayout;
         const near = (area) => Math.hypot(pointer.x - area.x, pointer.y - area.y) <= area.radius;
         if (near(joystick) && this.joystick.id === null) {
@@ -1329,7 +1361,7 @@ class Game extends Phaser.Scene {
         }
     }
     touchMove(pointer) {
-        if (!pointer || this.joystick.id !== pointer.id || !this.touchLayout) return;
+        if (!SEA_CONTROL_MODE.touchEnabled() || !pointer || this.joystick.id !== pointer.id || !this.touchLayout) return;
         const j = this.joystick;
         let x = (pointer.x - j.centerX) / j.radius;
         let y = (pointer.y - j.centerY) / j.radius;
@@ -1485,7 +1517,7 @@ class Game extends Phaser.Scene {
     }
     triggerCannonUiFx(side) {
         const pos = this.cannonUiFx?.[side];
-        if (!pos || !this.textures.exists('fx-muzzle-0')) return;
+        if (!SEA_CONTROL_MODE.touchEnabled() || !pos || !this.textures.exists('fx-muzzle-0')) return;
         const spr = this.add.image(pos.x, pos.y, 'fx-muzzle-0').setScrollFactor(0).setDepth(113).setScale(0.25);
         const frames = ['v15-fx-0','v15-fx-1','v15-fx-2'];
         if (this.textures.exists(frames[0])) spr.setTexture(frames[0]);
@@ -2786,7 +2818,8 @@ class Game extends Phaser.Scene {
         if(this.impulseButtonText){
             const cd=SEA_IMPULSE.cooldown(this.profile?.levels?.impulso||0);
             const remaining=Math.max(0,cd-(this.elapsed-this.lastImpulseAt));
-            this.impulseButtonText.setText(this.impulseRemaining>0?'ARRANCADA':remaining>0?`${remaining.toFixed(1)}s`:'PRONTO');
+            const status=this.impulseRemaining>0?'ARRANCADA':remaining>0?`${remaining.toFixed(1)}s`:'PRONTO';
+            this.impulseButtonText.setText(SEA_CONTROL_MODE.touchEnabled()?status:'IMPULSO · '+status);
         }
         this.quest.setText((typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active?'LAB ECONÔMICO · ':'')+this.objectiveText());
         // Keep unusually long mission text away from the fixed pause button.
@@ -2925,7 +2958,7 @@ class Game extends Phaser.Scene {
             this.toggleCaptainMenu();
             return true;
         }
-        if(inside(this.impulseButtonHitbox)){
+        if(SEA_CONTROL_MODE.touchEnabled() && inside(this.impulseButtonHitbox)){
             this.impulseTapQueued=true;
             return true;
         }

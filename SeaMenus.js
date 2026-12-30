@@ -1,7 +1,7 @@
 /* O MAR DE SANGUE — Porto 3.1 | Diário do Capitão — A Maré Negra
- * Modal Phaser during combat. Palette and ornaments only: all three
+ * Modal Phaser during combat. Palette, ornaments and control mode: all four
  * actions, hit boxes, focus contract, save/withdrawal and controls stay put.
- * The HTML port and the combat engine are intentionally untouched.
+ * The control mode is shared with the HTML port and combat engine.
  */
 const SEA_UI = {
     pause(scene){
@@ -92,7 +92,7 @@ const SEA_UI = {
         const mk=(cy,text,onTap,tone='navy')=>{
             // Keep the original selectable centers, size and structure for
             // the existing Game.js controller, touch and keyboard handlers.
-            const ww=desktop?520:392,hh=55;
+            const ww=desktop?520:392,hh=46;
             const pal=tone==='exit'?[0x2b171c,0xa44b50,'#e5c9bb']:
                 tone==='gold'?[0x292024,0xc6a078,'#f0d7b5']:
                 [0x151e21,0x7d6654,'#d7c9b5'];
@@ -109,11 +109,17 @@ const SEA_UI = {
             scene.pausePadOptions.push(option);
             return option;
         };
-        mk(top+385,'▶  CONTINUAR NAVEGAÇÃO',()=>scene.toggleCaptainMenu(),'gold');
-        const audio=mk(top+451,SEA_AUDIO.enabled?'♫  DESATIVAR ÁUDIO':'♫  ATIVAR ÁUDIO',
+        mk(top+375,'▶  CONTINUAR NAVEGAÇÃO',()=>scene.toggleCaptainMenu(),'gold');
+        const audio=mk(top+429,SEA_AUDIO.enabled?'♫  DESATIVAR ÁUDIO':'♫  ATIVAR ÁUDIO',
             ()=>{const enabled=SEA_AUDIO.toggle();
                 audio.text.setText(enabled?'♫  DESATIVAR ÁUDIO':'♫  ATIVAR ÁUDIO');},'navy');
-        mk(top+517,'⚓  RETORNAR AO PORTO · 75% DO OURO',
+        const gamepadLabel=()=>SEA_CONTROL_MODE.gamepad?'GAMEPAD: ATIVADO · HUD TÁTIL OCULTO':'GAMEPAD: DESATIVADO';
+        const mode=mk(top+483,gamepadLabel(),()=>{
+            SEA_CONTROL_MODE.toggle();
+            scene.syncTouchControls();
+            mode.text.setText(gamepadLabel());
+        },'navy');
+        mk(top+537,'⚓  RETORNAR AO PORTO · 75% DO OURO',
             ()=>scene.finish(false,true),'exit');
         label(top+h-40,'↑↓: ESCOLHER · ENTER/A: CONFIRMAR · ESC/P/B: VOLTAR · TOQUE',11,'#988a7c',false);
         scene.setPausePadFocus(0);

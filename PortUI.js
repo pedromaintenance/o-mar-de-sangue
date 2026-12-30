@@ -462,6 +462,7 @@ const SEA_PORT_UI = {
       const mode=report?.mode==='sandbox'?'sandbox':'mission';this.start(mode);
       return;
     }
+    if(name==='gamepad'){SEA_CONTROL_MODE.toggle();this.render('gamepad');return;}
     if(name==='mute'){SEA_AUDIO.toggle();this.render('mute');return;}
     if(name==='volume'){
       SEA_MUSIC.setVolume(SEA_MUSIC.volume+(id==='up'?.05:-.05));
@@ -711,13 +712,16 @@ const SEA_PORT_UI = {
       '<p>Áudio, acessibilidade, relatórios e arquivos da viagem em um só lugar.</p></section>'+
       '<div class="port-settings__grid">'+
       card('ÁUDIO','Ajustes independentes de música, efeitos e trilhas.',this.music())+
-      card('INTERFACE','Opções de leitura do Porto e do casco no celular.',
+      card('INTERFACE','Leitura e controles de navegação no celular.',
         '<div class="port-settings__buttons">'+
         '<button class="port-settings__button" type="button" data-action="readability" aria-pressed="'+this.readable+'">'+
         '<strong>'+(this.readable?'TEXTO PADRÃO':'AMPLIAR TEXTO')+'</strong>'+
         '<small>'+(this.readable?'Restaurar o tamanho compacto':'Aumentar textos e legendas do menu')+'</small></button>'+
         (hasHullHUD?'<button class="port-settings__button" type="button" data-action="hull-size" aria-pressed="'+largeHull+'">'+
           '<strong>'+(largeHull?'CASCO: AMPLIADO':'CASCO: PADRÃO')+'</strong><small>Valor atual / máximo · tamanho independente do menu · celular</small></button>':'')+
+         '<button class="port-settings__button" type="button" data-action="gamepad" aria-pressed="'+SEA_CONTROL_MODE.gamepad+'">'+
+         '<strong>GAMEPAD: '+(SEA_CONTROL_MODE.gamepad?'ATIVADO':'DESATIVADO')+'</strong>'+
+         '<small>'+(SEA_CONTROL_MODE.gamepad?'Mostrar controles táteis novamente':'Ocultar leme e botões de combate no celular')+'</small></button>'+
         '</div><p class="port-settings__note">A preferência é guardada apenas neste navegador.</p>')+
       card('DESEMPENHO','Diagnóstico opcional; não altera jogo nem progresso.',
         '<div class="port-settings__buttons">'+
