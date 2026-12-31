@@ -637,7 +637,7 @@ const SEA_PORT_UI = {
   },
   setControllerMode(active) {
     this.controllerMode=active;
-    this.root?.classList.toggle('port-ui--controller',active);
+    this.root?.classList?.toggle('port-ui--controller',active);
   },
   update(time) {
     const pad=SEA_GAMEPAD.poll();

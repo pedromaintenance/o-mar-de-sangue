@@ -186,3 +186,6 @@
  .port-ui .port-top__right .port-mini{padding:4px 6px}
  .port-ui .port-top__title{font-size:12px}
 }
+
+/* Status toast is informational; never intercept subsequent player actions. */
+.port-ui .port-toast{pointer-events:none}
