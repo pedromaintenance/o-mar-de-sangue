@@ -46,10 +46,11 @@ const {chromium}=require('playwright-core');
    const focused=()=>page.evaluate(()=>document.activeElement?.dataset?.action);
    assert.equal(await focused(),'mission');
    if(isMobile){
-    // V121: retrato estreito usa uma coluna. O tema não altera o foco.
-    await page.keyboard.press('ArrowDown');assert.equal(await focused(),'sandbox');
-    await page.keyboard.press('ArrowDown');assert.equal(await focused(),'yard:armas');
-    await page.keyboard.press('ArrowUp');assert.equal(await focused(),'sandbox');
+    // Retrato mobile usa duas colunas; navegação espacial deve segui-las.
+    await page.keyboard.press('ArrowRight');assert.equal(await focused(),'sandbox');
+    await page.keyboard.press('ArrowDown');assert.equal(await focused(),'help');
+    await page.keyboard.press('ArrowLeft');assert.equal(await focused(),'yard:armas');
+    await page.keyboard.press('ArrowUp');assert.equal(await focused(),'mission');
    }else{
     await page.keyboard.press('ArrowRight');assert.equal(await focused(),'sandbox');
     await page.keyboard.press('ArrowDown');assert.equal(await focused(),'help');

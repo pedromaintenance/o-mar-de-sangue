@@ -5,7 +5,7 @@
  */
 const SEA_PORT_UI = {
   root:null, scene:null, lastPadAt:0, lastPadDir:'', lastYardFocus:null,
-  readable:false,
+  readable:false, controllerMode:false,
   readableKey:'carcaca.mar.port.readable.v1',
   // A ordem das abas é uma regra de navegação, não depende da posição no DOM.
   yardTabs:['casco','motor','armas','apoio'],
@@ -36,6 +36,9 @@ const SEA_PORT_UI = {
     root.id='sea-port-ui';
     root.className='port-ui';
     root.classList.toggle('port-ui--readable',this.readable);
+    root.classList.toggle('port-ui--controller',this.controllerMode);
+    this.onPointerDown=()=>this.setControllerMode(false);
+    root.addEventListener('pointerdown',this.onPointerDown,{passive:true});
     root.setAttribute('aria-label','Porto de O Mar de Sangue');
     shell.append(root);this.root=root;
     document.body.classList.add('port-ui-open');
@@ -63,6 +66,7 @@ const SEA_PORT_UI = {
     root.addEventListener('focusin',this.onFocusIn);
     this.onKey=e=>{
       if(!this.root||!this.scene)return;
+      if(['Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter',' ','Escape','Backspace','PageUp','PageDown','q','Q','e','E'].includes(e.key))this.setControllerMode(true);
       if(e.key==='Escape'||e.key==='Backspace'){
         if(this.scene.page!=='menu'){e.preventDefault();this.goto('menu');}
         return;
@@ -156,6 +160,7 @@ const SEA_PORT_UI = {
       this.root.removeEventListener('click',this.onClick);
       this.root.removeEventListener('change',this.onChange);
       this.root.removeEventListener('focusin',this.onFocusIn);
+      this.root.removeEventListener('pointerdown',this.onPointerDown);
       this.root.remove();
     }
     if(this.onKey&&typeof window!=='undefined')window.removeEventListener('keydown',this.onKey);
@@ -517,7 +522,7 @@ const SEA_PORT_UI = {
     if(!target||!this.root)return false;
     this.paintFocus(target);
     target.focus({preventScroll:true});
-    target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    if(this.controllerMode||!window.matchMedia?.('(pointer:coarse)').matches)target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
     return true;
   },
   focusByAction(action) {
@@ -630,9 +635,14 @@ const SEA_PORT_UI = {
     const tabs=this.yardTabs,index=tabs.indexOf(this.scene.yardGroup);
     return this.changeYardTab(tabs[((index<0?2:index)+step+tabs.length)%tabs.length]);
   },
+  setControllerMode(active) {
+    this.controllerMode=active;
+    this.root?.classList.toggle('port-ui--controller',active);
+  },
   update(time) {
     const pad=SEA_GAMEPAD.poll();
     if(!pad.connected||!this.root)return;
+    if(pad.left||pad.right||pad.up||pad.down||[0,1,4,5,9].some(i=>pad.just?.[i]))this.setControllerMode(true);
     if(pad.just?.[1]||pad.just?.[9]){
       if(this.scene?.page!=='menu')this.goto('menu');
       return;
@@ -673,13 +683,13 @@ const SEA_PORT_UI = {
     return '<header class="port-top">'+
       '<div class="port-top__brand"><span class="port-top__sigil" aria-hidden="true">✥</span>'+
       '<div><span class="port-eyebrow">CRÔNICAS DA CARCAÇA</span>'+
-      '<span class="port-top__title">'+(titles[page]||titles.menu)+'</span></div></div>'+
+      '<span class="port-top__title"><span class="port-top__long">'+(titles[page]||titles.menu)+'</span><span class="port-top__short">'+(page==='menu'?'PORTO':page==='contracts'?'CONTRATOS':page==='crew'?'TRIPULAÇÃO':page==='gallery'?'CRÔNICAS':page==='result'?'EXPEDIÇÃO':page==='council'?'CONSELHO':titles[page]||'PORTO')+'</span></span></div></div>'+
       '<div class="port-top__right">'+
       '<span class="port-top__coins"><span aria-hidden="true">◈</span> '+this.num(p.gold)+' OURO</span>'+
       (page==='result'?'':page==='settings'?
-        '<button type="button" class="port-mini" data-action="settings-back">← VOLTAR AO PORTO</button>':
-        '<button type="button" class="port-mini port-mini--settings" data-action="settings" aria-label="Abrir configurações">⚙ CONFIGURAÇÕES</button>'+
-        (page!=='menu'?'<button type="button" class="port-mini" data-action="menu">← VOLTAR AO PORTO</button>':''))+
+        '<button type="button" class="port-mini" data-action="settings-back"><span class="port-top__long">← VOLTAR AO PORTO</span><span class="port-top__short">← Voltar</span></button>':
+        '<button type="button" class="port-mini port-mini--settings" data-action="settings" aria-label="Abrir configurações"><span class="port-top__long">⚙ CONFIGURAÇÕES</span><span class="port-top__short" aria-hidden="true">⚙</span></button>'+
+        (page!=='menu'?'<button type="button" class="port-mini" data-action="menu"><span class="port-top__long">← VOLTAR AO PORTO</span><span class="port-top__short">← Voltar</span></button>':''))+
       '</div></header>';
   },
   music() {
@@ -827,7 +837,7 @@ const SEA_PORT_UI = {
     const progression=SEA_CONTRACT_STATE.normalize(p.contractProgress);
     const coming=progression.pendingEffects.filter(e=>e.expiresOnSortie===p.sorties+1)
       .map(e=>SEA_CONTRACT_EFFECTS.descriptions[e.id]||e.id);
-    return '<div class="port-layout port-layout--home">'+
+    return '<div class="port-layout port-layout--home'+(labActive?' port-layout--lab':'')+'">'+
       '<aside class="port-aside port-aside--l">'+
         '<div class="port-aside__frame"><span class="port-eyebrow">ÁGUAS PROIBIDAS</span>'+
           '<h2>A costa dos condenados</h2>'+

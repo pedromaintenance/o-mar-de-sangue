@@ -62,7 +62,7 @@ canvas {
 @media(max-width:420px){#pwa-status{top:7px;font-size:10px;padding:4px 6px}}
 /* Proíbe scroll, duplo toque para zoom e gestos do navegador sobre o controle. */
 html, body, #app-shell, #game-container, #game-container canvas {
-  touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 
 /* Experiência imersiva paisagem — controles ao redor do campo de visão. */
@@ -76,3 +76,6 @@ body.port-ui-open #landscape-tip{display:none!important}
  font:700 23px/1.5 Georgia,serif}
 @media (orientation:landscape){#landscape-tip{display:none!important}}
 @media (pointer:coarse){#fullscreen-btn{bottom:8px;padding:6px 8px;font-size:10px}}
+
+/* Touch gestures belong to the canvas, never to the scrollable HTML Porto. */
+#game-container, #game-container canvas, body:not(.port-ui-open) { touch-action: none; }

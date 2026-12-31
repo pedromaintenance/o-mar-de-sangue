@@ -2,7 +2,7 @@
 
 **Identidade:** horror naval, horror cósmico e conflito político no universo da **Carcaça**.  
 **Plataforma atual:** jogo web estático (GitHub Pages), PWA offline, Phaser + porto HTML/CSS.  
-**Atualização:** 29 de dezembro de 2026.  
+**Atualização:** 30 de dezembro de 2026.  
 **Fase do produto:** **PRÉ-ALFA**. GitHub Pages é ambiente público de testes, **não lançamento comercial**.  
 
 ## Política de desenvolvimento — pré-alfa (decisão de produto de 26/10/2026)
@@ -15,7 +15,7 @@
 
 ## Roadmap vigente — v194 e próximos ciclos
 
-**Versão entregue para testes: v194.2 — Porto compacto (hotfix da v194).** Este quadro substitui a ordem vigente da auditoria v121, preservada abaixo como histórico. Publicação direta na main para teste pré-alfa; aceite de qualidade continua condicionado ao CI completo e playtest.
+**Versão entregue para testes: v194.3 — Convés mobile (hotfix da v194).** Este quadro substitui a ordem vigente da auditoria v121, preservada abaixo como histórico. Publicação direta na main para teste pré-alfa; aceite de qualidade continua condicionado ao CI completo e playtest.
 
 | Versão | Entrega | Estado |
 |---|---|---|
@@ -30,6 +30,7 @@
 | v194 | **Horrores Viscerais: sinais visuais e sonoros de eventos** | Implementado; CI/playtest pendentes |
 | v194.1 | Controles táteis apenas no mobile; Gamepad na pausa e configurações | CI com falhas: nomenclatura decimal de cache e expectativas antigas de controles; corrigidas na v194.2 |
 | v194.2 | Três ações no resultado; relatório colapsado; densidade e geometria mobile; correção de cache v194.1 | Implementado; CI e playtest pendentes |
+| v194.3 | Convés mobile: retrato/paisagem, navegação fixa, toque, estaleiro em linhas e resultado com ações prioritárias | Implementado; CI e playtest pendentes |
 | v195 | Memórias da Maré: registro persistente de decisões políticas | Próximo ciclo, condicionado a P0 verde |
 | v196 | Ecos das escolhas: consequências narrativas de decisões passadas | Planejado |
 

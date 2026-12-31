@@ -94,7 +94,7 @@ if(typeof window!=='undefined')SEA_PWA.init();
  window.addEventListener('appinstalled',refresh);
  // Apenas gestos reais: o navegador rejeita fullscreen/rotation automáticos.
  document.addEventListener('pointerdown',function once(e){
-     if(!isTouch()||(!e.target.closest('#game-container')&&!e.target.closest('.port-ui')))return;
+     if(!isTouch()||!e.target.closest('#game-container'))return;
      document.removeEventListener('pointerdown',once);
      immersive();
  },{passive:true});

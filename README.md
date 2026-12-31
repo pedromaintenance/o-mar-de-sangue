@@ -8,6 +8,8 @@ Acesse a [galeria de auditoria](https://pedromaintenance.github.io/o-mar-de-sang
 
 PWA offline de combate naval na Carcaça. Consulte [ROADMAP.md](ROADMAP.md) para prioridades, entregas e critérios de conclusão.
 
+**v194.3 — Convés mobile (pré-alfa):** composição independente para retrato e paisagem; ilustração e ações reorganizadas, superfícies simplificadas, estaleiro em linhas, navegação fixa e correção do gesto de toque. Sem alteração de combate ou save. CI e playtest pendentes.
+
 **v194.2 — Porto compacto (pré-alfa):** resultado com três ações prioritárias, relatório expansível no rodapé e menus mobile compactos. Exportação técnica de economia disponível apenas em `?debug=1`; laboratórios explícitos mantêm suas ferramentas. Cache PWA compatível com a numeração inteira da suíte de testes.
 
 **v194.1 — Modo Gamepad (pré-alfa):** controles táteis exclusivos de dispositivos móveis; opção Gamepad persistente no Porto e no Diário do Capitão. Teclado e gamepad continuam disponíveis em ambos os modos.

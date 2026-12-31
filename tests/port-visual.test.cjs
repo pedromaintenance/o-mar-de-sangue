@@ -497,6 +497,8 @@ const {chromium}=require('playwright-core');
       assert.equal(await page.evaluate(()=>SeaProfile.load().version),4);
       assert.equal(await page.evaluate(()=>SeaProfile.load().mission),captainData.profile.mission,
         label+': smuggling must not progress campaign');
+      assert.equal(await page.locator('.port-result-actions [data-action]').count(),3);
+      await page.locator('[data-action="result-details"]').click();
       assert((await page.locator('#port-main').innerText()).includes('SUBORNO À CORTE'));
       await page.screenshot({path:path.join('port-artifacts',
         label+'-smuggling-result-3-7a2.png'),fullPage:true});

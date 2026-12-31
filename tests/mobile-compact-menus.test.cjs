@@ -39,7 +39,7 @@ const {chromium}=require('playwright-core');
     assert(heroHeight>=200,'Desktop hero must not be compact');
    } else {
     assert(parseFloat(compact)>=11&&parseFloat(compact)<=14,config.name+': choices outside readable range: '+compact);
-    assert(heroHeight<=165,config.name+': hero still dominates screen: '+heroHeight);
+    assert(heroHeight<=config.height*(config.width>config.height?.45:.29),config.name+': hero consumes too much screen: '+heroHeight);
     assert(choiceHeight>=44,config.name+': finger target too small');
     assert(choiceHeight<=90,config.name+': choice card still oversized: '+choiceHeight);
    }
@@ -79,6 +79,20 @@ const {chromium}=require('playwright-core');
     if(menu==='menu'&&config.mobile){
       const all=await page.locator('.port-layout--home .port-actions .port-choice').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().bottom<=window.innerHeight+2));
       assert(all,config.name+': primary navigation should fit without scroll');
+      const deck=await page.evaluate(()=>{
+        const root=document.querySelector('#sea-port-ui'),hero=root.querySelector('.port-hero').getBoundingClientRect(),actions=root.querySelector('.port-actions').getBoundingClientRect();
+        return {hero:{right:hero.right,bottom:hero.bottom},actions:{left:actions.left,top:actions.top},
+          header:getComputedStyle(root.querySelector('.port-top')).position,
+          touch:[document.documentElement,document.body,document.getElementById('app-shell'),root].map(n=>getComputedStyle(n).touchAction),
+          full:getComputedStyle(document.getElementById('fullscreen-btn')).display,
+          coins:getComputedStyle(root.querySelector('.port-top__coins')).display};
+      });
+      assert.equal(deck.header,'sticky','Back/settings remain reachable when scrolling');
+      assert(deck.touch.every(x=>x!=='none'),'Ancestor blocks native port scrolling');
+      assert.equal(deck.full,'none','Floating fullscreen control covers no Porto actions');
+      assert.notEqual(deck.coins,'none','Wallet visible on phones');
+      if(config.width>config.height)assert(deck.hero.right<=deck.actions.left,'Landscape: hero alongside actions');
+      else assert(deck.hero.bottom<=deck.actions.top,'Portrait: hero above actions');
     }
     if(['menu','yard','council','contracts','crew','gallery'].includes(menu))
       await page.screenshot({path:path.join('port-artifacts',
