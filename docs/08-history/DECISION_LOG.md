@@ -14,3 +14,4 @@
 | ADR10 | Retomar v195/v196 após gates de qualidade | Proposta |
 
 Não confundir decisões propostas com aprovação do proprietário.
+| ADR11 | Encerrar segunda revisão somente com aprovação explícita do proprietário | Determinação do proprietário; ver [REVIEW](../REVIEW.md) |
