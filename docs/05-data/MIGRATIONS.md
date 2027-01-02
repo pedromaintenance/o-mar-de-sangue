@@ -1,0 +1,4 @@
+# Migrações
+Baseline e8e0f2154b7d4c0aa9f36fcf93a4243c43866405. Leitura local aceita fallback v3 e normaliza para v4 sem gravar imediatamente; campos novos recebem defaults, impulso ausente vira zero, alinhamento limitado, facção e contratos normalizados, XP/troféus opcionais, crônica inválida removida. Importação externa aceita apenas envelope schema 4 e campos exatos; aceita backups anteriores sem impulso e combinações opcionais explicitamente autorizadas. Não confundir leitura local permissiva com importação estrita. [Game.js](https://github.com/pedromaintenance/o-mar-de-sangue/blob/e8e0f2154b7d4c0aa9f36fcf93a4243c43866405/Game.js) · [SeaSaveTransfer.js](https://github.com/pedromaintenance/o-mar-de-sangue/blob/e8e0f2154b7d4c0aa9f36fcf93a4243c43866405/SeaSaveTransfer.js).
+
+Testes pendentes: v3, v4 antigo, v4 atual, JSON corrompido, campos extras, limites, crônica inválida.
