@@ -394,6 +394,53 @@
       "scope": "estados CT001; associação futura",
       "execution": "not_run",
       "mechanicIds": []
+    },
+    {
+      "id": "TST-036",
+      "path": "tests/weather-redraw-cache-3-6j.test.cjs",
+      "method": "VM desktop/mobile",
+      "scope": "cache visual, tempestade, neblina, redemoinho; preservação estado",
+      "execution": "not_run",
+      "mechanicIds": [
+        "ENV-001",
+        "ENV-003",
+        "ENV-004",
+        "ENV-005",
+        "ENV-007"
+      ]
+    },
+    {
+      "id": "TST-037",
+      "path": "tests/island-destruction-smoke.test.cjs",
+      "method": "VM e inspeção de asset",
+      "scope": "atlas, animação, integração PWA",
+      "execution": "not_run",
+      "mechanicIds": [
+        "ISL-003"
+      ]
+    },
+    {
+      "id": "TST-038",
+      "path": "tests/island-gameplay-v99.test.cjs",
+      "method": "VM",
+      "scope": "19 encontros, 95 escolhas, custos e efeitos",
+      "execution": "not_run",
+      "mechanicIds": [
+        "ISL-001",
+        "ISL-002",
+        "ISL-003",
+        "ISL-004"
+      ]
+    },
+    {
+      "id": "TST-039",
+      "path": "tests/monster-orientation.test.cjs",
+      "method": "VM com método extraído",
+      "scope": "orientação de criaturas e heading",
+      "execution": "not_run",
+      "mechanicIds": [
+        "MON-001"
+      ]
     }
   ]
 }
