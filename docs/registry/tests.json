@@ -50,7 +50,8 @@
       "mechanicIds": [
         "PRO-004",
         "PRO-005",
-        "PRO-006"
+        "PRO-006",
+        "COM-016"
       ]
     },
     {
@@ -62,6 +63,94 @@
       "mechanicIds": [
         "PRO-001",
         "PRO-003"
+      ]
+    },
+    {
+      "id": "TST-006",
+      "path": "tests/gunnery-single-shot-3-8a1.test.cjs",
+      "method": "VM com fire simulado",
+      "scope": "acionamento e soltura",
+      "execution": "not_run",
+      "mechanicIds": [
+        "COM-001",
+        "COM-002"
+      ]
+    },
+    {
+      "id": "TST-007",
+      "path": "tests/naval-impulse-3-8b.test.cjs",
+      "method": "VM e método extraído",
+      "scope": "fórmulas e acionamento",
+      "execution": "not_run",
+      "mechanicIds": [
+        "COM-002",
+        "COM-005"
+      ]
+    },
+    {
+      "id": "TST-008",
+      "path": "tests/SeaBoarding.test.cjs",
+      "method": "VM com cena simulada",
+      "scope": "incapacitação e captura",
+      "execution": "not_run",
+      "mechanicIds": [
+        "COM-011",
+        "COM-012"
+      ]
+    },
+    {
+      "id": "TST-009",
+      "path": "tests/SeaCrewMorale.test.cjs",
+      "method": "funções e cena simulada",
+      "scope": "retirada, rendição e saque",
+      "execution": "not_run",
+      "mechanicIds": [
+        "COM-008",
+        "COM-012",
+        "COM-013"
+      ]
+    },
+    {
+      "id": "TST-010",
+      "path": "tests/SeaLocalizedDamage.test.cjs",
+      "method": "funções extraídas",
+      "scope": "zonas e limiares",
+      "execution": "not_run",
+      "mechanicIds": [
+        "COM-007"
+      ]
+    },
+    {
+      "id": "TST-011",
+      "path": "tests/SeaPlayerMorale.test.cjs",
+      "method": "funções e fire extraído",
+      "scope": "moral, recuperação e dano",
+      "execution": "not_run",
+      "mechanicIds": [
+        "COM-009",
+        "COM-010"
+      ]
+    },
+    {
+      "id": "TST-012",
+      "path": "tests/braced-gunnery-3-8a2.test.cjs",
+      "method": "VM e métodos extraídos",
+      "scope": "freio e recuo",
+      "execution": "not_run",
+      "mechanicIds": [
+        "COM-003",
+        "COM-004"
+      ]
+    },
+    {
+      "id": "TST-013",
+      "path": "tests/gunnery-windup-3-8a.test.cjs",
+      "method": "VM",
+      "scope": "preparação e recuo",
+      "execution": "not_run",
+      "mechanicIds": [
+        "COM-001",
+        "COM-004"
       ]
     }
   ]
