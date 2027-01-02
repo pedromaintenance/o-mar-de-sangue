@@ -541,6 +541,352 @@
       "testIds": [
         "TST-004"
       ]
+    },
+    {
+      "id": "CRE-001",
+      "featureId": "FEAT-CRE",
+      "title": "Seleção de oficial",
+      "rule": "Quatro oficiais; contratos e modo experimental excluem seleção.",
+      "source": {
+        "path": "SeaGunnery.js",
+        "symbol": "officerForVoyage",
+        "lines": "253-255"
+      },
+      "document": "docs/02-game-design/CREW.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-019"
+      ]
+    },
+    {
+      "id": "CRE-002",
+      "featureId": "FEAT-CRE",
+      "title": "Patentes",
+      "rule": "XP inteiro seguro 0..75; patente II >=30, III >=75.",
+      "source": {
+        "path": "SeaGunnery.js",
+        "symbol": "officer",
+        "lines": "154-172"
+      },
+      "document": "docs/02-game-design/CREW.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-017"
+      ]
+    },
+    {
+      "id": "CRE-003",
+      "featureId": "FEAT-CRE",
+      "title": "Benefícios",
+      "rule": "Artilheiro e piloto fator 1.08+.04 por patente adicional; carpinteiro .5+.25 PV/s; contramestre moral 80+5 por patente adicional.",
+      "source": {
+        "path": "SeaGunnery.js",
+        "symbol": "officer / officerStats",
+        "lines": "160-172;256-266"
+      },
+      "document": "docs/02-game-design/CREW.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-017",
+        "TST-019"
+      ]
+    },
+    {
+      "id": "CRE-004",
+      "featureId": "FEAT-CRE",
+      "title": "Experiência",
+      "rule": "Atividade limitada a 10: abates+ilhas+capturas rendidas; vitória 20+atividade; retirada 10+atividade ou derrota 5+atividade se >=30s e atividade>0; contratos excluídos; teto75.",
+      "source": {
+        "path": "SeaGunnery.js",
+        "symbol": "officerExperience",
+        "lines": "241-252"
+      },
+      "document": "docs/02-game-design/CREW.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-017"
+      ]
+    },
+    {
+      "id": "CRE-005",
+      "featureId": "FEAT-CRE",
+      "title": "Opiniões",
+      "rule": "Aprovação +10 lealdade e +3 moral; desaprovação -10 e -6; limites 0..100; uma por ilha, máximo8; contratos excluídos.",
+      "source": {
+        "path": "SeaGunnery.js",
+        "symbol": "recordOfficerOpinion",
+        "lines": "71-115"
+      },
+      "document": "docs/02-game-design/CREW.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-015"
+      ]
+    },
+    {
+      "id": "CRE-006",
+      "featureId": "FEAT-CRE",
+      "title": "Eventos narrativos",
+      "rule": "Dois eventos distintos por oficial por viagem; moral +6 se lealdade>=80, +2 se <=30, senão +4; teto100.",
+      "source": {
+        "path": "SeaGunnery.js",
+        "symbol": "recordOfficerEvent",
+        "lines": "116-153"
+      },
+      "document": "docs/02-game-design/CREW.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-015",
+        "TST-016"
+      ]
+    },
+    {
+      "id": "CRE-007",
+      "featureId": "FEAT-CRE",
+      "title": "Missões pessoais",
+      "rule": "Iria interrompe 2 navios distintos; Bram repara 20% casco máximo; Nair 3 marcos premiados e 1 ilha; Dália 2 aprovações e moral>=85.",
+      "source": {
+        "path": "SeaGunnery.js",
+        "symbol": "personalQuestProgress",
+        "lines": "201-229"
+      },
+      "document": "docs/02-game-design/CREW.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-018"
+      ]
+    },
+    {
+      "id": "CRE-008",
+      "featureId": "FEAT-CRE",
+      "title": "Relíquias",
+      "rule": "Uma por oficial; progresso igual à meta; vitória ou retirada >=30s; missão/sandbox sem contrato.",
+      "source": {
+        "path": "SeaGunnery.js",
+        "symbol": "personalQuestReward",
+        "lines": "230-240"
+      },
+      "document": "docs/02-game-design/CREW.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-018"
+      ]
+    },
+    {
+      "id": "CRE-009",
+      "featureId": "FEAT-CRE",
+      "title": "Conquistas",
+      "rule": "Nove metas derivadas de vitórias, abates, abalroamentos, campanha, ondas, ouro, relíquias e patentes.",
+      "source": {
+        "path": "SeaGunnery.js",
+        "symbol": "captainAchievements",
+        "lines": "173-187"
+      },
+      "document": "docs/02-game-design/CREW.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-014"
+      ]
+    },
+    {
+      "id": "CRE-010",
+      "featureId": "FEAT-CRE",
+      "title": "Crônica",
+      "rule": "Até 12 viagens, mais recente primeiro; elimina registros com sortie >= nova; modo contrato identificado.",
+      "source": {
+        "path": "SeaGunnery.js",
+        "symbol": "recordCaptainVoyage",
+        "lines": "188-200"
+      },
+      "document": "docs/02-game-design/CREW.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-014"
+      ]
+    },
+    {
+      "id": "POL-001",
+      "featureId": "FEAT-POL",
+      "title": "Juramento",
+      "rule": "Alinhamento >=40, prova reconhecida, sem outra bandeira e sem bloqueio de deserção.",
+      "source": {
+        "path": "SeaFactions.js",
+        "symbol": "status / join",
+        "lines": "102-121"
+      },
+      "document": "docs/03-world/FACTIONS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-020"
+      ]
+    },
+    {
+      "id": "POL-002",
+      "featureId": "FEAT-POL",
+      "title": "Provas",
+      "rule": "Escolhas mapeadas por ID ou contrato rescue concluído registram prova permanente.",
+      "source": {
+        "path": "SeaFactions.js",
+        "symbol": "proofFromChoice / recordContract",
+        "lines": "133-154"
+      },
+      "document": "docs/03-world/FACTIONS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-020"
+      ]
+    },
+    {
+      "id": "POL-003",
+      "featureId": "FEAT-POL",
+      "title": "Renúncia",
+      "rule": "Remove bandeira, reduz alinhamento anterior em 20 até piso0, bloqueia novo juramento até próxima viagem contabilizada; histórico24.",
+      "source": {
+        "path": "SeaFactions.js",
+        "symbol": "leave",
+        "lines": "122-132"
+      },
+      "document": "docs/03-world/FACTIONS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-020"
+      ]
+    },
+    {
+      "id": "POL-004",
+      "featureId": "FEAT-POL",
+      "title": "Benefícios políticos",
+      "rule": "Culto dano canhões x1.07 e maldição round(x1.10); Corte saque floor(x1.10); Sobreviventes cura x1.10.",
+      "source": {
+        "path": "SeaFactionPolitics.js",
+        "symbol": "shipStats / treasure / healing / curseAdded",
+        "lines": "27-42"
+      },
+      "document": "docs/03-world/FACTIONS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-022"
+      ]
+    },
+    {
+      "id": "POL-005",
+      "featureId": "FEAT-POL",
+      "title": "Neutralidade",
+      "rule": "Patrulha neutra para Corte salvo hostilidade forçada ou alvo de caça; provocação remove neutralidade.",
+      "source": {
+        "path": "SeaFactionPolitics.js",
+        "symbol": "isNeutral / provoke",
+        "lines": "45-61"
+      },
+      "document": "docs/03-world/FACTIONS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-022"
+      ]
+    },
+    {
+      "id": "POL-006",
+      "featureId": "FEAT-POL",
+      "title": "Perseguição",
+      "rule": "Sem bandeira e bloqueio ativo, >=15s, uma perseguição por viagem após renúncia; corsário se ex-Culto, patrulha caso contrário.",
+      "source": {
+        "path": "SeaFactionPolitics.js",
+        "symbol": "desertion",
+        "lines": "84-98"
+      },
+      "document": "docs/03-world/FACTIONS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-022"
+      ]
+    },
+    {
+      "id": "POL-007",
+      "featureId": "FEAT-POL",
+      "title": "Comissões",
+      "rule": "Exclusivas da bandeira; prêmio 2 round(base/2*(1.55+min(3,sqrt(sorties)*.15))).",
+      "source": {
+        "path": "SeaFactionPolitics.js",
+        "symbol": "commission / bounty",
+        "lines": "6-25"
+      },
+      "document": "docs/03-world/FACTIONS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-022",
+        "TST-023"
+      ]
+    },
+    {
+      "id": "POL-008",
+      "featureId": "FEAT-POL",
+      "title": "Confiança por comissão",
+      "rule": "Comissão concluída e rota diferente de inform: +8 alinhamento até100.",
+      "source": {
+        "path": "SeaFactionPolitics.js",
+        "symbol": "bonusAtSettlement",
+        "lines": "99-107"
+      },
+      "document": "docs/03-world/FACTIONS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-022"
+      ]
+    },
+    {
+      "id": "POL-009",
+      "featureId": "FEAT-POL",
+      "title": "Identidade visual",
+      "rule": "Textura por bandeira; arte final exclusiva quando estágio visual exatamente20.",
+      "source": {
+        "path": "SeaFactions.js",
+        "symbol": "texture / level20Asset",
+        "lines": "79-95"
+      },
+      "document": "docs/03-world/FACTIONS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-020",
+        "TST-021"
+      ]
     }
   ]
 }
