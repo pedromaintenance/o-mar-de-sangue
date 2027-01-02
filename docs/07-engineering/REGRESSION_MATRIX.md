@@ -15,3 +15,10 @@ Baseline e8e0f2154b7d4c0aa9f36fcf93a4243c43866405. Todos os cenários pendentes 
 |Performance|cenários fixos com FX e inimigos|comparar baseline, sem regressão medida|
 
 Executar runner completo e registrar SHA, logs, screenshots, falhas e exceções.
+## Rastreabilidade inicial D09
+| ID | Teste existente | Lacuna |
+|---|---|---|
+| INT-01/02 | [save-restore-3-6c](../../tests/save-restore-3-6c.test.cjs) | SeaProfile real substituído por stub; testar load/store reais |
+| INT-03 | mesmo arquivo | revisar cobertura de falha dupla em D13 |
+| PWA-01 | [pwa-cache-contract](../../tests/pwa-cache-contract.test.cjs) | manifesto local não prova instalação/atualização real |
+| UI-01 | [mobile-compact-menus](../../tests/mobile-compact-menus.test.cjs) | três viewports automatizados; matriz ampliada e julgamento visual pendentes |
