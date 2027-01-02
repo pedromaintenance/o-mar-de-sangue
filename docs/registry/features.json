@@ -63,6 +63,41 @@
       ],
       "implementation": "implemented",
       "approval": "pending"
+    },
+    {
+      "id": "FEAT-CRE",
+      "title": "Tripulação",
+      "mechanicIds": [
+        "CRE-001",
+        "CRE-002",
+        "CRE-003",
+        "CRE-004",
+        "CRE-005",
+        "CRE-006",
+        "CRE-007",
+        "CRE-008",
+        "CRE-009",
+        "CRE-010"
+      ],
+      "implementation": "implemented",
+      "approval": "pending"
+    },
+    {
+      "id": "FEAT-POL",
+      "title": "Política de facções",
+      "mechanicIds": [
+        "POL-001",
+        "POL-002",
+        "POL-003",
+        "POL-004",
+        "POL-005",
+        "POL-006",
+        "POL-007",
+        "POL-008",
+        "POL-009"
+      ],
+      "implementation": "implemented",
+      "approval": "pending"
     }
   ]
 }
