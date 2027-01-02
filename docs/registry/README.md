@@ -1,0 +1,10 @@
+# Registro estruturado — D10
+
+Baseline e8e0f2154b7d4c0aa9f36fcf93a4243c43866405. Incremental, não exaustivo. IDs permanentes; não reutilizar IDs removidos. Cada arquivo contém schemaVersion, baseline e items. Fonte: caminho relativo à raiz, símbolo e linhas na baseline. implementation indica estado estático; evidence indica tipo de evidência; approval é independente. testIds são candidatos de cobertura, não certificação integral. verification/not_run refere-se à segunda revisão, não ao histórico CI.
+
+- [Funcionalidades](features.json)
+- [Mecânicas](mechanics.json)
+- [Requisitos](requirements.json)
+- [Testes](tests.json)
+
+D10-A: 3 funcionalidades, 14 mecânicas, 14 requisitos e 5 testes. 36 IDs únicos; referências de IDs, caminhos e reciprocidade feature/test conferidas após leitura dos JSON publicados, zero erros. Não houve execução de testes nem validação por JSON Schema. PRO-002 sem teste associado nesta triagem, não afirma ausência na suíte inteira. Próximo: combate, tripulação, política, contratos, interface e persistência; esquemas formais e validação automatizada. Nenhuma aprovação presumida.
