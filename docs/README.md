@@ -3,7 +3,7 @@
 Baseline executável: [`v194.3`](https://github.com/pedromaintenance/o-mar-de-sangue/commit/e8e0f2154b7d4c0aa9f36fcf93a4243c43866405). Auditoria D01–D08, janeiro de 2027. Documentação estática, não certificação de qualidade.
 
 ## Estado da revisão
-Segunda revisão aberta, sem homologação. [Plano e critérios de aceite](REVIEW.md).
+Segunda revisão aberta, sem homologação. [Plano e critérios de aceite](REVIEW.md). [Registro de não conformidades D09](08-history/NONCONFORMITIES.md).
 
 ## 1. Arquitetura
 - [DEPENDENCIES.md](01-architecture/DEPENDENCIES.md)
