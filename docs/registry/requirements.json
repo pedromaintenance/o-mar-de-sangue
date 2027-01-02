@@ -751,11 +751,9 @@
       "id": "REQ-ENV-001",
       "mechanicId": "ENV-001",
       "acceptance": "Eventos: calm, fog, storm, current, maelstrom; durações 27,30,34,38,19s; estado inicial calm 20s.",
-      "testIds": [
-        "TST-036"
-      ],
+      "testIds": [],
       "verification": "not_run",
-      "coverage": "candidate",
+      "coverage": "gap",
       "approval": "pending"
     },
     {
@@ -770,34 +768,28 @@
     {
       "id": "REQ-ENV-003",
       "mechanicId": "ENV-003",
-      "acceptance": "Abate inimigo +4, monstro +7, chefe +10, abalroamento +3; limiares 25/50/75; perto de Deméter -2/s, calmaria -0.12/s.",
-      "testIds": [
-        "TST-036"
-      ],
+      "acceptance": "Abate de monstro +7 (inclusive chefe monstro), chefe não monstro +10, demais +4; abalroamento +3; limiares 25/50/75; perto de Deméter -2/s, calmaria -0.12/s.",
+      "testIds": [],
       "verification": "not_run",
-      "coverage": "candidate",
+      "coverage": "gap",
       "approval": "pending"
     },
     {
       "id": "REQ-ENV-004",
       "mechanicId": "ENV-004",
       "acceptance": "Tempestade força 62, corrente ancestral 87; vetor afeta jogador integralmente e inimigos em 63%.",
-      "testIds": [
-        "TST-036"
-      ],
+      "testIds": [],
       "verification": "not_run",
-      "coverage": "candidate",
+      "coverage": "gap",
       "approval": "pending"
     },
     {
       "id": "REQ-ENV-005",
       "mechanicId": "ENV-005",
       "acceptance": "Duração19s, atração até430px, dano navio 7 a cada1300ms dentro85px; inimigos recebem dano11/s dentro52px.",
-      "testIds": [
-        "TST-036"
-      ],
+      "testIds": [],
       "verification": "not_run",
-      "coverage": "candidate",
+      "coverage": "gap",
       "approval": "pending"
     },
     {
@@ -871,6 +863,126 @@
       "acceptance": "Dez tipos de monstros permanecem visualmente a 0 graus; enguia, cultista e aríete têm compensação de 180 graus; heading físico independente.",
       "testIds": [
         "TST-039"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-CT1-001",
+      "mechanicId": "CT1-001",
+      "acceptance": "Cinco bandas de missão; transporte fragata até5, galeão depois; 2 a 4 escoltas.",
+      "testIds": [
+        "TST-035"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-CT1-002",
+      "mechanicId": "CT1-002",
+      "acceptance": "2*max(240,round(6*(comissão/multiplicador de ouro*fração de missão+(70+28*rank)*.25))); rank mínimo2.",
+      "testIds": [
+        "TST-035"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-CT1-003",
+      "mechanicId": "CT1-003",
+      "acceptance": "Transporte perdido ou prazo vencido falha; imobilização abre janela max(38,55-floor(stage*.6)) segundos; captura abre escolha modal.",
+      "testIds": [
+        "TST-035"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-CT1-004",
+      "mechanicId": "CT1-004",
+      "acceptance": "free .8 prêmio, alinhamentos +10/-7/-2; loot 1.25, -6/-3/0; sell 1, -8/+5/-4; limites 0..100; conclusão única.",
+      "testIds": [
+        "TST-035"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-CT1-005",
+      "mechanicId": "CT1-005",
+      "acceptance": "Marca fase failed, prêmio zero, finish(false,true); não repete resolução.",
+      "testIds": [
+        "TST-035"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-DAT-001",
+      "mechanicId": "DAT-001",
+      "acceptance": "Leitura v4, fallback v3, RAM; v4 estruturalmente inválido pode resultar em defaults; gravação RAM antes de localStorage com falha silenciosa.",
+      "testIds": [],
+      "verification": "not_run",
+      "coverage": "gap",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-DAT-002",
+      "mechanicId": "DAT-002",
+      "acceptance": "Envelope v4 estrito, campos permitidos, inteiros seguros, níveis 0..999999; impulso ausente legado vira0; crônica até12.",
+      "testIds": [
+        "TST-040"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-DAT-003",
+      "mechanicId": "DAT-003",
+      "acceptance": "Valida candidato e perfil anterior, grava snapshot antes do save, verifica leitura exata, tenta recuperar em falha; não garante recuperação se storage falhar novamente.",
+      "testIds": [
+        "TST-040"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-DAT-004",
+      "mechanicId": "DAT-004",
+      "acceptance": "Texto não vazio, máximo262144 unidades UTF16; JSON e timestamp validados.",
+      "testIds": [
+        "TST-040"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-PWA-001",
+      "mechanicId": "PWA-001",
+      "acceptance": "Precache addAll, skipWaiting, remove caches antigos com prefixo do jogo e clients.claim.",
+      "testIds": [
+        "TST-041"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-PWA-002",
+      "mechanicId": "PWA-002",
+      "acceptance": "GET cache-first, rede quando ausente, cache de resposta ok, fallback index em falha de navegação.",
+      "testIds": [
+        "TST-041",
+        "TST-042"
       ],
       "verification": "not_run",
       "coverage": "candidate",
