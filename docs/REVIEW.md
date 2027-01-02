@@ -44,3 +44,6 @@ Triagem dos 13 documentos restantes: 48/48 temáticos acumulados. NC014: licenç
 
 ## D10-D — contratos, exploração e eventos
 18 mecânicas e requisitos adicionais, 12 testes parcialmente inspecionados. Acumulado: 9 funcionalidades, 67 mecânicas, 67 requisitos, 35 testes, 178 IDs únicos. Referências, caminhos, reciprocidade e correspondência requisito/teste conferidos, zero erros. 63/67 com associação candidata. CTR-006 a CTR-008 experimentais; FEAT-CTR mixed. TST-035 catalogado sem associação até análise específica CT001. Nenhuma execução nova ou alteração de gameplay. Próximo: CT001 detalhado, clima, criaturas e regras de ilhas; depois interface e persistência. D09 aguarda aprovação; D10 em desenvolvimento.
+
+## D10-E — clima, ilhas e criaturas
+12 mecânicas e requisitos adicionais, 4 testes catalogados e inspecionados parcialmente. Acumulado: 12 funcionalidades, 79 mecânicas, 79 requisitos, 39 testes, 209 IDs únicos. Referências, caminhos, reciprocidade e correspondência requisito/teste conferidos, zero erros. 74/79 com associação candidata; cinco lacunas de associação identificadas. Nenhuma execução nova ou alteração de gameplay. Próximo: fechar lacunas, CT-001, arquitetura de persistência e UI. D09 aguarda aprovação; D10 em desenvolvimento.
