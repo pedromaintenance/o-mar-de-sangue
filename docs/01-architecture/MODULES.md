@@ -1,6 +1,6 @@
 # D02 — Índice de módulos centrais
 
-Baseline e8e0f2154b7d4c0aa9f36fcf93a4243c43866405. Oito arquivos centrais. Extração lexical, não AST: referências podem incluir comentários e métodos podem ser omitidos. Demais módulos pendentes.
+Baseline e8e0f2154b7d4c0aa9f36fcf93a4243c43866405. Oito arquivos centrais. Extração lexical, não AST: referências podem incluir comentários e métodos podem ser omitidos. Demais scripts da entrada principal indexados em [DEPENDENCIES](DEPENDENCIES.md); análise dinâmica pendente.
 
 ## [Game.js](https://github.com/pedromaintenance/o-mar-de-sangue/blob/e8e0f2154b7d4c0aa9f36fcf93a4243c43866405/Game.js)
 
