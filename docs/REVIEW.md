@@ -32,3 +32,6 @@ Triagem dos 13 documentos restantes: 48/48 temáticos acumulados. NC014: licenç
 
 ## D09-E — entrega para avaliação
 [Registro consolidado](08-history/NONCONFORMITIES.md): 17 itens tratados documentalmente, 55 documentos e 181 links relativos inline verificados no snapshot a5a2c307; zero destinos ausentes. Baseline preservada. Âncoras, links externos, testes e validação integral de regras não verificados. D09 aguarda aprovação; D10 aberto sem presumir aceite. Revisão global permanece aberta.
+
+## D10-A — registro inicial
+[Registry](registry/README.md): 3 funcionalidades, 14 mecânicas, 14 requisitos, 5 testes; 36 IDs únicos, referências e caminhos conferidos sem erros. Cobertura candidata, nenhuma execução nova. D10 em desenvolvimento; D09 continua aguardando aprovação.
