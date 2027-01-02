@@ -176,6 +176,41 @@
       ],
       "implementation": "implemented",
       "approval": "pending"
+    },
+    {
+      "id": "FEAT-CT1",
+      "title": "Dízimo dos Afogados",
+      "mechanicIds": [
+        "CT1-001",
+        "CT1-002",
+        "CT1-003",
+        "CT1-004",
+        "CT1-005"
+      ],
+      "implementation": "experimental",
+      "approval": "pending"
+    },
+    {
+      "id": "FEAT-DAT",
+      "title": "Persistência",
+      "mechanicIds": [
+        "DAT-001",
+        "DAT-002",
+        "DAT-003",
+        "DAT-004"
+      ],
+      "implementation": "implemented",
+      "approval": "pending"
+    },
+    {
+      "id": "FEAT-PWA",
+      "title": "Funcionamento offline",
+      "mechanicIds": [
+        "PWA-001",
+        "PWA-002"
+      ],
+      "implementation": "implemented",
+      "approval": "pending"
     }
   ]
 }
