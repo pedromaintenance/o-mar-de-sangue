@@ -1230,9 +1230,7 @@
       "implementation": "implemented",
       "evidence": "static",
       "approval": "pending",
-      "testIds": [
-        "TST-036"
-      ]
+      "testIds": []
     },
     {
       "id": "ENV-002",
@@ -1254,7 +1252,7 @@
       "id": "ENV-003",
       "featureId": "FEAT-ENV",
       "title": "Acúmulo e limiares da maldição",
-      "rule": "Abate inimigo +4, monstro +7, chefe +10, abalroamento +3; limiares 25/50/75; perto de Deméter -2/s, calmaria -0.12/s.",
+      "rule": "Abate de monstro +7 (inclusive chefe monstro), chefe não monstro +10, demais +4; abalroamento +3; limiares 25/50/75; perto de Deméter -2/s, calmaria -0.12/s.",
       "source": {
         "path": "SeaWeather.js",
         "symbol": "onSink / announceTier / update",
@@ -1264,9 +1262,7 @@
       "implementation": "implemented",
       "evidence": "static",
       "approval": "pending",
-      "testIds": [
-        "TST-036"
-      ]
+      "testIds": []
     },
     {
       "id": "ENV-004",
@@ -1282,9 +1278,7 @@
       "implementation": "implemented",
       "evidence": "static",
       "approval": "pending",
-      "testIds": [
-        "TST-036"
-      ]
+      "testIds": []
     },
     {
       "id": "ENV-005",
@@ -1300,9 +1294,7 @@
       "implementation": "implemented",
       "evidence": "static",
       "approval": "pending",
-      "testIds": [
-        "TST-036"
-      ]
+      "testIds": []
     },
     {
       "id": "ENV-006",
@@ -1427,6 +1419,203 @@
       "approval": "pending",
       "testIds": [
         "TST-039"
+      ]
+    },
+    {
+      "id": "CT1-001",
+      "featureId": "FEAT-CT1",
+      "title": "Escala do comboio",
+      "rule": "Cinco bandas de missão; transporte fragata até5, galeão depois; 2 a 4 escoltas.",
+      "source": {
+        "path": "SeaContractCT001.js",
+        "symbol": "bands / band",
+        "lines": "9-17"
+      },
+      "document": "docs/03-world/CONTRACTS.md",
+      "implementation": "experimental",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-035"
+      ]
+    },
+    {
+      "id": "CT1-002",
+      "featureId": "FEAT-CT1",
+      "title": "Prêmio provisório",
+      "rule": "2*max(240,round(6*(comissão/multiplicador de ouro*fração de missão+(70+28*rank)*.25))); rank mínimo2.",
+      "source": {
+        "path": "SeaContractCT001.js",
+        "symbol": "baseBounty",
+        "lines": "18-26"
+      },
+      "document": "docs/03-world/CONTRACTS.md",
+      "implementation": "experimental",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-035"
+      ]
+    },
+    {
+      "id": "CT1-003",
+      "featureId": "FEAT-CT1",
+      "title": "Captura e prazo",
+      "rule": "Transporte perdido ou prazo vencido falha; imobilização abre janela max(38,55-floor(stage*.6)) segundos; captura abre escolha modal.",
+      "source": {
+        "path": "SeaContractCT001.js",
+        "symbol": "onCapture / update",
+        "lines": "265-283;312-330"
+      },
+      "document": "docs/03-world/CONTRACTS.md",
+      "implementation": "experimental",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-035"
+      ]
+    },
+    {
+      "id": "CT1-004",
+      "featureId": "FEAT-CT1",
+      "title": "Rotas e alinhamento",
+      "rule": "free .8 prêmio, alinhamentos +10/-7/-2; loot 1.25, -6/-3/0; sell 1, -8/+5/-4; limites 0..100; conclusão única.",
+      "source": {
+        "path": "SeaContractCT001.js",
+        "symbol": "record / apply",
+        "lines": "294-310;360-419"
+      },
+      "document": "docs/03-world/CONTRACTS.md",
+      "implementation": "experimental",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-035"
+      ]
+    },
+    {
+      "id": "CT1-005",
+      "featureId": "FEAT-CT1",
+      "title": "Falha de operação",
+      "rule": "Marca fase failed, prêmio zero, finish(false,true); não repete resolução.",
+      "source": {
+        "path": "SeaContractCT001.js",
+        "symbol": "fail",
+        "lines": "285-293"
+      },
+      "document": "docs/03-world/CONTRACTS.md",
+      "implementation": "experimental",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-035"
+      ]
+    },
+    {
+      "id": "DAT-001",
+      "featureId": "FEAT-DAT",
+      "title": "Precedência de save",
+      "rule": "Leitura v4, fallback v3, RAM; v4 estruturalmente inválido pode resultar em defaults; gravação RAM antes de localStorage com falha silenciosa.",
+      "source": {
+        "path": "Game.js",
+        "symbol": "SeaProfile.load / store",
+        "lines": "215-260"
+      },
+      "document": "docs/05-data/SAVE_SYSTEM.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": []
+    },
+    {
+      "id": "DAT-002",
+      "featureId": "FEAT-DAT",
+      "title": "Validação de importação",
+      "rule": "Envelope v4 estrito, campos permitidos, inteiros seguros, níveis 0..999999; impulso ausente legado vira0; crônica até12.",
+      "source": {
+        "path": "SeaSaveTransfer.js",
+        "symbol": "profile / parse",
+        "lines": "15-126"
+      },
+      "document": "docs/05-data/SAVE_TRANSFER.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-040"
+      ]
+    },
+    {
+      "id": "DAT-003",
+      "featureId": "FEAT-DAT",
+      "title": "Restauração e rollback",
+      "rule": "Valida candidato e perfil anterior, grava snapshot antes do save, verifica leitura exata, tenta recuperar em falha; não garante recuperação se storage falhar novamente.",
+      "source": {
+        "path": "SeaSaveTransfer.js",
+        "symbol": "apply",
+        "lines": "145-194"
+      },
+      "document": "docs/05-data/DATA_INTEGRITY.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-040"
+      ]
+    },
+    {
+      "id": "DAT-004",
+      "featureId": "FEAT-DAT",
+      "title": "Limite de importação",
+      "rule": "Texto não vazio, máximo262144 unidades UTF16; JSON e timestamp validados.",
+      "source": {
+        "path": "SeaSaveTransfer.js",
+        "symbol": "parse",
+        "lines": "114-126"
+      },
+      "document": "docs/05-data/SAVE_TRANSFER.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-040"
+      ]
+    },
+    {
+      "id": "PWA-001",
+      "featureId": "FEAT-PWA",
+      "title": "Instalação e atualização",
+      "rule": "Precache addAll, skipWaiting, remove caches antigos com prefixo do jogo e clients.claim.",
+      "source": {
+        "path": "sw.js",
+        "symbol": "install / activate",
+        "lines": "3-4"
+      },
+      "document": "docs/05-data/PWA_CACHE.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-041"
+      ]
+    },
+    {
+      "id": "PWA-002",
+      "featureId": "FEAT-PWA",
+      "title": "Leitura offline",
+      "rule": "GET cache-first, rede quando ausente, cache de resposta ok, fallback index em falha de navegação.",
+      "source": {
+        "path": "sw.js",
+        "symbol": "fetch",
+        "lines": "5-10"
+      },
+      "document": "docs/05-data/PWA_CACHE.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-041",
+        "TST-042"
       ]
     }
   ]
