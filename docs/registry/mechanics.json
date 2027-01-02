@@ -1617,6 +1617,201 @@
         "TST-041",
         "TST-042"
       ]
+    },
+    {
+      "id": "UI-001",
+      "featureId": "FEAT-UI",
+      "title": "Preferência Gamepad",
+      "rule": "HUD tátil habilitado somente SEA_TOUCH e preferência gamepad falsa; persistência independente do save.",
+      "source": {
+        "path": "Game.js",
+        "symbol": "SEA_CONTROL_MODE",
+        "lines": "18-34"
+      },
+      "document": "docs/04-interface/INPUT_SYSTEM.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-048"
+      ]
+    },
+    {
+      "id": "UI-002",
+      "featureId": "FEAT-UI",
+      "title": "Entrada física",
+      "rule": "Primeiro controle conectado; zona morta .16, limiar botão .38, direção .65; página oculta retorna neutro.",
+      "source": {
+        "path": "Game.js",
+        "symbol": "SEA_GAMEPAD.poll",
+        "lines": "66-99"
+      },
+      "document": "docs/04-interface/INPUT_SYSTEM.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": []
+    },
+    {
+      "id": "UI-003",
+      "featureId": "FEAT-UI",
+      "title": "Navegação do porto",
+      "rule": "A confirma botão habilitado; B/menu retorna ao porto; repetição direcional 300/165ms; LB/RB alternam categoria do estaleiro.",
+      "source": {
+        "path": "PortUI.js",
+        "symbol": "update",
+        "lines": "642-678"
+      },
+      "document": "docs/04-interface/INPUT_SYSTEM.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-043"
+      ]
+    },
+    {
+      "id": "UI-004",
+      "featureId": "FEAT-UI",
+      "title": "Pausa",
+      "rule": "Quatro ações: continuar, áudio, Gamepad, retirada 75%; foco inicial primeiro item.",
+      "source": {
+        "path": "SeaMenus.js",
+        "symbol": "pause",
+        "lines": "112-125"
+      },
+      "document": "docs/04-interface/SCREENS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": []
+    },
+    {
+      "id": "UI-005",
+      "featureId": "FEAT-UI",
+      "title": "Prioridade de resultados",
+      "rule": "Ordem melhorar navio, jogar de novo, menu; contrato encaminha para contratos; foco inicial estaleiro.",
+      "source": {
+        "path": "PortUI.js",
+        "symbol": "result / render",
+        "lines": "1357-1363;1403-1405"
+      },
+      "document": "docs/04-interface/SCREENS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-044",
+        "TST-048"
+      ]
+    },
+    {
+      "id": "UI-006",
+      "featureId": "FEAT-UI",
+      "title": "Relatório recolhido",
+      "rule": "Detalhes inicialmente hidden; alternância sincroniza aria-expanded.",
+      "source": {
+        "path": "PortUI.js",
+        "symbol": "action / result",
+        "lines": "465-470;1367-1371"
+      },
+      "document": "docs/04-interface/SCREENS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-044"
+      ]
+    },
+    {
+      "id": "UI-007",
+      "featureId": "FEAT-UI",
+      "title": "Exportações experimentais",
+      "rule": "CT001 exige laboratório e diagnóstico; economia experimental exige economyLab; exportação normal de telemetria exige debug=1 e dados.",
+      "source": {
+        "path": "PortUI.js",
+        "symbol": "result",
+        "lines": "1351-1356"
+      },
+      "document": "docs/04-interface/SCREENS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-044",
+        "TST-048"
+      ]
+    },
+    {
+      "id": "UI-008",
+      "featureId": "FEAT-UI",
+      "title": "Reconstrução do porto",
+      "rule": "Renderiza página conforme estado; preserva scroll na mesma página e tenta recuperar foco por ação; nova página inicia scroll0.",
+      "source": {
+        "path": "PortUI.js",
+        "symbol": "render",
+        "lines": "1375-1405"
+      },
+      "document": "docs/04-interface/DESIGN_SYSTEM.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": []
+    },
+    {
+      "id": "UI-009",
+      "featureId": "FEAT-UI",
+      "title": "Preferências e configurações",
+      "rule": "Configurações expõem leitura, performance, áudio e Gamepad; alterações de leitura/performance não devem alterar campanha.",
+      "source": {
+        "path": "PortUI.js",
+        "symbol": "settings / action",
+        "lines": "717-760;479-479"
+      },
+      "document": "docs/04-interface/SCREENS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-045",
+        "TST-046"
+      ]
+    },
+    {
+      "id": "UI-010",
+      "featureId": "FEAT-UI",
+      "title": "Estaleiro e foco",
+      "rule": "Alternância de categoria mantém cena e seleciona melhoria disponível; abas não são destinos de foco de controle.",
+      "source": {
+        "path": "PortUI.js",
+        "symbol": "switchYardTab / paintFocus",
+        "lines": "512-535;605-629"
+      },
+      "document": "docs/04-interface/INPUT_SYSTEM.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-043"
+      ]
+    },
+    {
+      "id": "UI-011",
+      "featureId": "FEAT-UI",
+      "title": "Compra pelo estaleiro",
+      "rule": "Ação buy chama SeaProfile.buy; sucesso renderiza e notifica; falha notifica erro.",
+      "source": {
+        "path": "PortUI.js",
+        "symbol": "action",
+        "lines": "406-410"
+      },
+      "document": "docs/04-interface/SCREENS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-046"
+      ]
     }
   ]
 }
