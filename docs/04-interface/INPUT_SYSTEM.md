@@ -36,3 +36,5 @@ Desktop não cria HUD touch quando SEA_TOUCH falso. Gamepad mode persistente des
 - 2812: if(SEA_TOUCH){
 - 2822: this.impulseButtonText.setText(SEA_CONTROL_MODE.touchEnabled()?status:'IMPULSO · '+status);
 - 2961: if(SEA_CONTROL_MODE.touchEnabled() && inside(this.impulseButtonHitbox)){
+## Precisão D09
+SEA_TOUCH é calculado na avaliação inicial do script: regex de user agent Android/iPhone/iPad/iPod/Mobile OU matchMedia('(pointer: coarse)').matches. Não é detecção contínua de conexão do controle nem de orientação. SEA_DESKTOP é constante true e SEA_VIEW é 1280×720; não interpretar SEA_DESKTOP como classificação física do dispositivo. A preferência gamepad-mode é independente do perfil e não comprova presença de gamepad. Testar híbridos, mudança de ponteiro e orientação em D16.
