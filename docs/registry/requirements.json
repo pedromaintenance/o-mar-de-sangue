@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "baseline": "e8e0f2154b7d4c0aa9f36fcf93a4243c43866405",
+  "items": [
+    {
+      "id": "REQ-ECO-001",
+      "mechanicId": "ECO-001",
+      "acceptance": "Preço = safe(3 × safe(ceil(base × fator^min(1000, nível)))); arredondar antes de multiplicar.",
+      "testIds": [
+        "TST-001",
+        "TST-002"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-ECO-002",
+      "mechanicId": "ECO-002",
+      "acceptance": "r = clamp(floor(Number(stage)||1),1,100); comissão = 2 × round(24+4.5r+6sqrt(r)).",
+      "testIds": [
+        "TST-001",
+        "TST-003"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-ECO-003",
+      "mechanicId": "ECO-003",
+      "acceptance": "Vitória 1; retirada .75; derrota .4. Bruto = safe(floor(coletado × retenção × (1+.15cofre))).",
+      "testIds": [
+        "TST-001"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-ECO-004",
+      "mechanicId": "ECO-004",
+      "acceptance": "Missão transfere floor(bruto × .25); outros modos floor(bruto); saldo e earned passam por safe.",
+      "testIds": [
+        "TST-001"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-PRO-001",
+      "mechanicId": "PRO-001",
+      "acceptance": "15 IDs independentes; base e fator definidos em SEA_UPGRADES.",
+      "testIds": [
+        "TST-001",
+        "TST-002",
+        "TST-005"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-PRO-002",
+      "mechanicId": "PRO-002",
+      "acceptance": "ID inválido ou saldo insuficiente rejeita; sucesso debita preço e incrementa nível; laboratório limita nível a 20.",
+      "testIds": [],
+      "verification": "not_run",
+      "coverage": "gap",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-PRO-003",
+      "mechanicId": "PRO-003",
+      "acceptance": "Fora do laboratório de disciplinas, estágio = clamp(menor nível dos 15 aprimoramentos,1,20).",
+      "testIds": [
+        "TST-005"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-PRO-004",
+      "mechanicId": "PRO-004",
+      "acceptance": "Cada uma exige seus três aprimoramentos >=3; quatro podem coexistir.",
+      "testIds": [
+        "TST-004"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-PRO-005",
+      "mechanicId": "PRO-005",
+      "acceptance": "100+35×casco antes de outros efeitos.",
+      "testIds": [
+        "TST-004"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-PRO-006",
+      "mechanicId": "PRO-006",
+      "acceptance": "min(7,1+floor(bateria/3)) projéteis por bordo.",
+      "testIds": [
+        "TST-004"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-MIS-001",
+      "mechanicId": "MIS-001",
+      "acceptance": "Múltiplo de 5: boss; demais, resto por 4: 1 kill,2 cargo,3 survive,0 hunt.",
+      "testIds": [
+        "TST-003"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-MIS-002",
+      "mechanicId": "MIS-002",
+      "acceptance": "Ciclo almirante,kraken,dagon,nauabissal; exceções Dagon Senhor stage>=40 e (stage-40)%100=0, cultista stage%50=25.",
+      "testIds": [
+        "TST-003"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-MIS-003",
+      "mechanicId": "MIS-003",
+      "acceptance": "Kills boss 1 senão 3+ceil(.75stage); ouro 70+28stage; sobrevivência 50+3stage segundos; caça 1+floor(stage/9).",
+      "testIds": [
+        "TST-003"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-MIS-004",
+      "mechanicId": "MIS-004",
+      "acceptance": "Vitória em mission atualiza bestMission e mission para máximo entre atual e stage+1.",
+      "testIds": [
+        "TST-001"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    }
+  ]
+}
