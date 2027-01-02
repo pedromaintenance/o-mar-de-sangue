@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "baseline": "e8e0f2154b7d4c0aa9f36fcf93a4243c43866405",
+  "items": [
+    {
+      "id": "FEAT-ECO",
+      "title": "Economia",
+      "mechanicIds": [
+        "ECO-001",
+        "ECO-002",
+        "ECO-003",
+        "ECO-004"
+      ],
+      "implementation": "implemented",
+      "approval": "pending"
+    },
+    {
+      "id": "FEAT-PRO",
+      "title": "Progressão naval",
+      "mechanicIds": [
+        "PRO-001",
+        "PRO-002",
+        "PRO-003",
+        "PRO-004",
+        "PRO-005",
+        "PRO-006"
+      ],
+      "implementation": "implemented",
+      "approval": "pending"
+    },
+    {
+      "id": "FEAT-MIS",
+      "title": "Campanha",
+      "mechanicIds": [
+        "MIS-001",
+        "MIS-002",
+        "MIS-003",
+        "MIS-004"
+      ],
+      "implementation": "implemented",
+      "approval": "pending"
+    }
+  ]
+}
