@@ -12,3 +12,8 @@ Baseline e8e0f2154b7d4c0aa9f36fcf93a4243c43866405. Auditoria estática.
 | Instalação incompleta | addAll | verificar cada caminho no deploy |
 
 Prioridade proposta: proteger progresso antes de refatorar. Nenhum teste executado; riscos não equivalem a incidentes comprovados.
+## Casos adicionais D09
+- INT-01: persistir 1000 ouro, simular falha ao gravar 1500, chamar load; verificar se perfil mais recente permanece acessível e aviso é exibido. Código atual prioriza v4 antigo; risco estático.
+- INT-02: v4 JSON truthy estruturalmente inválido e v3 válido; verificar recuperação explícita sem sobrescrita silenciosa. Código atual pode retornar defaults.
+- INT-03: restauração com falha na gravação e falha adicional na recuperação; não prometer atomicidade. SeaSaveTransfer.apply tenta restaurar, sem garantia em caso de segunda falha.
+Nenhum caso executado nesta etapa.
