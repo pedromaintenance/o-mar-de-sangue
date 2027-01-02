@@ -265,6 +265,135 @@
       "mechanicIds": [
         "POL-007"
       ]
+    },
+    {
+      "id": "TST-024",
+      "path": "tests/rescue-contract-3-7a.test.cjs",
+      "method": "VM",
+      "scope": "resgate convencional",
+      "execution": "not_run",
+      "mechanicIds": [
+        "CTR-001",
+        "CTR-005"
+      ]
+    },
+    {
+      "id": "TST-025",
+      "path": "tests/hunt-contract-3-7a3.test.cjs",
+      "method": "VM",
+      "scope": "caçada e estados",
+      "execution": "not_run",
+      "mechanicIds": [
+        "CTR-002",
+        "CTR-005"
+      ]
+    },
+    {
+      "id": "TST-026",
+      "path": "tests/smuggling-contract-3-7a2.test.cjs",
+      "method": "VM",
+      "scope": "suspeita e rotas",
+      "execution": "not_run",
+      "mechanicIds": [
+        "CTR-003",
+        "CTR-004"
+      ]
+    },
+    {
+      "id": "TST-027",
+      "path": "tests/SeaContractPersistence.test.cjs",
+      "method": "VM e storage simulado",
+      "scope": "quadro e efeitos",
+      "execution": "not_run",
+      "mechanicIds": [
+        "CTR-006",
+        "CTR-007",
+        "CTR-008"
+      ]
+    },
+    {
+      "id": "TST-028",
+      "path": "tests/SeaContractResolution.test.cjs",
+      "method": "fixtures com modelos habilitados",
+      "scope": "resolução experimental",
+      "execution": "not_run",
+      "mechanicIds": [
+        "CTR-006",
+        "CTR-007",
+        "CTR-008"
+      ]
+    },
+    {
+      "id": "TST-029",
+      "path": "tests/SeaRescueEvents.test.cjs",
+      "method": "funções e cena simulada",
+      "scope": "resgate emergente",
+      "execution": "not_run",
+      "mechanicIds": [
+        "EXP-002",
+        "EXP-003"
+      ]
+    },
+    {
+      "id": "TST-030",
+      "path": "tests/SeaRescueDilemmas.test.cjs",
+      "method": "funções e cena simulada",
+      "scope": "dilemas e escolta",
+      "execution": "not_run",
+      "mechanicIds": [
+        "EXP-004",
+        "EXP-005"
+      ]
+    },
+    {
+      "id": "TST-031",
+      "path": "tests/SeaHorrorEvents.test.cjs",
+      "method": "funções e cena simulada",
+      "scope": "horror",
+      "execution": "not_run",
+      "mechanicIds": [
+        "EXP-006",
+        "EXP-007"
+      ]
+    },
+    {
+      "id": "TST-032",
+      "path": "tests/atlas-chart.test.cjs",
+      "method": "VM e verificações lexicais",
+      "scope": "atlas",
+      "execution": "not_run",
+      "mechanicIds": [
+        "EXP-001"
+      ]
+    },
+    {
+      "id": "TST-033",
+      "path": "tests/political-echoes-sprint01b.test.cjs",
+      "method": "VM",
+      "scope": "ecos",
+      "execution": "not_run",
+      "mechanicIds": [
+        "EVT-002",
+        "EVT-003"
+      ]
+    },
+    {
+      "id": "TST-034",
+      "path": "tests/political-events-sprint01.test.cjs",
+      "method": "VM",
+      "scope": "eventos políticos",
+      "execution": "not_run",
+      "mechanicIds": [
+        "EVT-001"
+      ]
+    },
+    {
+      "id": "TST-035",
+      "path": "tests/SeaContractCT001.test.cjs",
+      "method": "VM",
+      "scope": "estados CT001; associação futura",
+      "execution": "not_run",
+      "mechanicIds": []
     }
   ]
 }
