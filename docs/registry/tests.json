@@ -476,6 +476,70 @@
       "mechanicIds": [
         "PWA-002"
       ]
+    },
+    {
+      "id": "TST-043",
+      "path": "tests/port-controller-navigation.test.cjs",
+      "method": "VM DOM simulado",
+      "scope": "foco, categorias, confirmação e retorno",
+      "execution": "not_run",
+      "mechanicIds": [
+        "UI-003",
+        "UI-010"
+      ]
+    },
+    {
+      "id": "TST-044",
+      "path": "tests/port-result-v1942.test.cjs",
+      "method": "VM",
+      "scope": "ordem de ações e detalhes",
+      "execution": "not_run",
+      "mechanicIds": [
+        "UI-005",
+        "UI-006",
+        "UI-007"
+      ]
+    },
+    {
+      "id": "TST-045",
+      "path": "tests/port-settings-v114.test.cjs",
+      "method": "Playwright",
+      "scope": "configurações, preferências e preservação do save",
+      "execution": "not_run",
+      "mechanicIds": [
+        "UI-009"
+      ]
+    },
+    {
+      "id": "TST-046",
+      "path": "tests/port-ui-rebuild.test.cjs",
+      "method": "VM",
+      "scope": "ações, compra simulada, preferências",
+      "execution": "not_run",
+      "mechanicIds": [
+        "UI-009",
+        "UI-011"
+      ]
+    },
+    {
+      "id": "TST-047",
+      "path": "tests/mobile-compact-menus.test.cjs",
+      "method": "Playwright",
+      "scope": "geometria, scroll e responsividade; associação específica pendente",
+      "execution": "not_run",
+      "mechanicIds": []
+    },
+    {
+      "id": "TST-048",
+      "path": "tests/port-result-visual-v1942.test.cjs",
+      "method": "Playwright",
+      "scope": "ordem, ausência de exportações normais e HUD inicial",
+      "execution": "not_run",
+      "mechanicIds": [
+        "UI-001",
+        "UI-005",
+        "UI-007"
+      ]
     }
   ]
 }
