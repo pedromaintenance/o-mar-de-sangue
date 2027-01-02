@@ -2,6 +2,11 @@
 
 Histórico seletivo; detalhes anteriores permanecem no README, ROADMAP e docs históricos.
 
+## Segunda revisão — D09 (aguardando aprovação)
+- Triagem temática, correção de estados obsoletos e registro de 17 não conformidades documentais.
+- Verificação de links relativos inline e preservação da baseline; sem novos testes executados.
+- [Registro de revisão](docs/REVIEW.md).
+
 ## Revisão documental D01–D08 — 2027-01-02
 - Inventário, arquitetura, game design, mundo, interface, dados, assets, engenharia e histórico.
 - Baseline executável inalterada: v194.3.
