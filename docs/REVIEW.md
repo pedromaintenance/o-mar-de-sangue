@@ -35,3 +35,6 @@ Triagem dos 13 documentos restantes: 48/48 temáticos acumulados. NC014: licenç
 
 ## D10-A — registro inicial
 [Registry](registry/README.md): 3 funcionalidades, 14 mecânicas, 14 requisitos, 5 testes; 36 IDs únicos, referências e caminhos conferidos sem erros. Cobertura candidata, nenhuma execução nova. D10 em desenvolvimento; D09 continua aguardando aprovação.
+
+## D10-B — combate naval
+16 mecânicas e requisitos adicionais, 8 testes inspecionados e registrados. Acumulado: 4 funcionalidades, 30 mecânicas, 30 requisitos, 13 testes, 77 IDs únicos; referências, caminhos e reciprocidade conferidos, zero erros. COM-006/014/015 e PRO-002 ainda sem associação nesta triagem; não significa ausência na suíte. Nenhuma execução nova, nenhuma alteração de gameplay. Próximo: tripulação e política. D09 aguarda aprovação; D10 em desenvolvimento.
