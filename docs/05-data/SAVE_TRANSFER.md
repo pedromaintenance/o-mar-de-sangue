@@ -14,3 +14,4 @@ Baseline e8e0f2154b7d4c0aa9f36fcf93a4243c43866405. [SeaSaveTransfer.js](https://
 - 757: (rollback?controls('restore-rollback','↶ DESFAZER RESTAURAÇÃO','Recuperar o save anterior'):'')+
 
 Não há assinatura criptográfica; validação estrutural não autentica autoria.
+Nota D09: apply grava snapshot antes de substituir o save; se a substituição falhar, tenta recuperar raw anterior e snapshot anterior. Se a recuperação também falhar, não há garantia transacional. O limite do input file é em bytes; parse mede unidades UTF-16 de string JS. Não tratar os dois limites como equivalentes.
