@@ -98,6 +98,48 @@
       ],
       "implementation": "implemented",
       "approval": "pending"
+    },
+    {
+      "id": "FEAT-CTR",
+      "title": "Contratos",
+      "mechanicIds": [
+        "CTR-001",
+        "CTR-002",
+        "CTR-003",
+        "CTR-004",
+        "CTR-005",
+        "CTR-006",
+        "CTR-007",
+        "CTR-008"
+      ],
+      "implementation": "mixed",
+      "approval": "pending"
+    },
+    {
+      "id": "FEAT-EXP",
+      "title": "Exploração e encontros",
+      "mechanicIds": [
+        "EXP-001",
+        "EXP-002",
+        "EXP-003",
+        "EXP-004",
+        "EXP-005",
+        "EXP-006",
+        "EXP-007"
+      ],
+      "implementation": "implemented",
+      "approval": "pending"
+    },
+    {
+      "id": "FEAT-EVT",
+      "title": "Eventos políticos",
+      "mechanicIds": [
+        "EVT-001",
+        "EVT-002",
+        "EVT-003"
+      ],
+      "implementation": "implemented",
+      "approval": "pending"
     }
   ]
 }
