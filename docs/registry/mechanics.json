@@ -1215,6 +1215,219 @@
       "testIds": [
         "TST-033"
       ]
+    },
+    {
+      "id": "ENV-001",
+      "featureId": "FEAT-ENV",
+      "title": "Ciclo de eventos marítimos",
+      "rule": "Eventos: calm, fog, storm, current, maelstrom; durações 27,30,34,38,19s; estado inicial calm 20s.",
+      "source": {
+        "path": "SeaWeather.js",
+        "symbol": "init / transition",
+        "lines": "265-290;318-343"
+      },
+      "document": "docs/weather-render-cache-3-6j.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-036"
+      ]
+    },
+    {
+      "id": "ENV-002",
+      "featureId": "FEAT-ENV",
+      "title": "Probabilidade climática e maldição",
+      "rule": "Probabilidade de tempestade/redemoinho aumenta em limiares de maldição 45 e 75; neblina .19, corrente .21, restante calmaria.",
+      "source": {
+        "path": "SeaWeather.js",
+        "symbol": "choose",
+        "lines": "305-316"
+      },
+      "document": "docs/weather-render-cache-3-6j.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": []
+    },
+    {
+      "id": "ENV-003",
+      "featureId": "FEAT-ENV",
+      "title": "Acúmulo e limiares da maldição",
+      "rule": "Abate inimigo +4, monstro +7, chefe +10, abalroamento +3; limiares 25/50/75; perto de Deméter -2/s, calmaria -0.12/s.",
+      "source": {
+        "path": "SeaWeather.js",
+        "symbol": "onSink / announceTier / update",
+        "lines": "291-303;349-356"
+      },
+      "document": "docs/weather-render-cache-3-6j.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-036"
+      ]
+    },
+    {
+      "id": "ENV-004",
+      "featureId": "FEAT-ENV",
+      "title": "Forças de corrente",
+      "rule": "Tempestade força 62, corrente ancestral 87; vetor afeta jogador integralmente e inimigos em 63%.",
+      "source": {
+        "path": "SeaWeather.js",
+        "symbol": "transition / applyForces / enemyCurrent",
+        "lines": "323-325;364-369;401-405"
+      },
+      "document": "docs/weather-render-cache-3-6j.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-036"
+      ]
+    },
+    {
+      "id": "ENV-005",
+      "featureId": "FEAT-ENV",
+      "title": "Redemoinho de sangue",
+      "rule": "Duração19s, atração até430px, dano navio 7 a cada1300ms dentro85px; inimigos recebem dano11/s dentro52px.",
+      "source": {
+        "path": "SeaWeather.js",
+        "symbol": "transition / applyForces",
+        "lines": "326-339;370-399"
+      },
+      "document": "docs/weather-render-cache-3-6j.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-036"
+      ]
+    },
+    {
+      "id": "ENV-006",
+      "featureId": "FEAT-ENV",
+      "title": "Proteção de Deméter",
+      "rule": "Dentro do raio da ilha +190px, maldição decai 2/s; efeito só ocorre durante update de clima.",
+      "source": {
+        "path": "SeaWeather.js",
+        "symbol": "update",
+        "lines": "349-356"
+      },
+      "document": "docs/weather-render-cache-3-6j.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": []
+    },
+    {
+      "id": "ENV-007",
+      "featureId": "FEAT-ENV",
+      "title": "Apresentação climática",
+      "rule": "Renderização cacheada por estado; tempestade e névoa redesenham geometria; apresentação não altera física, ouro ou casco.",
+      "source": {
+        "path": "SeaWeather.js",
+        "symbol": "render",
+        "lines": "407-481"
+      },
+      "document": "docs/weather-render-cache-3-6j.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-036"
+      ]
+    },
+    {
+      "id": "ISL-001",
+      "featureId": "FEAT-ISL",
+      "title": "Catálogo de encontros",
+      "rule": "Fonte de verdade: laboratorio-ilhas/catalog.json; 19 encontros e 95 escolhas, cinco opções por encontro.",
+      "source": {
+        "path": "SeaIslandRules.js",
+        "symbol": "catalog / options",
+        "lines": "38-63"
+      },
+      "document": "docs/island-gameplay-v99.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-038"
+      ]
+    },
+    {
+      "id": "ISL-002",
+      "featureId": "FEAT-ISL",
+      "title": "Prévia e validação de escolhas",
+      "rule": "Prévia calcula custo e resultado; rejeita escolhas inválidas/sem recursos; aplicação atualiza estado só após validação.",
+      "source": {
+        "path": "SeaIslandRules.js",
+        "symbol": "preview / apply",
+        "lines": "65-149"
+      },
+      "document": "docs/island-gameplay-v99.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-038"
+      ]
+    },
+    {
+      "id": "ISL-003",
+      "featureId": "FEAT-ISL",
+      "title": "Destruição de ilhas",
+      "rule": "Somente demeter_4, daegon_4 e reef_4 marcam destruição explícita e acionam fumaça; sem alteração de colisão documentada.",
+      "source": {
+        "path": "SeaIslandRules.js",
+        "symbol": "destroyedChoices",
+        "lines": "11-12"
+      },
+      "document": "docs/island-gameplay-v99.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-037",
+        "TST-038"
+      ]
+    },
+    {
+      "id": "ISL-004",
+      "featureId": "FEAT-ISL",
+      "title": "Ecos de escolhas de ilha",
+      "rule": "Ramos canônicos associam escolhas políticas a ecos futuros; catálogo de nove mapeamentos de eco.",
+      "source": {
+        "path": "SeaIslandRules.js",
+        "symbol": "echoIds / storyBranches",
+        "lines": "13-28"
+      },
+      "document": "docs/sprint01-ecos-da-mare.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-038"
+      ]
+    },
+    {
+      "id": "MON-001",
+      "featureId": "FEAT-MON",
+      "title": "Orientação visual de criaturas",
+      "rule": "Dez tipos de monstros permanecem visualmente a 0 graus; enguia, cultista e aríete têm compensação de 180 graus; heading físico independente.",
+      "source": {
+        "path": "Game.js",
+        "symbol": "paintEnemies",
+        "lines": "tests/monster-orientation.test.cjs:16-63"
+      },
+      "document": "docs/island-gameplay-v99.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-039"
+      ]
     }
   ]
 }
