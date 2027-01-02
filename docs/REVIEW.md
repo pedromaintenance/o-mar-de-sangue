@@ -20,3 +20,6 @@ Cada requisito tem ID, fonte versionada, estado de implementação, teste ou lac
 
 ## Registro D09
 Primeira intervenção: corrigir estados obsoletos no GDD e DEPENDENCIES; vincular governança e índice. Restante da revisão transversal ainda pendente. Nenhum aceite registrado.
+
+## D09 — varredura incremental
+Arquitetura: 8/8; Game Design: 7/7; Mundo: 7/7. Triagem de estados obsoletos e leitura dirigida, não auditoria integral de regras. NC003–006: GAME_LOOP, INVENTORY, MODULES, OVERVIEW reconciliados. NC007: MISSIONS remete à IA já documentada. NC008: FACTIONS inclui efeitos políticos conferidos em SeaFactionPolitics.js. NC009: PROGRESSION remove fechamento de bloco alheio ao catálogo. Fórmulas de preço, comissão, liquidação e atributos conferidas em Game.js baseline; testes dinâmicos não executados. Próximo: interface, dados, assets, engenharia, histórico e links. Nenhum aceite registrado.
