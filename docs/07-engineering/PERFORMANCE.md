@@ -1,0 +1,4 @@
+# Desempenho
+Baseline e8e0f2154b7d4c0aa9f36fcf93a4243c43866405. [SeaPerformance.js](https://github.com/pedromaintenance/o-mar-de-sangue/blob/e8e0f2154b7d4c0aa9f36fcf93a4243c43866405/SeaPerformance.js) mede delta suavizado do Phaser, não GPU. Janela ~1s, máximo 180 amostras em RAM, frames lentos >33,3ms, mínimo/mediana/média FPS por janela, pior delta, orçamento FX. Exportação schema1. Sem benchmark executado.
+
+[Game.js](https://github.com/pedromaintenance/o-mar-de-sangue/blob/e8e0f2154b7d4c0aa9f36fcf93a4243c43866405/Game.js#L2047-L2110): dt limitado a 0,05s; redesenho mar quando waveElapsed >0,065s; colisões entre pares de inimigos O(n²), até n(n-1)/2 candidatos antes de guardas. Exemplos 20→190, 50→1225, 100→4950. Não prova gargalo. Medir CPU, GPU, heap, frame time e FX em cenários fixos antes de otimizar. Comparar desktop/mobile, 3 repetições por cenário, registrar dispositivo e versão.
