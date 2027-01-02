@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "baseline": "e8e0f2154b7d4c0aa9f36fcf93a4243c43866405",
+  "items": [
+    {
+      "id": "ECO-001",
+      "featureId": "FEAT-ECO",
+      "title": "Preço de aprimoramento",
+      "rule": "Preço = safe(3 × safe(ceil(base × fator^min(1000, nível)))); arredondar antes de multiplicar.",
+      "source": {
+        "path": "Game.js",
+        "symbol": "SEA_ECONOMY.upgradePrice",
+        "lines": "103-116"
+      },
+      "document": "docs/02-game-design/ECONOMY.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-001",
+        "TST-002"
+      ]
+    },
+    {
+      "id": "ECO-002",
+      "featureId": "FEAT-ECO",
+      "title": "Comissão de missão",
+      "rule": "r = clamp(floor(Number(stage)||1),1,100); comissão = 2 × round(24+4.5r+6sqrt(r)).",
+      "source": {
+        "path": "Game.js",
+        "symbol": "SEA_ECONOMY.missionCommission",
+        "lines": "117-121"
+      },
+      "document": "docs/02-game-design/ECONOMY.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-001",
+        "TST-003"
+      ]
+    },
+    {
+      "id": "ECO-003",
+      "featureId": "FEAT-ECO",
+      "title": "Retenção de saque",
+      "rule": "Vitória 1; retirada .75; derrota .4. Bruto = safe(floor(coletado × retenção × (1+.15cofre))).",
+      "source": {
+        "path": "Game.js",
+        "symbol": "SeaProfile.settle",
+        "lines": "312-326"
+      },
+      "document": "docs/02-game-design/ECONOMY.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-001"
+      ]
+    },
+    {
+      "id": "ECO-004",
+      "featureId": "FEAT-ECO",
+      "title": "Transferência ao banco",
+      "rule": "Missão transfere floor(bruto × .25); outros modos floor(bruto); saldo e earned passam por safe.",
+      "source": {
+        "path": "Game.js",
+        "symbol": "SeaProfile.settle",
+        "lines": "325-328"
+      },
+      "document": "docs/02-game-design/ECONOMY.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-001"
+      ]
+    },
+    {
+      "id": "PRO-001",
+      "featureId": "FEAT-PRO",
+      "title": "Catálogo de aprimoramentos",
+      "rule": "15 IDs independentes; base e fator definidos em SEA_UPGRADES.",
+      "source": {
+        "path": "Game.js",
+        "symbol": "SEA_UPGRADES",
+        "lines": "123-139"
+      },
+      "document": "docs/02-game-design/PROGRESSION.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-001",
+        "TST-002",
+        "TST-005"
+      ]
+    },
+    {
+      "id": "PRO-002",
+      "featureId": "FEAT-PRO",
+      "title": "Compra",
+      "rule": "ID inválido ou saldo insuficiente rejeita; sucesso debita preço e incrementa nível; laboratório limita nível a 20.",
+      "source": {
+        "path": "Game.js",
+        "symbol": "SeaProfile.buy",
+        "lines": "296-308"
+      },
+      "document": "docs/02-game-design/PROGRESSION.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": []
+    },
+    {
+      "id": "PRO-003",
+      "featureId": "FEAT-PRO",
+      "title": "Evolução visual",
+      "rule": "Fora do laboratório de disciplinas, estágio = clamp(menor nível dos 15 aprimoramentos,1,20).",
+      "source": {
+        "path": "Game.js",
+        "symbol": "SEA_PLAYER_SHIP.stage",
+        "lines": "194-208"
+      },
+      "document": "docs/02-game-design/PROGRESSION.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-005"
+      ]
+    },
+    {
+      "id": "PRO-004",
+      "featureId": "FEAT-PRO",
+      "title": "Especializações",
+      "rule": "Cada uma exige seus três aprimoramentos >=3; quatro podem coexistir.",
+      "source": {
+        "path": "Game.js",
+        "symbol": "SeaProfile.stats",
+        "lines": "269-282"
+      },
+      "document": "docs/02-game-design/PROGRESSION.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-004"
+      ]
+    },
+    {
+      "id": "PRO-005",
+      "featureId": "FEAT-PRO",
+      "title": "Integridade máxima",
+      "rule": "100+35×casco antes de outros efeitos.",
+      "source": {
+        "path": "Game.js",
+        "symbol": "SeaProfile.stats",
+        "lines": "283-294"
+      },
+      "document": "docs/02-game-design/PROGRESSION.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-004"
+      ]
+    },
+    {
+      "id": "PRO-006",
+      "featureId": "FEAT-PRO",
+      "title": "Bateria",
+      "rule": "min(7,1+floor(bateria/3)) projéteis por bordo.",
+      "source": {
+        "path": "Game.js",
+        "symbol": "SeaProfile.stats",
+        "lines": "288-290"
+      },
+      "document": "docs/02-game-design/PROGRESSION.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-004"
+      ]
+    },
+    {
+      "id": "MIS-001",
+      "featureId": "FEAT-MIS",
+      "title": "Objetivo de campanha",
+      "rule": "Múltiplo de 5: boss; demais, resto por 4: 1 kill,2 cargo,3 survive,0 hunt.",
+      "source": {
+        "path": "Game.js",
+        "symbol": "seaMissionPlan",
+        "lines": "184-192"
+      },
+      "document": "docs/02-game-design/MISSIONS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-003"
+      ]
+    },
+    {
+      "id": "MIS-002",
+      "featureId": "FEAT-MIS",
+      "title": "Chefes",
+      "rule": "Ciclo almirante,kraken,dagon,nauabissal; exceções Dagon Senhor stage>=40 e (stage-40)%100=0, cultista stage%50=25.",
+      "source": {
+        "path": "Game.js",
+        "symbol": "seaMissionPlan",
+        "lines": "151-159;184-192"
+      },
+      "document": "docs/02-game-design/MISSIONS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-003"
+      ]
+    },
+    {
+      "id": "MIS-003",
+      "featureId": "FEAT-MIS",
+      "title": "Metas",
+      "rule": "Kills boss 1 senão 3+ceil(.75stage); ouro 70+28stage; sobrevivência 50+3stage segundos; caça 1+floor(stage/9).",
+      "source": {
+        "path": "Game.js",
+        "symbol": "seaMissionPlan",
+        "lines": "190-192"
+      },
+      "document": "docs/02-game-design/MISSIONS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-003"
+      ]
+    },
+    {
+      "id": "MIS-004",
+      "featureId": "FEAT-MIS",
+      "title": "Avanço de campanha",
+      "rule": "Vitória em mission atualiza bestMission e mission para máximo entre atual e stage+1.",
+      "source": {
+        "path": "Game.js",
+        "symbol": "SeaProfile.settle",
+        "lines": "334-337"
+      },
+      "document": "docs/02-game-design/MISSIONS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-001"
+      ]
+    }
+  ]
+}
