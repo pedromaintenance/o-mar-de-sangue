@@ -4,8 +4,8 @@ Baseline executável e8e0f2154b7d4c0aa9f36fcf93a4243c43866405; primeira revisão
 
 | Ciclo | Entrega verificável | Estado |
 |---|---|---|
-| D09 | Revisão transversal dos documentos, links, estados, contradições | Em desenvolvimento |
-| D10 | Registro granular de requisitos, fonte e testes | Pendente |
+| D09 | Revisão transversal dos documentos, links, estados, contradições | Aguardando aprovação |
+| D10 | Registro granular de requisitos, fonte e testes | Em desenvolvimento |
 | D11 | Estados, sequências, contratos entre módulos | Pendente |
 | D12 | GDD e manual, separar intenção proposta de regra vigente | Pendente |
 | D13 | Auditoria de testes e segurança, evidências CI | Pendente |
@@ -29,3 +29,6 @@ Triagem de 7 documentos de interface e 6 de dados (35/48 temáticos acumulados).
 
 ## D09-D — assets, engenharia e histórico
 Triagem dos 13 documentos restantes: 48/48 temáticos acumulados. NC014: licença/procedência sem evidência, lacuna explicitada; NC015: três testes existentes classificados por escopo e lacunas; NC016: dívida TD01/02 vinculada a INT-01/02; NC017: matriz macro e aprovação explícita distinguidas. Não são correções executáveis. Próximo: verificação sistemática de links e governança, registro consolidado de não conformidades. Nenhum aceite registrado.
+
+## D09-E — entrega para avaliação
+[Registro consolidado](08-history/NONCONFORMITIES.md): 17 itens tratados documentalmente, 55 documentos e 181 links relativos inline verificados no snapshot a5a2c307; zero destinos ausentes. Baseline preservada. Âncoras, links externos, testes e validação integral de regras não verificados. D09 aguarda aprovação; D10 aberto sem presumir aceite. Revisão global permanece aberta.
