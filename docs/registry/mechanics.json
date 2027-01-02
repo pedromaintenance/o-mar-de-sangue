@@ -887,6 +887,334 @@
         "TST-020",
         "TST-021"
       ]
+    },
+    {
+      "id": "CTR-001",
+      "featureId": "FEAT-CTR",
+      "title": "Resgate convencional",
+      "rule": "Naufrágio mais próximo do centro e santuário mais próximo dele; coleta e entrega; base250; resgate total +160 somente se perseguidor criado.",
+      "source": {
+        "path": "SeaContracts.js",
+        "symbol": "init / apply",
+        "lines": "51-65;338-374"
+      },
+      "document": "docs/03-world/CONTRACTS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-024"
+      ]
+    },
+    {
+      "id": "CTR-002",
+      "featureId": "FEAT-CTR",
+      "title": "Caçada",
+      "rule": "Fragata alvo; perseguição 105s HP x1.25; provas 160s HP x1.05 e prêmio 2 round(base/2*.72); fuga por prazo ou distância<105 da saída.",
+      "source": {
+        "path": "SeaContracts.js",
+        "symbol": "launch / update",
+        "lines": "164-173;209-234"
+      },
+      "document": "docs/03-world/CONTRACTS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-025"
+      ]
+    },
+    {
+      "id": "CTR-003",
+      "featureId": "FEAT-CTR",
+      "title": "Contrabando: suspeita",
+      "rule": "Após 6s, fiscal designado a distância<340: +25/s se velocidade>85, senão +17/s; longe -11/s; dt limitado .1; 100 apreensão e retirada.",
+      "source": {
+        "path": "SeaContracts.js",
+        "symbol": "update",
+        "lines": "175-202"
+      },
+      "document": "docs/03-world/CONTRACTS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-026"
+      ]
+    },
+    {
+      "id": "CTR-004",
+      "featureId": "FEAT-CTR",
+      "title": "Contrabando: rotas",
+      "rule": "Clandestina suspeita<60, 380 ouro e +12 maldição; suborno230; denúncia170, Corte+8 Culto-5; comissão usa prêmio integral ou fatores .61/.45 arredondados ao par.",
+      "source": {
+        "path": "SeaContracts.js",
+        "symbol": "apply",
+        "lines": "301-336"
+      },
+      "document": "docs/03-world/CONTRACTS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-026"
+      ]
+    },
+    {
+      "id": "CTR-005",
+      "featureId": "FEAT-CTR",
+      "title": "Objetivo na carta",
+      "rule": "Marca apenas próximo porto do contrato; preserva neblina de outros locais.",
+      "source": {
+        "path": "SeaContracts.js",
+        "symbol": "target / mark",
+        "lines": "74-93"
+      },
+      "document": "docs/03-world/CONTRACTS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-024",
+        "TST-025"
+      ]
+    },
+    {
+      "id": "CTR-006",
+      "featureId": "FEAT-CTR",
+      "title": "Quadro procedural",
+      "rule": "3–6 modelos distintos, seed uint32; menos de 3 retorna null; approvedTemplates vazio na baseline.",
+      "source": {
+        "path": "SeaContractState.js",
+        "symbol": "generate",
+        "lines": "6-9;98-115"
+      },
+      "document": "docs/03-world/CONTRACTS.md",
+      "implementation": "experimental",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-027",
+        "TST-028"
+      ]
+    },
+    {
+      "id": "CTR-007",
+      "featureId": "FEAT-CTR",
+      "title": "Aceitação e resolução",
+      "rule": "Oferta aceita da missão ativa, modelo autorizado, instância não liquidada; máximo uma aceita; histórico48; vitória CT-001 exige rota válida.",
+      "source": {
+        "path": "SeaContractState.js",
+        "symbol": "canSettle / canResolve / accept",
+        "lines": "124-143;172-180"
+      },
+      "document": "docs/03-world/CONTRACTS.md",
+      "implementation": "experimental",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-027",
+        "TST-028"
+      ]
+    },
+    {
+      "id": "CTR-008",
+      "featureId": "FEAT-CTR",
+      "title": "Consequências persistentes",
+      "rule": "Efeito por rota CT-001, máximo12, substitui mesmo ID; expira na próxima viagem contabilizada; concedido na vitória válida.",
+      "source": {
+        "path": "SeaContractState.js",
+        "symbol": "grant / afterSortie",
+        "lines": "15-19;116-123;152-170"
+      },
+      "document": "docs/03-world/CONTRACTS.md",
+      "implementation": "experimental",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-027",
+        "TST-028"
+      ]
+    },
+    {
+      "id": "EXP-001",
+      "featureId": "FEAT-EXP",
+      "title": "Carta marítima",
+      "rule": "Somente marcos descobertos são destinos; distância e rumo calculados em coordenadas do mundo; CT001 pode rastrear alvo vivo.",
+      "source": {
+        "path": "SeaAtlas.js",
+        "symbol": "landmarks / navigation",
+        "lines": "18-45"
+      },
+      "document": "docs/03-world/ISLANDS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-032"
+      ]
+    },
+    {
+      "id": "EXP-002",
+      "featureId": "FEAT-EXP",
+      "title": "Chamados de socorro",
+      "rule": "Sandbox sem contrato/lab econômico; primeiro a partir de45s; até3 tipos; intervalo60s, prazo45s; falha de posição tenta em5s.",
+      "source": {
+        "path": "SeaAtlas.js",
+        "symbol": "rescueInit / rescueUpdate",
+        "lines": "47-56;136-155"
+      },
+      "document": "docs/03-world/EVENTS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-029"
+      ]
+    },
+    {
+      "id": "EXP-003",
+      "featureId": "FEAT-EXP",
+      "title": "Resgate emergente",
+      "rule": "Distância<=125, velocidade<=70, sem impulso, sem hostil elegível a<170 do alvo; manter3s; ouro120/150/180 e moral8/10/12.",
+      "source": {
+        "path": "SeaAtlas.js",
+        "symbol": "rescueUpdate",
+        "lines": "156-166"
+      },
+      "document": "docs/03-world/EVENTS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-029"
+      ]
+    },
+    {
+      "id": "EXP-004",
+      "featureId": "FEAT-EXP",
+      "title": "Dilema de resgate",
+      "rule": "Acolher +5 Sobreviventes +5 moral; entregar Corte +8 Corte -5 moral; escoltar +12 Sobreviventes +3 moral na chegada; adiar encerra.",
+      "source": {
+        "path": "SeaAtlas.js",
+        "symbol": "rescueDilemmaChoices / chooseRescueDilemma",
+        "lines": "73-112"
+      },
+      "document": "docs/03-world/EVENTS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-030"
+      ]
+    },
+    {
+      "id": "EXP-005",
+      "featureId": "FEAT-EXP",
+      "title": "Escolta",
+      "rule": "Abrigo não destruído mais próximo; prazo60s; distância<=raio+125, velocidade<=70, sem impulso ou hostil elegível a<170 do jogador; manter3s.",
+      "source": {
+        "path": "SeaAtlas.js",
+        "symbol": "updateRescueEscort",
+        "lines": "113-127"
+      },
+      "document": "docs/03-world/EVENTS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-030"
+      ]
+    },
+    {
+      "id": "EXP-006",
+      "featureId": "FEAT-EXP",
+      "title": "Horror emergente",
+      "rule": "Primeiro a partir100s; dois tipos, bônus160/220; sem sobreposição com resgate ativo/pendente/escolta ou chefe vivo; prazo55s; bônus exige abate direto antes do prazo.",
+      "source": {
+        "path": "SeaAtlas.js",
+        "symbol": "horrorInit / horrorResolve / horrorUpdate",
+        "lines": "168-218"
+      },
+      "document": "docs/03-world/EVENTS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-031"
+      ]
+    },
+    {
+      "id": "EXP-007",
+      "featureId": "FEAT-EXP",
+      "title": "Pulso sobrenatural",
+      "rule": "Aproximação<=230 inicia aviso2s; se ainda próximo ao disparo, +10 maldição com modificador de facção; uma vez por encontro.",
+      "source": {
+        "path": "SeaAtlas.js",
+        "symbol": "horrorUpdate",
+        "lines": "220-234"
+      },
+      "document": "docs/03-world/EVENTS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-031"
+      ]
+    },
+    {
+      "id": "EVT-001",
+      "featureId": "FEAT-EVT",
+      "title": "Distribuição política",
+      "rule": "Um evento por tema em ilha compatível, seed sorties+stage, exclui portos contratuais reservados; preferência separação>=650.",
+      "source": {
+        "path": "SeaPoliticalEvents.js",
+        "symbol": "init",
+        "lines": "229-258"
+      },
+      "document": "docs/03-world/EVENTS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-034"
+      ]
+    },
+    {
+      "id": "EVT-002",
+      "featureId": "FEAT-EVT",
+      "title": "Ecos políticos",
+      "rule": "Escolha agenda eco em ilha compatível não visitada, não reservada e sem evento; prefere distância>=650; revela marco sem substituir objetivo contratual ou waypoint existente.",
+      "source": {
+        "path": "SeaPoliticalEvents.js",
+        "symbol": "scheduleEcho",
+        "lines": "181-208"
+      },
+      "document": "docs/03-world/EVENTS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-033"
+      ]
+    },
+    {
+      "id": "EVT-003",
+      "featureId": "FEAT-EVT",
+      "title": "Resolução de eco",
+      "rule": "Exige escolha pertencente ao eco não resolvido; registra consequência, pode agendar perseguição, limpa waypoint correspondente e marca resolvido.",
+      "source": {
+        "path": "SeaPoliticalEvents.js",
+        "symbol": "resolveEcho / pursue",
+        "lines": "209-228"
+      },
+      "document": "docs/03-world/EVENTS.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-033"
+      ]
     }
   ]
 }
