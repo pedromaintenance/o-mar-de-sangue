@@ -331,6 +331,219 @@
       "verification": "not_run",
       "coverage": "candidate",
       "approval": "pending"
+    },
+    {
+      "id": "REQ-CRE-001",
+      "mechanicId": "CRE-001",
+      "acceptance": "Quatro oficiais; contratos e modo experimental excluem seleção.",
+      "testIds": [
+        "TST-019"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-CRE-002",
+      "mechanicId": "CRE-002",
+      "acceptance": "XP inteiro seguro 0..75; patente II >=30, III >=75.",
+      "testIds": [
+        "TST-017"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-CRE-003",
+      "mechanicId": "CRE-003",
+      "acceptance": "Artilheiro e piloto fator 1.08+.04 por patente adicional; carpinteiro .5+.25 PV/s; contramestre moral 80+5 por patente adicional.",
+      "testIds": [
+        "TST-017",
+        "TST-019"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-CRE-004",
+      "mechanicId": "CRE-004",
+      "acceptance": "Atividade limitada a 10: abates+ilhas+capturas rendidas; vitória 20+atividade; retirada 10+atividade ou derrota 5+atividade se >=30s e atividade>0; contratos excluídos; teto75.",
+      "testIds": [
+        "TST-017"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-CRE-005",
+      "mechanicId": "CRE-005",
+      "acceptance": "Aprovação +10 lealdade e +3 moral; desaprovação -10 e -6; limites 0..100; uma por ilha, máximo8; contratos excluídos.",
+      "testIds": [
+        "TST-015"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-CRE-006",
+      "mechanicId": "CRE-006",
+      "acceptance": "Dois eventos distintos por oficial por viagem; moral +6 se lealdade>=80, +2 se <=30, senão +4; teto100.",
+      "testIds": [
+        "TST-015",
+        "TST-016"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-CRE-007",
+      "mechanicId": "CRE-007",
+      "acceptance": "Iria interrompe 2 navios distintos; Bram repara 20% casco máximo; Nair 3 marcos premiados e 1 ilha; Dália 2 aprovações e moral>=85.",
+      "testIds": [
+        "TST-018"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-CRE-008",
+      "mechanicId": "CRE-008",
+      "acceptance": "Uma por oficial; progresso igual à meta; vitória ou retirada >=30s; missão/sandbox sem contrato.",
+      "testIds": [
+        "TST-018"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-CRE-009",
+      "mechanicId": "CRE-009",
+      "acceptance": "Nove metas derivadas de vitórias, abates, abalroamentos, campanha, ondas, ouro, relíquias e patentes.",
+      "testIds": [
+        "TST-014"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-CRE-010",
+      "mechanicId": "CRE-010",
+      "acceptance": "Até 12 viagens, mais recente primeiro; elimina registros com sortie >= nova; modo contrato identificado.",
+      "testIds": [
+        "TST-014"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-POL-001",
+      "mechanicId": "POL-001",
+      "acceptance": "Alinhamento >=40, prova reconhecida, sem outra bandeira e sem bloqueio de deserção.",
+      "testIds": [
+        "TST-020"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-POL-002",
+      "mechanicId": "POL-002",
+      "acceptance": "Escolhas mapeadas por ID ou contrato rescue concluído registram prova permanente.",
+      "testIds": [
+        "TST-020"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-POL-003",
+      "mechanicId": "POL-003",
+      "acceptance": "Remove bandeira, reduz alinhamento anterior em 20 até piso0, bloqueia novo juramento até próxima viagem contabilizada; histórico24.",
+      "testIds": [
+        "TST-020"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-POL-004",
+      "mechanicId": "POL-004",
+      "acceptance": "Culto dano canhões x1.07 e maldição round(x1.10); Corte saque floor(x1.10); Sobreviventes cura x1.10.",
+      "testIds": [
+        "TST-022"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-POL-005",
+      "mechanicId": "POL-005",
+      "acceptance": "Patrulha neutra para Corte salvo hostilidade forçada ou alvo de caça; provocação remove neutralidade.",
+      "testIds": [
+        "TST-022"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-POL-006",
+      "mechanicId": "POL-006",
+      "acceptance": "Sem bandeira e bloqueio ativo, >=15s, uma perseguição por viagem após renúncia; corsário se ex-Culto, patrulha caso contrário.",
+      "testIds": [
+        "TST-022"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-POL-007",
+      "mechanicId": "POL-007",
+      "acceptance": "Exclusivas da bandeira; prêmio 2 round(base/2*(1.55+min(3,sqrt(sorties)*.15))).",
+      "testIds": [
+        "TST-022",
+        "TST-023"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-POL-008",
+      "mechanicId": "POL-008",
+      "acceptance": "Comissão concluída e rota diferente de inform: +8 alinhamento até100.",
+      "testIds": [
+        "TST-022"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-POL-009",
+      "mechanicId": "POL-009",
+      "acceptance": "Textura por bandeira; arte final exclusiva quando estágio visual exatamente20.",
+      "testIds": [
+        "TST-020",
+        "TST-021"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
     }
   ]
 }
