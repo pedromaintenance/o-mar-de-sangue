@@ -39,6 +39,30 @@
       ],
       "implementation": "implemented",
       "approval": "pending"
+    },
+    {
+      "id": "FEAT-COM",
+      "title": "Combate naval",
+      "mechanicIds": [
+        "COM-001",
+        "COM-002",
+        "COM-003",
+        "COM-004",
+        "COM-005",
+        "COM-006",
+        "COM-007",
+        "COM-008",
+        "COM-009",
+        "COM-010",
+        "COM-011",
+        "COM-012",
+        "COM-013",
+        "COM-014",
+        "COM-015",
+        "COM-016"
+      ],
+      "implementation": "implemented",
+      "approval": "pending"
     }
   ]
 }
