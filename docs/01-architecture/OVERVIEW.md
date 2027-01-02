@@ -22,4 +22,4 @@ Riscos a verificar: concentração de responsabilidades em Game.js, acoplamento 
 
 Fontes: [Game.js](https://github.com/pedromaintenance/o-mar-de-sangue/blob/e8e0f2154b7d4c0aa9f36fcf93a4243c43866405/Game.js), [PortUI.js](https://github.com/pedromaintenance/o-mar-de-sangue/blob/e8e0f2154b7d4c0aa9f36fcf93a4243c43866405/PortUI.js), [SeaMenus.js](https://github.com/pedromaintenance/o-mar-de-sangue/blob/e8e0f2154b7d4c0aa9f36fcf93a4243c43866405/SeaMenus.js), [index.html](https://github.com/pedromaintenance/o-mar-de-sangue/blob/e8e0f2154b7d4c0aa9f36fcf93a4243c43866405/index.html).
 
-Status D02: parcial; índice de oito módulos centrais, demais scripts e grafo completo pendentes.
+Inventário estático dos 31 scripts próprios da entrada principal consolidado em [DEPENDENCIES](DEPENDENCIES.md). Grafo completo de chamadas e validação dinâmica permanecem pendentes.
