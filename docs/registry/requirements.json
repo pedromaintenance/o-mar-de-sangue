@@ -987,6 +987,124 @@
       "verification": "not_run",
       "coverage": "candidate",
       "approval": "pending"
+    },
+    {
+      "id": "REQ-UI-001",
+      "mechanicId": "UI-001",
+      "acceptance": "HUD tátil habilitado somente SEA_TOUCH e preferência gamepad falsa; persistência independente do save.",
+      "testIds": [
+        "TST-048"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-UI-002",
+      "mechanicId": "UI-002",
+      "acceptance": "Primeiro controle conectado; zona morta .16, limiar botão .38, direção .65; página oculta retorna neutro.",
+      "testIds": [],
+      "verification": "not_run",
+      "coverage": "gap",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-UI-003",
+      "mechanicId": "UI-003",
+      "acceptance": "A confirma botão habilitado; B/menu retorna ao porto; repetição direcional 300/165ms; LB/RB alternam categoria do estaleiro.",
+      "testIds": [
+        "TST-043"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-UI-004",
+      "mechanicId": "UI-004",
+      "acceptance": "Quatro ações: continuar, áudio, Gamepad, retirada 75%; foco inicial primeiro item.",
+      "testIds": [],
+      "verification": "not_run",
+      "coverage": "gap",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-UI-005",
+      "mechanicId": "UI-005",
+      "acceptance": "Ordem melhorar navio, jogar de novo, menu; contrato encaminha para contratos; foco inicial estaleiro.",
+      "testIds": [
+        "TST-044",
+        "TST-048"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-UI-006",
+      "mechanicId": "UI-006",
+      "acceptance": "Detalhes inicialmente hidden; alternância sincroniza aria-expanded.",
+      "testIds": [
+        "TST-044"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-UI-007",
+      "mechanicId": "UI-007",
+      "acceptance": "CT001 exige laboratório e diagnóstico; economia experimental exige economyLab; exportação normal de telemetria exige debug=1 e dados.",
+      "testIds": [
+        "TST-044",
+        "TST-048"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-UI-008",
+      "mechanicId": "UI-008",
+      "acceptance": "Renderiza página conforme estado; preserva scroll na mesma página e tenta recuperar foco por ação; nova página inicia scroll0.",
+      "testIds": [],
+      "verification": "not_run",
+      "coverage": "gap",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-UI-009",
+      "mechanicId": "UI-009",
+      "acceptance": "Configurações expõem leitura, performance, áudio e Gamepad; alterações de leitura/performance não devem alterar campanha.",
+      "testIds": [
+        "TST-045",
+        "TST-046"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-UI-010",
+      "mechanicId": "UI-010",
+      "acceptance": "Alternância de categoria mantém cena e seleciona melhoria disponível; abas não são destinos de foco de controle.",
+      "testIds": [
+        "TST-043"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-UI-011",
+      "mechanicId": "UI-011",
+      "acceptance": "Ação buy chama SeaProfile.buy; sucesso renderiza e notifica; falha notifica erro.",
+      "testIds": [
+        "TST-046"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
     }
   ]
 }
