@@ -157,6 +157,180 @@
       "verification": "not_run",
       "coverage": "candidate",
       "approval": "pending"
+    },
+    {
+      "id": "REQ-COM-001",
+      "mechanicId": "COM-001",
+      "acceptance": "2000 exp(-.105 n) ms; n limitado 0..999999.",
+      "testIds": [
+        "TST-006",
+        "TST-013"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-COM-002",
+      "mechanicId": "COM-002",
+      "acceptance": "Uma salva por bordo por acionamento; soltura de todas as fontes rearma; impulso cancela preparação.",
+      "testIds": [
+        "TST-006",
+        "TST-007"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-COM-003",
+      "mechanicId": "COM-003",
+      "acceptance": "Uma bateria: speed .60, thrust .55, drag .9; duas: .45,.38,1.25.",
+      "testIds": [
+        "TST-012"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-COM-004",
+      "mechanicId": "COM-004",
+      "acceptance": "power=min(205,(16+max(0,dano)*.38)*sqrt(max(1,bolas))*3.2); recuo=power*exp(-reforco/11)/sqrt(max(.7,massa)), entradas normais.",
+      "testIds": [
+        "TST-012",
+        "TST-013"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-COM-005",
+      "mechanicId": "COM-005",
+      "acceptance": "Duração .7 s; cooldown 2+8exp(-.13n); thrust 1.35 maxSpeed; speedFactor até 1.85.",
+      "testIds": [
+        "TST-007"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-COM-006",
+      "mechanicId": "COM-006",
+      "acceptance": "Alvo vivo elegível, não chefe, monstro ou aríete; preparação >=60%; intervalo >=5000 ms.",
+      "testIds": [],
+      "verification": "not_run",
+      "coverage": "gap",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-COM-007",
+      "mechanicId": "COM-007",
+      "acceptance": "Dano acumulado por zona elegível >=.2 maxhp; popa avaria leme, lateral bateria; proa não avaria.",
+      "testIds": [
+        "TST-010"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-COM-008",
+      "mechanicId": "COM-008",
+      "acceptance": "clamp(100hp/maxhp -15 por avaria,0,100); elegíveis rendem <=20, recuam <=45 se fighting.",
+      "testIds": [
+        "TST-009"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-COM-009",
+      "mechanicId": "COM-009",
+      "acceptance": "Dano multiplicado por 1.1 se moral>=85, .9 se <35, senão 1.",
+      "testIds": [
+        "TST-011"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-COM-010",
+      "mechanicId": "COM-010",
+      "acceptance": "Mar calmo, >=10s sem dano, moral<70, sem pausa/atlas/atracação: até 1.5/s, teto 70.",
+      "testIds": [
+        "TST-011"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-COM-011",
+      "mechanicId": "COM-011",
+      "acceptance": "Capturável vivo não capturado com hp<=24% maxhp: hp=max(1,round(.16maxhp)), armas desativadas.",
+      "testIds": [
+        "TST-008"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-COM-012",
+      "mechanicId": "COM-012",
+      "acceptance": "Gap -20..138; velocidade jogador <=67, relativa <=74; apenas candidato mais próximo elegível; captura não é abate.",
+      "testIds": [
+        "TST-008",
+        "TST-009"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-COM-013",
+      "mechanicId": "COM-013",
+      "acceptance": "Captura rendido gera baú round(max(0,reward)*1.25), +8 moral quando disponível, sem crédito direto.",
+      "testIds": [
+        "TST-009"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-COM-014",
+      "mechanicId": "COM-014",
+      "acceptance": "Sem dano contra rendido; closingSpeed<27 não causa dano; intervalo 530ms; bônus de proa alinhada dot>.72.",
+      "testIds": [],
+      "verification": "not_run",
+      "coverage": "gap",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-COM-015",
+      "mechanicId": "COM-015",
+      "acceptance": "Corsário intercepta, bombardeiro mantém distância, galeão freia ao preparar, aríete acelera alinhado; exclusões contrato/capturável/hostilidade forçada/caça.",
+      "testIds": [],
+      "verification": "not_run",
+      "coverage": "gap",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-COM-016",
+      "mechanicId": "COM-016",
+      "acceptance": "Velocidade absoluta <=25% maxSpeed e sem impulso; especialização artilharia concede multiplicador 1.15.",
+      "testIds": [
+        "TST-004"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
     }
   ]
 }
