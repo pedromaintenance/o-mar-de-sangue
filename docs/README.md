@@ -74,3 +74,6 @@ Segunda revisão aberta, sem homologação. [Plano e critérios de aceite](REVIE
 - [Changelog](../CHANGELOG.md)
 - [Contribuição](../CONTRIBUTING.md)
 - [Agentes](../AGENTS.md)
+
+## Registro estruturado (D10 em desenvolvimento)
+[Funcionalidades, mecânicas, requisitos e testes](registry/README.md).
