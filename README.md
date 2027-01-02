@@ -1,5 +1,9 @@
 # O Mar de Sangue
 
+## Revisão de engenharia — aberta
+
+[Segunda revisão e critérios de homologação](docs/REVIEW.md). D09 disponibilizado para avaliação; nenhuma aprovação presumida.
+
 ## Revisão documental D01–D08 (02/01/2027)
 
 Baseline v194.3: 34/34 execuções históricas de CI/publicação aprovadas; playtest manual pendente. Nenhuma mudança executável nesta revisão.
