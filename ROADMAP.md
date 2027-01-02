@@ -5,6 +5,10 @@
 **Atualização:** 30 de dezembro de 2026.  
 **Fase do produto:** **PRÉ-ALFA**. GitHub Pages é ambiente público de testes, **não lançamento comercial**.  
 
+## Segunda revisão documental D09–D18
+
+Acompanhar [REVIEW.md](docs/REVIEW.md). Ciclos D são revisão de engenharia; ciclos R abaixo são propostas de implementação. A revisão só encerra com aprovação explícita do proprietário; avançar não equivale a aprovar.
+
 ## Plano pós-auditoria D08 — proposta de execução (02/01/2027)
 
 Baseline v194.3: 34/34 runs históricos aprovados; validação manual pendente. Este plano organiza a estabilização antes de v195/v196, sem revogar a política pré-alfa abaixo. Identificadores R01–R06 são ciclos de trabalho, não versões publicadas.
