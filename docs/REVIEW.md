@@ -23,3 +23,6 @@ Primeira intervenção: corrigir estados obsoletos no GDD e DEPENDENCIES; vincul
 
 ## D09 — varredura incremental
 Arquitetura: 8/8; Game Design: 7/7; Mundo: 7/7. Triagem de estados obsoletos e leitura dirigida, não auditoria integral de regras. NC003–006: GAME_LOOP, INVENTORY, MODULES, OVERVIEW reconciliados. NC007: MISSIONS remete à IA já documentada. NC008: FACTIONS inclui efeitos políticos conferidos em SeaFactionPolitics.js. NC009: PROGRESSION remove fechamento de bloco alheio ao catálogo. Fórmulas de preço, comissão, liquidação e atributos conferidas em Game.js baseline; testes dinâmicos não executados. Próximo: interface, dados, assets, engenharia, histórico e links. Nenhum aceite registrado.
+
+## D09-C — interface e dados
+Triagem de 7 documentos de interface e 6 de dados (35/48 temáticos acumulados). NC010: precedência do save persistido antigo sobre RAM após falha; NC011: fallback estrutural v4/v3 esclarecido; NC012: detecção touch estática e SEA_DESKTOP constante; NC013: limites e recuperação de backup esclarecidos. Documentação corrigida; riscos de implementação permanecem abertos. INT-01–03 registrados, não executados. Sem alterações executáveis ou homologação. Próximo: assets, engenharia, histórico e verificação de links.
