@@ -8,3 +8,6 @@ Baseline e8e0f2154b7d4c0aa9f36fcf93a4243c43866405. Incremental, não exaustivo. 
 - [Testes](tests.json)
 
 D10-A: 3 funcionalidades, 14 mecânicas, 14 requisitos e 5 testes. 36 IDs únicos; referências de IDs, caminhos e reciprocidade feature/test conferidas após leitura dos JSON publicados, zero erros. Não houve execução de testes nem validação por JSON Schema. PRO-002 sem teste associado nesta triagem, não afirma ausência na suíte inteira. Próximo: combate, tripulação, política, contratos, interface e persistência; esquemas formais e validação automatizada. Nenhuma aprovação presumida.
+
+## D10-B — combate naval
+16 mecânicas e requisitos adicionais, 8 testes inspecionados e registrados. Acumulado: 4 funcionalidades, 30 mecânicas, 30 requisitos, 13 testes, 77 IDs únicos; referências, caminhos e reciprocidade conferidos, zero erros. COM-006/014/015 e PRO-002 ainda sem associação nesta triagem; não significa ausência na suíte. Nenhuma execução nova, nenhuma alteração de gameplay. Próximo: tripulação e política. D09 aguarda aprovação; D10 em desenvolvimento.
