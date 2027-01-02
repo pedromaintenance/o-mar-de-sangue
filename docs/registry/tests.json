@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "baseline": "e8e0f2154b7d4c0aa9f36fcf93a4243c43866405",
+  "items": [
+    {
+      "id": "TST-001",
+      "path": "tests/economia-v107.test.cjs",
+      "method": "modelo extraído em VM; armazenamento simulado",
+      "scope": "preços, liquidação, comissão e avanço",
+      "execution": "not_run",
+      "mechanicIds": [
+        "ECO-001",
+        "ECO-002",
+        "ECO-003",
+        "ECO-004",
+        "PRO-001",
+        "MIS-004"
+      ]
+    },
+    {
+      "id": "TST-002",
+      "path": "tests/SeaEconomyModel.test.cjs",
+      "method": "modelo analítico e telemetria",
+      "scope": "totais agregados; não prova cada preço isoladamente",
+      "execution": "not_run",
+      "mechanicIds": [
+        "ECO-001",
+        "PRO-001"
+      ]
+    },
+    {
+      "id": "TST-003",
+      "path": "tests/SeaMissionPlanning.test.cjs",
+      "method": "funções extraídas e briefing",
+      "scope": "250 estágios; não executa viagem",
+      "execution": "not_run",
+      "mechanicIds": [
+        "ECO-002",
+        "MIS-001",
+        "MIS-002",
+        "MIS-003"
+      ]
+    },
+    {
+      "id": "TST-004",
+      "path": "tests/SeaShipSpecializations.test.cjs",
+      "method": "stats extraído e preview",
+      "scope": "especializações e valores selecionados; não cobre todos limites",
+      "execution": "not_run",
+      "mechanicIds": [
+        "PRO-004",
+        "PRO-005",
+        "PRO-006"
+      ]
+    },
+    {
+      "id": "TST-005",
+      "path": "tests/player-ship-20-stages.test.cjs",
+      "method": "VM, PNG e referências estáticas",
+      "scope": "estágios, dimensões e integração lexical",
+      "execution": "not_run",
+      "mechanicIds": [
+        "PRO-001",
+        "PRO-003"
+      ]
+    }
+  ]
+}
