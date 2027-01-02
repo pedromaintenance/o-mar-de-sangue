@@ -1,5 +1,16 @@
 # O Mar de Sangue
 
+## Revisão documental D01–D08 (02/01/2027)
+
+Baseline v194.3: 34/34 execuções históricas de CI/publicação aprovadas; playtest manual pendente. Nenhuma mudança executável nesta revisão.
+
+- [Índice técnico completo](docs/README.md)
+- [Matriz de funcionalidades](docs/08-history/FEATURE_MATRIX.md)
+- [Changelog](CHANGELOG.md)
+- [Contribuição](CONTRIBUTING.md)
+- [Orientação para agentes](AGENTS.md)
+- [Jogar](https://pedromaintenance.github.io/o-mar-de-sangue/)
+
 ## Auditoria de assets (pré-alfa)
 
 Acesse a [galeria de auditoria](https://pedromaintenance.github.io/o-mar-de-sangue/asset-audit.html) para consultar imagens, sprites, efeitos, ícones e áudio referenciado no jogo. O catálogo compara a árvore pública do repositório com referências encontradas nos scripts e a lista de pré-cache da PWA; permite filtrar, inspecionar dimensões, verificar possível ausência e exportar JSON/CSV.
@@ -8,7 +19,7 @@ Acesse a [galeria de auditoria](https://pedromaintenance.github.io/o-mar-de-sang
 
 PWA offline de combate naval na Carcaça. Consulte [ROADMAP.md](ROADMAP.md) para prioridades, entregas e critérios de conclusão.
 
-**v194.3 — Convés mobile (pré-alfa):** composição independente para retrato e paisagem; ilustração e ações reorganizadas, superfícies simplificadas, estaleiro em linhas, navegação fixa e correção do gesto de toque. Sem alteração de combate ou save. CI e playtest pendentes.
+**v194.3 — Convés mobile (pré-alfa):** composição independente para retrato e paisagem; ilustração e ações reorganizadas, superfícies simplificadas, estaleiro em linhas, navegação fixa e correção do gesto de toque. Sem alteração de combate ou save. CI histórico 34/34 aprovado; playtest pendente.
 
 **v194.2 — Porto compacto (pré-alfa):** resultado com três ações prioritárias, relatório expansível no rodapé e menus mobile compactos. Exportação técnica de economia disponível apenas em `?debug=1`; laboratórios explícitos mantêm suas ferramentas. Cache PWA compatível com a numeração inteira da suíte de testes.
 
