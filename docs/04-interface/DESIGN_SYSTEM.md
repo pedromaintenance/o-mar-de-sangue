@@ -1,0 +1,4 @@
+# Design system — atual e proposta
+Baseline e8e0f2154b7d4c0aa9f36fcf93a4243c43866405. Atual: tema Maré Negra, Georgia em títulos, system-ui em mobile final, fundo #0d1216, borda #393233, destaque #d5a56b, botões #181e22. PortFinalLayout define gap 8/12px, raios 4/6px, topo sticky 54px e controles de topo 44px. Não são tokens universais.
+
+Proposta D08 (não implementada): tokens semânticos de cor, tipografia 12/14/18/24, espaçamento 4/8/12/16, raio 2–4px, alvos touch 44px, foco visível, contraste WCAG AA, densidade compacta sem reduzir legibilidade. Uma camada de layout por componente; tema só aparência. Preservar modo leitura ampliada.
