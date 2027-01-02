@@ -16,5 +16,6 @@ Baseline e8e0f2154b7d4c0aa9f36fcf93a4243c43866405. Implementação identificada 
 | Save e backup | Game.js, SeaSaveTransfer.js | [Save](../05-data/SAVE_SYSTEM.md) | Riscos registrados |
 | PWA | sw.js, PwaStatus.js | [Cache](../05-data/PWA_CACHE.md) | Atualização real a validar |
 | Telemetria | SeaPerformance.js | [Performance](../07-engineering/PERFORMANCE.md) | Implementado; benchmark pendente |
-| Memórias da Maré | roadmap | ROADMAP.md | Planejado |
-| Ecos persistentes | roadmap | ROADMAP.md | Planejado |
+| Memórias da Maré | roadmap | [ROADMAP](../../ROADMAP.md) | Planejado |
+| Ecos persistentes | roadmap | [ROADMAP](../../ROADMAP.md) | Planejado |
+Matriz macro de referência, não inventário granular de requisitos. Substituição progressiva por registro D10; implementação estática, evidência dinâmica e homologação são dimensões independentes.
