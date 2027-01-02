@@ -255,6 +255,292 @@
       "testIds": [
         "TST-001"
       ]
+    },
+    {
+      "id": "COM-001",
+      "featureId": "FEAT-COM",
+      "title": "Preparação",
+      "rule": "2000 exp(-.105 n) ms; n limitado 0..999999.",
+      "source": {
+        "path": "SeaGunnery.js",
+        "symbol": "chargeMs",
+        "lines": "5-10"
+      },
+      "document": "docs/02-game-design/COMBAT.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-006",
+        "TST-013"
+      ]
+    },
+    {
+      "id": "COM-002",
+      "featureId": "FEAT-COM",
+      "title": "Disparo deliberado",
+      "rule": "Uma salva por bordo por acionamento; soltura de todas as fontes rearma; impulso cancela preparação.",
+      "source": {
+        "path": "Game.js",
+        "symbol": "updateCannonCharge",
+        "lines": "1420-1455"
+      },
+      "document": "docs/02-game-design/COMBAT.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-006",
+        "TST-007"
+      ]
+    },
+    {
+      "id": "COM-003",
+      "featureId": "FEAT-COM",
+      "title": "Preparação e movimento",
+      "rule": "Uma bateria: speed .60, thrust .55, drag .9; duas: .45,.38,1.25.",
+      "source": {
+        "path": "SeaGunnery.js",
+        "symbol": "brace",
+        "lines": "359-366"
+      },
+      "document": "docs/02-game-design/COMBAT.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-012"
+      ]
+    },
+    {
+      "id": "COM-004",
+      "featureId": "FEAT-COM",
+      "title": "Recuo",
+      "rule": "power=min(205,(16+max(0,dano)*.38)*sqrt(max(1,bolas))*3.2); recuo=power*exp(-reforco/11)/sqrt(max(.7,massa)), entradas normais.",
+      "source": {
+        "path": "SeaGunnery.js",
+        "symbol": "recoil",
+        "lines": "367-375"
+      },
+      "document": "docs/02-game-design/COMBAT.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-012",
+        "TST-013"
+      ]
+    },
+    {
+      "id": "COM-005",
+      "featureId": "FEAT-COM",
+      "title": "Arrancada",
+      "rule": "Duração .7 s; cooldown 2+8exp(-.13n); thrust 1.35 maxSpeed; speedFactor até 1.85.",
+      "source": {
+        "path": "SeaImpulse.js",
+        "symbol": "SEA_IMPULSE",
+        "lines": "5-21"
+      },
+      "document": "docs/02-game-design/COMBAT.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-007"
+      ]
+    },
+    {
+      "id": "COM-006",
+      "featureId": "FEAT-COM",
+      "title": "Contrabateria",
+      "rule": "Alvo vivo elegível, não chefe, monstro ou aríete; preparação >=60%; intervalo >=5000 ms.",
+      "source": {
+        "path": "SeaGunnery.js",
+        "symbol": "counterbatteryReady",
+        "lines": "380-389"
+      },
+      "document": "docs/02-game-design/COMBAT.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": []
+    },
+    {
+      "id": "COM-007",
+      "featureId": "FEAT-COM",
+      "title": "Avarias",
+      "rule": "Dano acumulado por zona elegível >=.2 maxhp; popa avaria leme, lateral bateria; proa não avaria.",
+      "source": {
+        "path": "SeaGunnery.js",
+        "symbol": "recordLocalHit",
+        "lines": "336-349"
+      },
+      "document": "docs/02-game-design/COMBAT.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-010"
+      ]
+    },
+    {
+      "id": "COM-008",
+      "featureId": "FEAT-COM",
+      "title": "Moral inimiga",
+      "rule": "clamp(100hp/maxhp -15 por avaria,0,100); elegíveis rendem <=20, recuam <=45 se fighting.",
+      "source": {
+        "path": "SeaGunnery.js",
+        "symbol": "updateMorale",
+        "lines": "294-319"
+      },
+      "document": "docs/02-game-design/COMBAT.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-009"
+      ]
+    },
+    {
+      "id": "COM-009",
+      "featureId": "FEAT-COM",
+      "title": "Moral do jogador",
+      "rule": "Dano multiplicado por 1.1 se moral>=85, .9 se <35, senão 1.",
+      "source": {
+        "path": "SeaGunnery.js",
+        "symbol": "playerMoraleFactor",
+        "lines": "268-271"
+      },
+      "document": "docs/02-game-design/COMBAT.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-011"
+      ]
+    },
+    {
+      "id": "COM-010",
+      "featureId": "FEAT-COM",
+      "title": "Recuperação de moral",
+      "rule": "Mar calmo, >=10s sem dano, moral<70, sem pausa/atlas/atracação: até 1.5/s, teto 70.",
+      "source": {
+        "path": "SeaGunnery.js",
+        "symbol": "playerMoraleRest",
+        "lines": "287-293"
+      },
+      "document": "docs/02-game-design/COMBAT.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-011"
+      ]
+    },
+    {
+      "id": "COM-011",
+      "featureId": "FEAT-COM",
+      "title": "Incapacitação",
+      "rule": "Capturável vivo não capturado com hp<=24% maxhp: hp=max(1,round(.16maxhp)), armas desativadas.",
+      "source": {
+        "path": "SeaBoarding.js",
+        "symbol": "onDamage",
+        "lines": "13-28"
+      },
+      "document": "docs/02-game-design/COMBAT.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-008"
+      ]
+    },
+    {
+      "id": "COM-012",
+      "featureId": "FEAT-COM",
+      "title": "Abordagem",
+      "rule": "Gap -20..138; velocidade jogador <=67, relativa <=74; apenas candidato mais próximo elegível; captura não é abate.",
+      "source": {
+        "path": "SeaBoarding.js",
+        "symbol": "nearest / board",
+        "lines": "42-81"
+      },
+      "document": "docs/02-game-design/COMBAT.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-008",
+        "TST-009"
+      ]
+    },
+    {
+      "id": "COM-013",
+      "featureId": "FEAT-COM",
+      "title": "Saque de rendição",
+      "rule": "Captura rendido gera baú round(max(0,reward)*1.25), +8 moral quando disponível, sem crédito direto.",
+      "source": {
+        "path": "SeaBoarding.js",
+        "symbol": "board",
+        "lines": "61-81"
+      },
+      "document": "docs/02-game-design/COMBAT.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-009"
+      ]
+    },
+    {
+      "id": "COM-014",
+      "featureId": "FEAT-COM",
+      "title": "Abalroamento",
+      "rule": "Sem dano contra rendido; closingSpeed<27 não causa dano; intervalo 530ms; bônus de proa alinhada dot>.72.",
+      "source": {
+        "path": "Game.js",
+        "symbol": "colisão entre cascos",
+        "lines": "1840-1885"
+      },
+      "document": "docs/02-game-design/COMBAT.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": []
+    },
+    {
+      "id": "COM-015",
+      "featureId": "FEAT-COM",
+      "title": "Doutrina naval",
+      "rule": "Corsário intercepta, bombardeiro mantém distância, galeão freia ao preparar, aríete acelera alinhado; exclusões contrato/capturável/hostilidade forçada/caça.",
+      "source": {
+        "path": "SeaGunnery.js",
+        "symbol": "navalRole / navalOrder",
+        "lines": "11-40"
+      },
+      "document": "docs/02-game-design/COMBAT.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": []
+    },
+    {
+      "id": "COM-016",
+      "featureId": "FEAT-COM",
+      "title": "Salva firme",
+      "rule": "Velocidade absoluta <=25% maxSpeed e sem impulso; especialização artilharia concede multiplicador 1.15.",
+      "source": {
+        "path": "SeaGunnery.js",
+        "symbol": "steady",
+        "lines": "350-356"
+      },
+      "document": "docs/02-game-design/COMBAT.md",
+      "implementation": "implemented",
+      "evidence": "static",
+      "approval": "pending",
+      "testIds": [
+        "TST-004"
+      ]
     }
   ]
 }
