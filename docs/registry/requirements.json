@@ -746,6 +746,135 @@
       "verification": "not_run",
       "coverage": "candidate",
       "approval": "pending"
+    },
+    {
+      "id": "REQ-ENV-001",
+      "mechanicId": "ENV-001",
+      "acceptance": "Eventos: calm, fog, storm, current, maelstrom; durações 27,30,34,38,19s; estado inicial calm 20s.",
+      "testIds": [
+        "TST-036"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-ENV-002",
+      "mechanicId": "ENV-002",
+      "acceptance": "Probabilidade de tempestade/redemoinho aumenta em limiares de maldição 45 e 75; neblina .19, corrente .21, restante calmaria.",
+      "testIds": [],
+      "verification": "not_run",
+      "coverage": "gap",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-ENV-003",
+      "mechanicId": "ENV-003",
+      "acceptance": "Abate inimigo +4, monstro +7, chefe +10, abalroamento +3; limiares 25/50/75; perto de Deméter -2/s, calmaria -0.12/s.",
+      "testIds": [
+        "TST-036"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-ENV-004",
+      "mechanicId": "ENV-004",
+      "acceptance": "Tempestade força 62, corrente ancestral 87; vetor afeta jogador integralmente e inimigos em 63%.",
+      "testIds": [
+        "TST-036"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-ENV-005",
+      "mechanicId": "ENV-005",
+      "acceptance": "Duração19s, atração até430px, dano navio 7 a cada1300ms dentro85px; inimigos recebem dano11/s dentro52px.",
+      "testIds": [
+        "TST-036"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-ENV-006",
+      "mechanicId": "ENV-006",
+      "acceptance": "Dentro do raio da ilha +190px, maldição decai 2/s; efeito só ocorre durante update de clima.",
+      "testIds": [],
+      "verification": "not_run",
+      "coverage": "gap",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-ENV-007",
+      "mechanicId": "ENV-007",
+      "acceptance": "Renderização cacheada por estado; tempestade e névoa redesenham geometria; apresentação não altera física, ouro ou casco.",
+      "testIds": [
+        "TST-036"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-ISL-001",
+      "mechanicId": "ISL-001",
+      "acceptance": "Fonte de verdade: laboratorio-ilhas/catalog.json; 19 encontros e 95 escolhas, cinco opções por encontro.",
+      "testIds": [
+        "TST-038"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-ISL-002",
+      "mechanicId": "ISL-002",
+      "acceptance": "Prévia calcula custo e resultado; rejeita escolhas inválidas/sem recursos; aplicação atualiza estado só após validação.",
+      "testIds": [
+        "TST-038"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-ISL-003",
+      "mechanicId": "ISL-003",
+      "acceptance": "Somente demeter_4, daegon_4 e reef_4 marcam destruição explícita e acionam fumaça; sem alteração de colisão documentada.",
+      "testIds": [
+        "TST-037",
+        "TST-038"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-ISL-004",
+      "mechanicId": "ISL-004",
+      "acceptance": "Ramos canônicos associam escolhas políticas a ecos futuros; catálogo de nove mapeamentos de eco.",
+      "testIds": [
+        "TST-038"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-MON-001",
+      "mechanicId": "MON-001",
+      "acceptance": "Dez tipos de monstros permanecem visualmente a 0 graus; enguia, cultista e aríete têm compensação de 180 graus; heading físico independente.",
+      "testIds": [
+        "TST-039"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
     }
   ]
 }
