@@ -5,7 +5,6 @@ Perfil inicial: 55 ouro, missão 1, quinze níveis zero. Preço normal = 3 × ce
 
 ## Catálogo canônico e atributos
 ```js
-});
 const SEA_UPGRADES = [
     { id: 'casco', icon: '▣', name: 'Casco de Ironwood', desc: '+35 integridade máxima', base: 35, factor: 1.47, group: 'casco' },
     { id: 'blindagem', icon: '◈', name: 'Placas de Golzdov', desc: 'Reduz dano de projéteis e rochas', base: 85, factor: 1.52, group: 'casco' },
