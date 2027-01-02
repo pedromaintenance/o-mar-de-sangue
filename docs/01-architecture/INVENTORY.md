@@ -28,7 +28,7 @@ Baseline imutável: [e8e0f2154b7d4c0aa9f36fcf93a4243c43866405](https://github.co
 
 ## Entrada e dependências confirmadas
 
-index.html carrega scripts clássicos em ordem explícita, Phaser local primeiro, Game.js perto do final, PwaStatus.js por último. Não há package.json na raiz. A identidade padrão é Maré Negra; ?theme=classic seleciona apresentação legada. Manifesto e sw.js existem; comportamento offline será auditado em D06.
+index.html carrega scripts clássicos em ordem explícita, Phaser local primeiro, Game.js perto do final, PwaStatus.js por último. Não há package.json na raiz. A identidade padrão é Maré Negra; ?theme=classic seleciona apresentação legada. Manifesto e sw.js existem; comportamento offline descrito em [PWA_CACHE](../05-data/PWA_CACHE.md).
 
 ### Ordem de scripts
 1. [phaser.min.js](https://github.com/pedromaintenance/o-mar-de-sangue/blob/e8e0f2154b7d4c0aa9f36fcf93a4243c43866405/phaser.min.js)
@@ -78,7 +78,7 @@ index.html carrega scripts clássicos em ordem explícita, Phaser local primeiro
 
 ## Testes e CI
 
-Workflow base-solida.yml usa Node 22; lógica: node tests/base-solida-runner.cjs logic; navegador: instala playwright-core@1.56.1, serve com python3 -m http.server 8765 --bind 127.0.0.1 e executa node tests/base-solida-runner.cjs browser. Capturas são artefatos do workflow. O README declara CI e playtest v194.3 pendentes; não foram executados nesta auditoria. Alterações exclusivamente Markdown não correspondem aos filtros de push desse workflow.
+Workflow base-solida.yml usa Node 22; lógica: node tests/base-solida-runner.cjs logic; navegador: instala playwright-core@1.56.1, serve com python3 -m http.server 8765 --bind 127.0.0.1 e executa node tests/base-solida-runner.cjs browser. Capturas são artefatos do workflow. Na coleta D01, CI e playtest estavam pendentes de verificação. D07 registrou 34 execuções históricas bem-sucedidas; ver [DEPLOYMENT](../07-engineering/DEPLOYMENT.md). Não houve nova execução nem playtest nesta revisão. Alterações exclusivamente Markdown não correspondem aos filtros de push desse workflow.
 
 ## Hipóteses para investigar (não são defeitos comprovados)
 
@@ -89,7 +89,7 @@ Workflow base-solida.yml usa Node 22; lógica: node tests/base-solida-runner.cjs
 
 ## Roadmap documental
 
-D01 inventário concluído (estático); D02 arquitetura e fluxo de execução; D03 mecânicas; D04 mundo/assets; D05 interface; D06 persistência; D07 qualidade; D08 consolidação. Sem alterações de gameplay, saves ou cache nesta fase. D02 deve rastrear símbolos, eventos e dependências reais, não inferir apenas por nomes.
+D01 inventário concluído (estático); D02 arquitetura e fluxo de execução; D03 mecânicas; D04 mundo/assets; D05 interface; D06 persistência; D07 qualidade; D08 consolidação. Sem alterações de gameplay, saves ou cache nesta fase. Registro histórico do plano original; ver [segunda revisão](../REVIEW.md) para estado atual.
 
 ## Inventário integral
 
