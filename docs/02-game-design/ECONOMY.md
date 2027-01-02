@@ -1,0 +1,6 @@
+# Economia e liquidação
+Baseline e8e0f2154b7d4c0aa9f36fcf93a4243c43866405. [Game.js L101–120](https://github.com/pedromaintenance/o-mar-de-sangue/blob/e8e0f2154b7d4c0aa9f36fcf93a4243c43866405/Game.js#L101-L120), [L312–348](https://github.com/pedromaintenance/o-mar-de-sangue/blob/e8e0f2154b7d4c0aa9f36fcf93a4243c43866405/Game.js#L312-L348), [L2985–3085](https://github.com/pedromaintenance/o-mar-de-sangue/blob/e8e0f2154b7d4c0aa9f36fcf93a4243c43866405/Game.js#L2985-L3085).
+
+Comissão de vitória em missão: 2 × round(24 + 4,5r + 6 sqrt(r)), r = estágio inteiro limitado a 1–100. Ouro coletado inclui saque, comissão, bônus de contrato concluído em vitória, exploração, feitos, resgate e horror. Retenção: vitória 1, retirada 0,75, derrota 0,4. Bruto = safe(floor(coletado × retenção × (1+0,15 nível cofre))). Banco recebe floor(bruto × fator), fator 0,25 missão ou 1 sandbox. safe limita inteiro não negativo a MAX_SAFE_INTEGER. Retirada não incrementa derrotas. Vitória em missão avança para max(missão atual, estágio+1). Laboratório CT001 explícito produz preview sem gravar campanha. Laboratório econômico usa perfil RAM.
+
+Exemplo: 1000 coletados, cofre 0: vitória sandbox 1000, retirada 750, derrota 400; missão 250, 187, 100. Não inclui bônus externos já incorporados ao coletado.
