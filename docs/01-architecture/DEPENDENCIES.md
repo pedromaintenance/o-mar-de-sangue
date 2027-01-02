@@ -39,14 +39,9 @@ Setas do núcleo confirmadas por leitura do loop e encerramento; demais relaçõ
 - SeaContractState: modelo de dados sem DOM/Phaser; catálogo normal exige 3–6 ofertas. SeaContractFlow é ativado somente com laboratório econômico ativo, estágio >=2 e query contractFlow=ct001; modelo experimental permite uma oferta. Não confundir com campanha normal.
 - SeaEconomyLab: perfil em RAM, descartado ao recarregar, curvas experimentais. Telemetria econômica registra amostras de liquidação; não é cópia do save.
 - SeaHullHUD: camada DOM independente da escala FIT, com fallback canvas. SeaPerformance: indicadores aproximados de delta Phaser, não benchmark de hardware. SeaPerformanceCompare: comparação local de relatórios.
-- PwaStatus: interface de offline/atualização; service worker será auditado em D06.
+- PwaStatus: interface de offline/atualização; service worker descrito em [PWA_CACHE](../05-data/PWA_CACHE.md).
 - SeaOceanV3 e SeaPixelPolish: apresentação; separar de física e regras.
 - Cabeçalhos históricos podem divergir de implementações posteriores (especialmente CT-001); prevalece o código e testes, não o comentário.
 
-## Próximos passos
-
-D02 encerra o inventário lexical dos scripts da entrada principal, não uma análise AST integral. IA inimiga reside no núcleo (Game.updateEnemies, L2132 em diante) e será detalhada no D03. Scripts não carregados diretamente, dependências dinâmicas, testes de execução e grafo exaustivo permanecem pendentes para D07. D03 deve extrair regras efetivas, fórmulas e disponibilidade normal versus experimental. Nenhuma mudança de gameplay ou save.
-
-## Roadmap documental
-
-D01 concluído; D02 inventário arquitetural estático concluído no escopo acima; D03 próximo; D04–D08 pendentes.
+## Limites e continuidade
+Inventário lexical dos scripts da entrada principal, não análise AST integral. IA: [ENEMIES_AI](../02-game-design/ENEMIES_AI.md). Dependências dinâmicas, grafo exaustivo e execução continuam pendentes. [Segunda revisão](../REVIEW.md).
