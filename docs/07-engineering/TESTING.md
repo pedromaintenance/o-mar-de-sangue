@@ -136,3 +136,8 @@ Baseline e8e0f2154b7d4c0aa9f36fcf93a4243c43866405. 135 arquivos, não número de
 - [tests/weather-redraw-cache-3-6j.test.cjs](https://github.com/pedromaintenance/o-mar-de-sangue/blob/e8e0f2154b7d4c0aa9f36fcf93a4243c43866405/tests/weather-redraw-cache-3-6j.test.cjs)
 - [tests/world-scale-v109-visual.test.cjs](https://github.com/pedromaintenance/o-mar-de-sangue/blob/e8e0f2154b7d4c0aa9f36fcf93a4243c43866405/tests/world-scale-v109-visual.test.cjs)
 - [tests/world-scale-v109.test.cjs](https://github.com/pedromaintenance/o-mar-de-sangue/blob/e8e0f2154b7d4c0aa9f36fcf93a4243c43866405/tests/world-scale-v109.test.cjs)
+## Triagem de cobertura D09-D
+- save-restore-3-6c.test.cjs: executa SeaSaveTransfer em VM com LocalStorage simulado e SeaProfile.load substituído por stub; não demonstra INT-01/02 no SeaProfile real.
+- pwa-cache-contract.test.cjs: executa manifesto em VM com eventos stub; verifica existência local e unicidade, não instalação real nem versão servida.
+- mobile-compact-menus.test.cjs: Playwright com 390×844, 844×390 e 1280×720; verifica dimensões, fontes, rolagem e navegação. Não equivale a avaliação estética humana ou matriz D16 completa.
+Leitura estática de três arquivos; nenhuma nova execução. Auditoria individual restante em D13.
