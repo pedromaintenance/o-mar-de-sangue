@@ -11,3 +11,6 @@ D10-A: 3 funcionalidades, 14 mecânicas, 14 requisitos e 5 testes. 36 IDs único
 
 ## D10-B — combate naval
 16 mecânicas e requisitos adicionais, 8 testes inspecionados e registrados. Acumulado: 4 funcionalidades, 30 mecânicas, 30 requisitos, 13 testes, 77 IDs únicos; referências, caminhos e reciprocidade conferidos, zero erros. COM-006/014/015 e PRO-002 ainda sem associação nesta triagem; não significa ausência na suíte. Nenhuma execução nova, nenhuma alteração de gameplay. Próximo: tripulação e política. D09 aguarda aprovação; D10 em desenvolvimento.
+
+## D10-C — tripulação e política
+19 mecânicas e requisitos adicionais, 10 testes inspecionados parcialmente e registrados como candidatos. Acumulado: 6 funcionalidades, 49 mecânicas, 49 requisitos, 23 testes, 127 IDs únicos; referências, caminhos, reciprocidade e correspondência requisito/teste conferidos, zero erros. 45/49 mecânicas com associação candidata. Nenhuma execução nova ou alteração de gameplay. Próximo: contratos, exploração e eventos. D09 aguarda aprovação; D10 em desenvolvimento.
