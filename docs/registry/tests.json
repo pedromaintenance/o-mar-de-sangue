@@ -152,6 +152,119 @@
         "COM-001",
         "COM-004"
       ]
+    },
+    {
+      "id": "TST-014",
+      "path": "tests/SeaCaptainGallery.test.cjs",
+      "method": "funções extraídas",
+      "scope": "conquistas e crônica",
+      "execution": "not_run",
+      "mechanicIds": [
+        "CRE-009",
+        "CRE-010"
+      ]
+    },
+    {
+      "id": "TST-015",
+      "path": "tests/SeaOfficerLoyalty.test.cjs",
+      "method": "funções e catálogo",
+      "scope": "opiniões e lealdade",
+      "execution": "not_run",
+      "mechanicIds": [
+        "CRE-005",
+        "CRE-006"
+      ]
+    },
+    {
+      "id": "TST-016",
+      "path": "tests/SeaOfficerNarrative.test.cjs",
+      "method": "funções e cena simulada",
+      "scope": "eventos narrativos",
+      "execution": "not_run",
+      "mechanicIds": [
+        "CRE-006"
+      ]
+    },
+    {
+      "id": "TST-017",
+      "path": "tests/SeaOfficerProgression.test.cjs",
+      "method": "funções extraídas",
+      "scope": "XP e patentes",
+      "execution": "not_run",
+      "mechanicIds": [
+        "CRE-002",
+        "CRE-003",
+        "CRE-004"
+      ]
+    },
+    {
+      "id": "TST-018",
+      "path": "tests/SeaOfficerQuests.test.cjs",
+      "method": "funções e cena simulada",
+      "scope": "missões e relíquias",
+      "execution": "not_run",
+      "mechanicIds": [
+        "CRE-007",
+        "CRE-008"
+      ]
+    },
+    {
+      "id": "TST-019",
+      "path": "tests/SeaOfficers.test.cjs",
+      "method": "funções e UI simulada",
+      "scope": "seleção e atributos",
+      "execution": "not_run",
+      "mechanicIds": [
+        "CRE-001",
+        "CRE-003"
+      ]
+    },
+    {
+      "id": "TST-020",
+      "path": "tests/faction-council-v100.test.cjs",
+      "method": "VM e assets",
+      "scope": "juramentos, provas e aparência",
+      "execution": "not_run",
+      "mechanicIds": [
+        "POL-001",
+        "POL-002",
+        "POL-003",
+        "POL-009"
+      ]
+    },
+    {
+      "id": "TST-021",
+      "path": "tests/faction-council-visual.test.cjs",
+      "method": "Playwright",
+      "scope": "conselho e atlas; associação candidata",
+      "execution": "not_run",
+      "mechanicIds": [
+        "POL-009"
+      ]
+    },
+    {
+      "id": "TST-022",
+      "path": "tests/faction-politics-v101.test.cjs",
+      "method": "VM",
+      "scope": "efeitos e comissões; associação candidata",
+      "execution": "not_run",
+      "mechanicIds": [
+        "POL-004",
+        "POL-005",
+        "POL-006",
+        "POL-007",
+        "POL-008"
+      ]
+    },
+    {
+      "id": "TST-023",
+      "path": "tests/faction-politics-visual.test.cjs",
+      "method": "Playwright",
+      "scope": "comissões em cenas Phaser",
+      "execution": "not_run",
+      "mechanicIds": [
+        "POL-007"
+      ]
     }
   ]
 }
