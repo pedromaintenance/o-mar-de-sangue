@@ -5,6 +5,21 @@
 **Atualização:** 30 de dezembro de 2026.  
 **Fase do produto:** **PRÉ-ALFA**. GitHub Pages é ambiente público de testes, **não lançamento comercial**.  
 
+## Plano pós-auditoria D08 — proposta de execução (02/01/2027)
+
+Baseline v194.3: 34/34 runs históricos aprovados; validação manual pendente. Este plano organiza a estabilização antes de v195/v196, sem revogar a política pré-alfa abaixo. Identificadores R01–R06 são ciclos de trabalho, não versões publicadas.
+
+| Ciclo | Entrega | Gate |
+|---|---|---|
+| R01 | Reproduzir baseline, proteger save contra perda acidental, validar atualização PWA | quota/corrupção/rollback e versão servida verificados |
+| R02 | Capturar interface nos sete viewports, validar gamepad/touch e resultado | screenshots e playtest; sem ações involuntárias |
+| R03 | Consolidar CSS e componentes do porto, incrementalmente | regressão visual e funcional; leitura ampliada preservada |
+| R04 | Modularizar Game.js e fronteiras globais | comportamento e regressões preservados |
+| R05 | Medir desempenho, corrigir gargalos comprovados, revisar assets | relatórios comparáveis e procedência registrada |
+| R06 | Retomar v195 Memórias da Maré e v196 Ecos das escolhas | critérios narrativos e regressões aprovados |
+
+Resets experimentais deliberados continuam permitidos quando comunicados; proteção contra perda acidental não implica obrigação de compatibilidade v3/v4. Prioridades propostas em [dívida técnica](docs/07-engineering/TECHNICAL_DEBT.md). Histórico anterior preservado abaixo.
+
 ## Política de desenvolvimento — pré-alfa (decisão de produto de 26/10/2026)
 
 - **Prioridade absoluta:** qualidade final do jogo, diversão, coesão narrativa, regressão funcional e arquitetura sustentável.
@@ -30,7 +45,7 @@
 | v194 | **Horrores Viscerais: sinais visuais e sonoros de eventos** | Implementado; CI/playtest pendentes |
 | v194.1 | Controles táteis apenas no mobile; Gamepad na pausa e configurações | CI com falhas: nomenclatura decimal de cache e expectativas antigas de controles; corrigidas na v194.2 |
 | v194.2 | Três ações no resultado; relatório colapsado; densidade e geometria mobile; correção de cache v194.1 | Implementado; CI e playtest pendentes |
-| v194.3 | Convés mobile: retrato/paisagem, navegação fixa, toque, estaleiro em linhas e resultado com ações prioritárias | Implementado; CI e playtest pendentes |
+| v194.3 | Convés mobile: retrato/paisagem, navegação fixa, toque, estaleiro em linhas e resultado com ações prioritárias | CI histórico 34/34 aprovado; playtest pendente |
 | v195 | Memórias da Maré: registro persistente de decisões políticas | Próximo ciclo, condicionado a P0 verde |
 | v196 | Ecos das escolhas: consequências narrativas de decisões passadas | Planejado |
 
