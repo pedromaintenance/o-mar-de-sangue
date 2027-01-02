@@ -124,4 +124,4 @@ Objetivo: múltiplos de 5 são chefes; demais estágio mod 4: 1 abates, 2 carga,
     objectiveText() {
 ```
 
-Escalonamento de inimigos e IA detalhada pendentes D03-B.
+Escalonamento e IA descritos em [ENEMIES_AI](ENEMIES_AI.md); validação dinâmica pendente.
