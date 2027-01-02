@@ -13,3 +13,5 @@ Baseline e8e0f2154b7d4c0aa9f36fcf93a4243c43866405. [Game.js](https://github.com/
 - 258: store(p) { if(typeof SEA_ECONOMY_LAB!=='undefined'&&SEA_ECONOMY_LAB.active){SEA_ECONOMY_LAB.store(p);return;} SEA_SESSION = JSON.parse(JSON.stringify(p)); try { localStorage.setItem(SEA_SAVE_V4, JSON.stringify(p)); } catch (_) { /* keep RAM copy */ } },
 
 Sem sincronização remota demonstrada.
+## Precedência e falhas — D09
+A cópia RAM não é fallback prioritário: um v4 antigo, válido e truthy prevalece sobre SEA_SESSION após falha de store. Um v4 truthy sem levels ou gold numérico retorna defaults sem tentar v3 por invalidez estrutural. São caminhos inferidos diretamente de Game.js L230–258, não incidentes reproduzidos. Testar quota, save antigo e leitura subsequente. A política pré-alfa permite reset deliberado comunicado, não perda acidental.
