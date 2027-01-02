@@ -17,6 +17,6 @@ SeaBoot.preload/create -> SeaPort.init/create -> Game.init/create -> Game.update
 
 ## Encerramento
 
-[Game.finish L2985–3085](https://github.com/pedromaintenance/o-mar-de-sangue/blob/e8e0f2154b7d4c0aa9f36fcf93a4243c43866405/Game.js#L2985-L3085) protege contra dupla contabilização por ended/resultsBanked; encerra efeitos, calcula comissão e bônus, constrói settlement, chama SeaProfile.settle salvo laboratório CT-001 explícito, que gera preview sem gravar campanha. Relatório recebe crônicas e diagnósticos e é passado em memória para SeaPort result. Telemetria econômica tem try/catch para não impedir retorno ao Porto. Retenção do preview: vitória 100%, retirada 75%, derrota 40%; fórmula normal será validada em D03.
+[Game.finish L2985–3085](https://github.com/pedromaintenance/o-mar-de-sangue/blob/e8e0f2154b7d4c0aa9f36fcf93a4243c43866405/Game.js#L2985-L3085) protege contra dupla contabilização por ended/resultsBanked; encerra efeitos, calcula comissão e bônus, constrói settlement, chama SeaProfile.settle salvo laboratório CT-001 explícito, que gera preview sem gravar campanha. Relatório recebe crônicas e diagnósticos e é passado em memória para SeaPort result. Telemetria econômica tem try/catch para não impedir retorno ao Porto. Retenção do preview: vitória 100%, retirada 75%, derrota 40%; fórmula normal descrita estaticamente em [Economia](../02-game-design/ECONOMY.md); validação dinâmica pendente.
 
 Sem execução dinâmica nesta etapa. O diagrama de estados é descritivo, não uma FSM formal.
