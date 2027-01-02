@@ -393,7 +393,13 @@
       "method": "VM",
       "scope": "estados CT001; associação futura",
       "execution": "not_run",
-      "mechanicIds": []
+      "mechanicIds": [
+        "CT1-001",
+        "CT1-002",
+        "CT1-003",
+        "CT1-004",
+        "CT1-005"
+      ]
     },
     {
       "id": "TST-036",
@@ -402,10 +408,6 @@
       "scope": "cache visual, tempestade, neblina, redemoinho; preservação estado",
       "execution": "not_run",
       "mechanicIds": [
-        "ENV-001",
-        "ENV-003",
-        "ENV-004",
-        "ENV-005",
         "ENV-007"
       ]
     },
@@ -440,6 +442,39 @@
       "execution": "not_run",
       "mechanicIds": [
         "MON-001"
+      ]
+    },
+    {
+      "id": "TST-040",
+      "path": "tests/save-restore-3-6c.test.cjs",
+      "method": "VM",
+      "scope": "importação e rollback simulado",
+      "execution": "not_run",
+      "mechanicIds": [
+        "DAT-002",
+        "DAT-003",
+        "DAT-004"
+      ]
+    },
+    {
+      "id": "TST-041",
+      "path": "tests/pwa-cache-contract.test.cjs",
+      "method": "VM",
+      "scope": "manifesto e arquivos; associação estrutural",
+      "execution": "not_run",
+      "mechanicIds": [
+        "PWA-001",
+        "PWA-002"
+      ]
+    },
+    {
+      "id": "TST-042",
+      "path": "tests/pwa-offline-visual.test.cjs",
+      "method": "Playwright",
+      "scope": "offline; associação candidata a revisar",
+      "execution": "not_run",
+      "mechanicIds": [
+        "PWA-002"
       ]
     }
   ]
