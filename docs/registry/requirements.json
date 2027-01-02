@@ -544,6 +544,208 @@
       "verification": "not_run",
       "coverage": "candidate",
       "approval": "pending"
+    },
+    {
+      "id": "REQ-CTR-001",
+      "mechanicId": "CTR-001",
+      "acceptance": "Naufrágio mais próximo do centro e santuário mais próximo dele; coleta e entrega; base250; resgate total +160 somente se perseguidor criado.",
+      "testIds": [
+        "TST-024"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-CTR-002",
+      "mechanicId": "CTR-002",
+      "acceptance": "Fragata alvo; perseguição 105s HP x1.25; provas 160s HP x1.05 e prêmio 2 round(base/2*.72); fuga por prazo ou distância<105 da saída.",
+      "testIds": [
+        "TST-025"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-CTR-003",
+      "mechanicId": "CTR-003",
+      "acceptance": "Após 6s, fiscal designado a distância<340: +25/s se velocidade>85, senão +17/s; longe -11/s; dt limitado .1; 100 apreensão e retirada.",
+      "testIds": [
+        "TST-026"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-CTR-004",
+      "mechanicId": "CTR-004",
+      "acceptance": "Clandestina suspeita<60, 380 ouro e +12 maldição; suborno230; denúncia170, Corte+8 Culto-5; comissão usa prêmio integral ou fatores .61/.45 arredondados ao par.",
+      "testIds": [
+        "TST-026"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-CTR-005",
+      "mechanicId": "CTR-005",
+      "acceptance": "Marca apenas próximo porto do contrato; preserva neblina de outros locais.",
+      "testIds": [
+        "TST-024",
+        "TST-025"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-CTR-006",
+      "mechanicId": "CTR-006",
+      "acceptance": "3–6 modelos distintos, seed uint32; menos de 3 retorna null; approvedTemplates vazio na baseline.",
+      "testIds": [
+        "TST-027",
+        "TST-028"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-CTR-007",
+      "mechanicId": "CTR-007",
+      "acceptance": "Oferta aceita da missão ativa, modelo autorizado, instância não liquidada; máximo uma aceita; histórico48; vitória CT-001 exige rota válida.",
+      "testIds": [
+        "TST-027",
+        "TST-028"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-CTR-008",
+      "mechanicId": "CTR-008",
+      "acceptance": "Efeito por rota CT-001, máximo12, substitui mesmo ID; expira na próxima viagem contabilizada; concedido na vitória válida.",
+      "testIds": [
+        "TST-027",
+        "TST-028"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-EXP-001",
+      "mechanicId": "EXP-001",
+      "acceptance": "Somente marcos descobertos são destinos; distância e rumo calculados em coordenadas do mundo; CT001 pode rastrear alvo vivo.",
+      "testIds": [
+        "TST-032"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-EXP-002",
+      "mechanicId": "EXP-002",
+      "acceptance": "Sandbox sem contrato/lab econômico; primeiro a partir de45s; até3 tipos; intervalo60s, prazo45s; falha de posição tenta em5s.",
+      "testIds": [
+        "TST-029"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-EXP-003",
+      "mechanicId": "EXP-003",
+      "acceptance": "Distância<=125, velocidade<=70, sem impulso, sem hostil elegível a<170 do alvo; manter3s; ouro120/150/180 e moral8/10/12.",
+      "testIds": [
+        "TST-029"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-EXP-004",
+      "mechanicId": "EXP-004",
+      "acceptance": "Acolher +5 Sobreviventes +5 moral; entregar Corte +8 Corte -5 moral; escoltar +12 Sobreviventes +3 moral na chegada; adiar encerra.",
+      "testIds": [
+        "TST-030"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-EXP-005",
+      "mechanicId": "EXP-005",
+      "acceptance": "Abrigo não destruído mais próximo; prazo60s; distância<=raio+125, velocidade<=70, sem impulso ou hostil elegível a<170 do jogador; manter3s.",
+      "testIds": [
+        "TST-030"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-EXP-006",
+      "mechanicId": "EXP-006",
+      "acceptance": "Primeiro a partir100s; dois tipos, bônus160/220; sem sobreposição com resgate ativo/pendente/escolta ou chefe vivo; prazo55s; bônus exige abate direto antes do prazo.",
+      "testIds": [
+        "TST-031"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-EXP-007",
+      "mechanicId": "EXP-007",
+      "acceptance": "Aproximação<=230 inicia aviso2s; se ainda próximo ao disparo, +10 maldição com modificador de facção; uma vez por encontro.",
+      "testIds": [
+        "TST-031"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-EVT-001",
+      "mechanicId": "EVT-001",
+      "acceptance": "Um evento por tema em ilha compatível, seed sorties+stage, exclui portos contratuais reservados; preferência separação>=650.",
+      "testIds": [
+        "TST-034"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-EVT-002",
+      "mechanicId": "EVT-002",
+      "acceptance": "Escolha agenda eco em ilha compatível não visitada, não reservada e sem evento; prefere distância>=650; revela marco sem substituir objetivo contratual ou waypoint existente.",
+      "testIds": [
+        "TST-033"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
+    },
+    {
+      "id": "REQ-EVT-003",
+      "mechanicId": "EVT-003",
+      "acceptance": "Exige escolha pertencente ao eco não resolvido; registra consequência, pode agendar perseguição, limpa waypoint correspondente e marca resolvido.",
+      "testIds": [
+        "TST-033"
+      ],
+      "verification": "not_run",
+      "coverage": "candidate",
+      "approval": "pending"
     }
   ]
 }
