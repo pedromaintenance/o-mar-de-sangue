@@ -26,3 +26,6 @@ Arquitetura: 8/8; Game Design: 7/7; Mundo: 7/7. Triagem de estados obsoletos e l
 
 ## D09-C — interface e dados
 Triagem de 7 documentos de interface e 6 de dados (35/48 temáticos acumulados). NC010: precedência do save persistido antigo sobre RAM após falha; NC011: fallback estrutural v4/v3 esclarecido; NC012: detecção touch estática e SEA_DESKTOP constante; NC013: limites e recuperação de backup esclarecidos. Documentação corrigida; riscos de implementação permanecem abertos. INT-01–03 registrados, não executados. Sem alterações executáveis ou homologação. Próximo: assets, engenharia, histórico e verificação de links.
+
+## D09-D — assets, engenharia e histórico
+Triagem dos 13 documentos restantes: 48/48 temáticos acumulados. NC014: licença/procedência sem evidência, lacuna explicitada; NC015: três testes existentes classificados por escopo e lacunas; NC016: dívida TD01/02 vinculada a INT-01/02; NC017: matriz macro e aprovação explícita distinguidas. Não são correções executáveis. Próximo: verificação sistemática de links e governança, registro consolidado de não conformidades. Nenhum aceite registrado.
