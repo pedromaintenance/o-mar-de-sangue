@@ -10,3 +10,6 @@ Leia [docs/README.md](docs/README.md), [ROADMAP.md](ROADMAP.md), [CONTRIBUTING.m
 - Verificar Git antes de escrever; não sobrescrever trabalho alheio.
 - Atualizar documentação, roadmap e changelog; informar limitações e link de teste.
 - Não tratar riscos estáticos como bugs reproduzidos.
+
+## Homologação documental
+Consultar [REVIEW.md](docs/REVIEW.md). Somente aprovação explícita do proprietário encerra a revisão. Continuar não equivale a aprovar. Registrar evidências e pendências; não declarar conclusão global por contagem de documentos.
