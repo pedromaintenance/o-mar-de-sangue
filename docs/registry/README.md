@@ -14,3 +14,6 @@ D10-A: 3 funcionalidades, 14 mecânicas, 14 requisitos e 5 testes. 36 IDs único
 
 ## D10-C — tripulação e política
 19 mecânicas e requisitos adicionais, 10 testes inspecionados parcialmente e registrados como candidatos. Acumulado: 6 funcionalidades, 49 mecânicas, 49 requisitos, 23 testes, 127 IDs únicos; referências, caminhos, reciprocidade e correspondência requisito/teste conferidos, zero erros. 45/49 mecânicas com associação candidata. Nenhuma execução nova ou alteração de gameplay. Próximo: contratos, exploração e eventos. D09 aguarda aprovação; D10 em desenvolvimento.
+
+## D10-D — contratos, exploração e eventos
+18 mecânicas e requisitos adicionais, 12 testes parcialmente inspecionados. Acumulado: 9 funcionalidades, 67 mecânicas, 67 requisitos, 35 testes, 178 IDs únicos. Referências, caminhos, reciprocidade e correspondência requisito/teste conferidos, zero erros. 63/67 com associação candidata. CTR-006 a CTR-008 experimentais; FEAT-CTR mixed. TST-035 catalogado sem associação até análise específica CT001. Nenhuma execução nova ou alteração de gameplay. Próximo: CT001 detalhado, clima, criaturas e regras de ilhas; depois interface e persistência. D09 aguarda aprovação; D10 em desenvolvimento.
