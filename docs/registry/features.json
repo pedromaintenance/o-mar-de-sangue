@@ -140,6 +140,42 @@
       ],
       "implementation": "implemented",
       "approval": "pending"
+    },
+    {
+      "id": "FEAT-ENV",
+      "title": "Clima e ambiente marítimo",
+      "mechanicIds": [
+        "ENV-001",
+        "ENV-002",
+        "ENV-003",
+        "ENV-004",
+        "ENV-005",
+        "ENV-006",
+        "ENV-007"
+      ],
+      "implementation": "implemented",
+      "approval": "pending"
+    },
+    {
+      "id": "FEAT-ISL",
+      "title": "Regras das ilhas",
+      "mechanicIds": [
+        "ISL-001",
+        "ISL-002",
+        "ISL-003",
+        "ISL-004"
+      ],
+      "implementation": "implemented",
+      "approval": "pending"
+    },
+    {
+      "id": "FEAT-MON",
+      "title": "Criaturas e apresentação visual",
+      "mechanicIds": [
+        "MON-001"
+      ],
+      "implementation": "implemented",
+      "approval": "pending"
     }
   ]
 }
